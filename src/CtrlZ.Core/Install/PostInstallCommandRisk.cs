@@ -78,16 +78,28 @@ public static class PostInstallCommandRisk
         return hits;
     }
 
-    private static bool Matches(Regex pattern, string text)
+    private static bool Matches(Regex pattern, string text) => Matches(text, pattern.IsMatch);
+
+    /// <summary>
+    /// Runs a match, and once more if it ran out of time. The first match of a pattern in a
+    /// process can be slow on its own (the compiled pattern is prepared then), which on a slow or
+    /// busy PC could mark a harmless command as risky. A second timeout means the text really is
+    /// too long to check in time, and it counts as risky rather than as safe.
+    /// </summary>
+    public static bool Matches(string text, Func<string, bool> isMatch)
     {
-        try
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            return pattern.IsMatch(text);
+            try
+            {
+                return isMatch(text);
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                // Try once more; see above.
+            }
         }
-        catch (RegexMatchTimeoutException)
-        {
-            // Too long to check in time: treat it as risky rather than as safe.
-            return true;
-        }
+
+        return true;
     }
 }
