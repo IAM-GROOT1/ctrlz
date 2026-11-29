@@ -3104,4 +3104,91 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Settings_RefreshCatalogAutomaticallyHelp" xml:space="preserve">
     <value>Si está desactivado, la página Catálogo usa la copia guardada en este equipo, o la incluida en CTRL+Z, hasta que pulse Actualizar.</value>
   </data>
+  <data name="Readiness_KeepTitle" xml:space="preserve">
+    <value>Conserve sus archivos</value>
+  </data>
+  <data name="Readiness_KeepIntro" xml:space="preserve">
+    <value>Copie estas carpetas a una unidad USB u otro disco antes de reinstalar Windows. No se cambia ni se elimina nada en este equipo. Después de reinstalar, use Restaurar.</value>
+  </data>
+  <data name="Readiness_KeepNothingTicked" xml:space="preserve">
+    <value>Marque al menos una carpeta para copiar.</value>
+  </data>
+  <data name="Readiness_KeepPickDrive" xml:space="preserve">
+    <value>Elija dónde copiar sus carpetas (no la unidad de Windows)</value>
+  </data>
+  <data name="Readiness_KeepWindowsDrive" xml:space="preserve">
+    <value>Esa carpeta está en la unidad de Windows, que una instalación limpia borra. Elija una unidad USB, un segundo disco o una carpeta de red.</value>
+  </data>
+  <data name="Readiness_KeepInsideFolder" xml:space="preserve">
+    <value>Esa carpeta está dentro de una de las carpetas que se copian. Elija una carpeta en otra unidad.</value>
+  </data>
+  <data name="Readiness_KeepMeasuring" xml:space="preserve">
+    <value>Calculando cuánto espacio necesita la copia…</value>
+  </data>
+  <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
+    <value>La copia necesita {0}, pero esa unidad solo tiene {1} libres. Libere espacio o elija otra unidad.</value>
+  </data>
+  <data name="Readiness_KeepConfirm" xml:space="preserve">
+    <value>¿Copiar {0} ({1}) en una carpeta nueva en {2}? No se cambia ni se elimina nada en este equipo. Los archivos que solo están en OneDrive u otra nube se omiten, porque ya están a salvo allí.</value>
+  </data>
+  <data name="Readiness_KeepCopy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="Readiness_KeepCopying" xml:space="preserve">
+    <value>Copiando {0}: {1} archivos, {2}</value>
+  </data>
+  <data name="Readiness_KeepCancelled" xml:space="preserve">
+    <value>Copia cancelada.</value>
+  </data>
+  <data name="Readiness_KeepFailed" xml:space="preserve">
+    <value>No se pudo terminar la copia: </value>
+  </data>
+  <data name="Readiness_KeepPickCopy" xml:space="preserve">
+    <value>Elija la copia de carpetas de CTRL+Z que desea restaurar</value>
+  </data>
+  <data name="Readiness_KeepNotACopy" xml:space="preserve">
+    <value>Esa carpeta no es una copia hecha por CTRL+Z. Elija la carpeta llamada "CTRL+Z folders …" en su unidad.</value>
+  </data>
+  <data name="Readiness_KeepPutBackTitle" xml:space="preserve">
+    <value>Restaure sus archivos</value>
+  </data>
+  <data name="Readiness_KeepPutBackConfirm" xml:space="preserve">
+    <value>¿Restaurar {0} en las carpetas de este equipo? Los archivos que ya están se conservan tal cual; no se reemplaza nada.</value>
+  </data>
+  <data name="Readiness_KeepPutBack" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="Readiness_KeepPuttingBack" xml:space="preserve">
+    <value>Restaurando {0}: {1} archivos, {2}</value>
+  </data>
+  <data name="Readiness_KeepStopped" xml:space="preserve">
+    <value>Detenido. Se conservan los archivos copiados hasta ahora.</value>
+  </data>
+  <data name="Readiness_KeepDone" xml:space="preserve">
+    <value>Se copiaron {0} archivos ({1}) en {2}.</value>
+  </data>
+  <data name="Readiness_KeepPutBackDone" xml:space="preserve">
+    <value>Se restauraron {0} archivos ({1}) desde {2}.</value>
+  </data>
+  <data name="Readiness_KeepSkipped" xml:space="preserve">
+    <value>Se omitieron {0} archivos que no se pudieron leer.</value>
+  </data>
+  <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
+    <value>{0} archivos ya estaban en este equipo y se conservaron tal cual.</value>
+  </data>
+  <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
+    <value>Se omitieron {0} archivos que solo están en la nube; siguen en la nube.</value>
+  </data>
+  <data name="Readiness_KeepCopyTo" xml:space="preserve">
+    <value>Copiar en…</value>
+  </data>
+  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
+    <value>Copie las carpetas marcadas a una unidad USB u otro disco</value>
+  </data>
+  <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
+    <value>Restaurar…</value>
+  </data>
+  <data name="Readiness_KeepPutBackTip" xml:space="preserve">
+    <value>Después de reinstalar Windows: copie una copia de carpetas de CTRL+Z de vuelta a este equipo</value>
+  </data>
 </root>

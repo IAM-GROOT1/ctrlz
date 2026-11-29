@@ -1433,4 +1433,16 @@
   <data name="Tweak_NoRecentItems_Description" xml:space="preserve">
     <value>Inicio, las listas de accesos directos y el Explorador de archivos dejan de mostrar los archivos que abriste recientemente.</value>
   </data>
+  <data name="ReadinessScanner_CopiedTo" xml:space="preserve">
+    <value>Copiado en {0}, {1}.</value>
+  </data>
+  <data name="ReadinessScanner_CopiedWithCTRLZ" xml:space="preserve">
+    <value>Copiado con CTRL+Z, sin cambios desde entonces</value>
+  </data>
+  <data name="ReadinessScanner_ChangedSinceYourCopy" xml:space="preserve">
+    <value>Ha cambiado desde su copia</value>
+  </data>
+  <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
+    <value>Cópielo de nuevo en Conserve sus archivos, para que la copia tenga los archivos más recientes.</value>
+  </data>
 </root>

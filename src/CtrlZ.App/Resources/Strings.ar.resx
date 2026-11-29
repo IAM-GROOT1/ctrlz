@@ -3221,4 +3221,91 @@
   <data name="Settings_RefreshCatalogAutomaticallyHelp" xml:space="preserve">
     <value>عند إيقاف هذا الخيار، تستخدم صفحة الكتالوج النسخة المحفوظة على هذا الكمبيوتر، أو النسخة المضمّنة في CTRL+Z، حتى تضغط «تحديث».</value>
   </data>
+  <data name="Readiness_KeepTitle" xml:space="preserve">
+    <value>احتفظ بملفاتك</value>
+  </data>
+  <data name="Readiness_KeepIntro" xml:space="preserve">
+    <value>انسخ هذه المجلدات إلى قرص USB أو قرص آخر قبل إعادة تثبيت Windows. لا يتغير أو يُحذف أي شيء على هذا الكمبيوتر. بعد إعادة التثبيت، استخدم «إرجاع».</value>
+  </data>
+  <data name="Readiness_KeepNothingTicked" xml:space="preserve">
+    <value>حدد مجلدًا واحدًا على الأقل لنسخه.</value>
+  </data>
+  <data name="Readiness_KeepPickDrive" xml:space="preserve">
+    <value>اختر مكان نسخ مجلداتك (ليس قرص Windows)</value>
+  </data>
+  <data name="Readiness_KeepWindowsDrive" xml:space="preserve">
+    <value>هذا المجلد على قرص Windows الذي يمسحه التثبيت النظيف. اختر قرص USB أو قرصًا ثانيًا أو مجلدًا على الشبكة.</value>
+  </data>
+  <data name="Readiness_KeepInsideFolder" xml:space="preserve">
+    <value>هذا المجلد داخل أحد المجلدات التي تُنسخ. اختر مجلدًا على قرص آخر.</value>
+  </data>
+  <data name="Readiness_KeepMeasuring" xml:space="preserve">
+    <value>جارٍ حساب المساحة التي تحتاجها النسخة…</value>
+  </data>
+  <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
+    <value>تحتاج النسخة إلى {0}، لكن المساحة الحرة على هذا القرص {1} فقط. أفرغ بعض المساحة أو اختر قرصًا آخر.</value>
+  </data>
+  <data name="Readiness_KeepConfirm" xml:space="preserve">
+    <value>نسخ {0} ({1}) إلى مجلد جديد في {2}؟ لا يتغير أو يُحذف أي شيء على هذا الكمبيوتر. تُتخطى الملفات الموجودة في OneDrive أو سحابة أخرى فقط، لأنها محفوظة هناك.</value>
+  </data>
+  <data name="Readiness_KeepCopy" xml:space="preserve">
+    <value>نسخ</value>
+  </data>
+  <data name="Readiness_KeepCopying" xml:space="preserve">
+    <value>جارٍ نسخ {0}: {1} ملف، {2}</value>
+  </data>
+  <data name="Readiness_KeepCancelled" xml:space="preserve">
+    <value>أُلغي النسخ.</value>
+  </data>
+  <data name="Readiness_KeepFailed" xml:space="preserve">
+    <value>تعذّر إكمال النسخ: </value>
+  </data>
+  <data name="Readiness_KeepPickCopy" xml:space="preserve">
+    <value>اختر نسخة مجلدات CTRL+Z لإرجاعها</value>
+  </data>
+  <data name="Readiness_KeepNotACopy" xml:space="preserve">
+    <value>هذا المجلد ليس نسخة أنشأها CTRL+Z. اختر المجلد المسمى "CTRL+Z folders …" على قرصك.</value>
+  </data>
+  <data name="Readiness_KeepPutBackTitle" xml:space="preserve">
+    <value>أرجع ملفاتك</value>
+  </data>
+  <data name="Readiness_KeepPutBackConfirm" xml:space="preserve">
+    <value>إرجاع {0} إلى مجلدات هذا الكمبيوتر؟ تبقى الملفات الموجودة كما هي، ولا يُستبدل أي شيء.</value>
+  </data>
+  <data name="Readiness_KeepPutBack" xml:space="preserve">
+    <value>إرجاع</value>
+  </data>
+  <data name="Readiness_KeepPuttingBack" xml:space="preserve">
+    <value>جارٍ إرجاع {0}: {1} ملف، {2}</value>
+  </data>
+  <data name="Readiness_KeepStopped" xml:space="preserve">
+    <value>توقف. تبقى الملفات التي نُسخت حتى الآن.</value>
+  </data>
+  <data name="Readiness_KeepDone" xml:space="preserve">
+    <value>نُسخ {0} ملف ({1}) إلى {2}.</value>
+  </data>
+  <data name="Readiness_KeepPutBackDone" xml:space="preserve">
+    <value>أُرجع {0} ملف ({1}) من {2}.</value>
+  </data>
+  <data name="Readiness_KeepSkipped" xml:space="preserve">
+    <value>تُخطي {0} ملف تعذّرت قراءته.</value>
+  </data>
+  <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
+    <value>{0} ملف كان موجودًا على هذا الكمبيوتر وبقي كما هو.</value>
+  </data>
+  <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
+    <value>تُخطي {0} ملف موجود في السحابة فقط؛ يبقى في السحابة.</value>
+  </data>
+  <data name="Readiness_KeepCopyTo" xml:space="preserve">
+    <value>نسخ إلى…</value>
+  </data>
+  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
+    <value>انسخ المجلدات المحددة إلى قرص USB أو قرص آخر</value>
+  </data>
+  <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
+    <value>إرجاع…</value>
+  </data>
+  <data name="Readiness_KeepPutBackTip" xml:space="preserve">
+    <value>بعد إعادة تثبيت Windows: انسخ نسخة مجلدات CTRL+Z إلى هذا الكمبيوتر</value>
+  </data>
 </root>

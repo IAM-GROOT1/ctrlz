@@ -307,6 +307,7 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
             BackupFolder = settings.LastBackupFolder,
             BackupWarningDays = settings.BackupWarningDays,
             UserFolders = BuildUserFolders(environment),
+            FolderCopies = _stateStore.Load().FolderCopies.ToList(),
             Browsers = await DetectBrowsersAsync(cancellationToken),
             ProfileUpdatedUtc = profile.UpdatedUtc,
             ProfileAppCount = profile.Apps.Count

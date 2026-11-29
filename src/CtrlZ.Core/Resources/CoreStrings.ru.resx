@@ -1451,4 +1451,16 @@
   <data name="Tweak_NoRecentItems_Description" xml:space="preserve">
     <value>Пуск, списки переходов и проводник перестают показывать недавно открытые файлы.</value>
   </data>
+  <data name="ReadinessScanner_CopiedTo" xml:space="preserve">
+    <value>Скопировано в {0}, {1}.</value>
+  </data>
+  <data name="ReadinessScanner_CopiedWithCTRLZ" xml:space="preserve">
+    <value>Скопировано с CTRL+Z, с тех пор без изменений</value>
+  </data>
+  <data name="ReadinessScanner_ChangedSinceYourCopy" xml:space="preserve">
+    <value>Изменилось после копирования</value>
+  </data>
+  <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
+    <value>Скопируйте снова в разделе «Сохраните свои файлы», чтобы в копии были последние файлы.</value>
+  </data>
 </root>

@@ -1462,4 +1462,16 @@
   <data name="Tweak_NoRecentItems_Description" xml:space="preserve">
     <value>تتوقف قائمة ابدأ وقوائم الانتقال ومستكشف الملفات عن عرض الملفات التي فتحتها مؤخراً.</value>
   </data>
+  <data name="ReadinessScanner_CopiedTo" xml:space="preserve">
+    <value>نُسخ إلى {0}، {1}.</value>
+  </data>
+  <data name="ReadinessScanner_CopiedWithCTRLZ" xml:space="preserve">
+    <value>نُسخ باستخدام CTRL+Z، ولم يتغير منذ ذلك</value>
+  </data>
+  <data name="ReadinessScanner_ChangedSinceYourCopy" xml:space="preserve">
+    <value>تغيّر منذ نسختك</value>
+  </data>
+  <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
+    <value>انسخه مرة أخرى من «احتفظ بملفاتك» لتكون أحدث الملفات في النسخة.</value>
+  </data>
 </root>
