@@ -98,7 +98,41 @@ public class PostInstallCommandRiskTests
 
         _ = PostInstallCommandRisk.Scan(Command("tool.exe", args));
 
-        // Six rules with a 250 ms limit each; a match that runs out of time is reported as risky.
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"Scan took {watch.Elapsed}.");
+        // Six rules with a 250 ms limit each, tried at most twice (3 s), plus the late timeout
+        // checks of a busy machine; a match that runs out of time both times is reported as risky.
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(8), $"Scan took {watch.Elapsed}.");
+    }
+
+    [Fact]
+    public void A_match_that_times_out_once_is_tried_again()
+    {
+        var calls = 0;
+        var result = PostInstallCommandRisk.Matches("reg import settings.reg", _ =>
+        {
+            calls++;
+            if (calls == 1)
+            {
+                throw new System.Text.RegularExpressions.RegexMatchTimeoutException();
+            }
+
+            return false;
+        });
+
+        Assert.False(result);
+        Assert.Equal(2, calls);
+    }
+
+    [Fact]
+    public void A_match_that_times_out_twice_counts_as_risky()
+    {
+        var calls = 0;
+        var result = PostInstallCommandRisk.Matches("anything", _ =>
+        {
+            calls++;
+            throw new System.Text.RegularExpressions.RegexMatchTimeoutException();
+        });
+
+        Assert.True(result);
+        Assert.Equal(2, calls);
     }
 }
