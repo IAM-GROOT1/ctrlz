@@ -221,10 +221,17 @@ jobs:
           $helper = "$env:RUNNER_TEMP/helper/CTRL+Z.exe"; New-Item -ItemType Directory -Force (Split-Path $helper) | Out-Null; Copy-Item $old $helper
           $request = @{ kind = 'Portable'; downloadedFile = $download; targetExe = $old; expectedSha256 = (Get-FileHash $new).Hash.ToLowerInvariant(); version = $v; waitForProcessId = 0 } | ConvertTo-Json
           Set-Content "$env:RUNNER_TEMP/request.json" $request
-          $p = Start-Process $helper -ArgumentList '--apply-update', "`"$env:RUNNER_TEMP/request.json`"" -PassThru -Wait
+          # The helper restarts the updated app when it is done, so wait for the file, not the process.
+          $p = Start-Process $helper -ArgumentList '--apply-update', "`"$env:RUNNER_TEMP/request.json`"" -PassThru
+          $deadline = (Get-Date).AddMinutes(3)
+          $replaced = $false
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 3
+            try { if ((Get-FileHash $old -ErrorAction Stop).Hash -eq (Get-FileHash $new).Hash) { $replaced = $true; break } } catch { }
+          }
           Start-Sleep -Seconds 5
           Get-Process 'CTRL+Z' -ErrorAction SilentlyContinue | Stop-Process -Force
-          if ((Get-FileHash $old).Hash -ne (Get-FileHash $new).Hash) { throw "The portable was not replaced by the new build (helper exit $($p.ExitCode))." }
+          if (-not $replaced) { throw "The portable was not replaced by the new build within 3 minutes (helper exited: $($p.HasExited))." }
           Assert-Machine $old $env:NATIVE
           $ver = (Get-Item $old).VersionInfo.ProductVersion
           if ($ver -notlike "$v*") { throw "Updated portable reports $ver." }
