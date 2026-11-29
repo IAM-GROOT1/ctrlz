@@ -129,8 +129,43 @@ public sealed class ReadinessScanner
         }
 
         var size = FileUtil.FormatBytes(usage.TotalBytes);
-        var covered = IsInsideAnotherFolder(usage.Path, request.BackupFolder);
         var details = new List<string> { CoreText.Format("ReadinessScanner_Files", usage.FileCount, size) };
+
+        // A copy made with "Keep your files" covers the folder while nothing in it has changed since.
+        var copy = request.FolderCopies
+            .Where(record => string.Equals(record.Id, folder.Id ?? folder.Label, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(record => record.CopiedUtc)
+            .FirstOrDefault();
+        if (copy is not null)
+        {
+            var changedSince = usage.LastWriteUtc is { } changed && changed > copy.CopiedUtc;
+            details.Add(CoreText.Format("ReadinessScanner_CopiedTo", copy.Destination, DescribeAge(now - copy.CopiedUtc)));
+            if (!changedSince)
+            {
+                return new ReadinessCheck
+                {
+                    Id = id,
+                    Title = folder.Label,
+                    Status = ReadinessStatus.Pass,
+                    Summary = CoreText.Get("ReadinessScanner_CopiedWithCTRLZ"),
+                    WhatItMeans = meaning,
+                    Details = details
+                };
+            }
+
+            return new ReadinessCheck
+            {
+                Id = id,
+                Title = folder.Label,
+                Status = ReadinessStatus.Warning,
+                Summary = CoreText.Get("ReadinessScanner_ChangedSinceYourCopy"),
+                WhatItMeans = meaning,
+                SuggestedAction = CoreText.Get("ReadinessScanner_CopyItAgain"),
+                Details = details
+            };
+        }
+
+        var covered = IsInsideAnotherFolder(usage.Path, request.BackupFolder);
 
         if (usage.LastWriteUtc is { } last)
         {

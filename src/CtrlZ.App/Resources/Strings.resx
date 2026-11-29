@@ -3106,4 +3106,91 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Settings_RefreshCatalogAutomaticallyHelp" xml:space="preserve">
     <value>When this is off, the Catalog page uses the copy saved on this PC, or the one built into CTRL+Z, until you press Refresh.</value>
   </data>
+  <data name="Readiness_KeepTitle" xml:space="preserve">
+    <value>Keep your files</value>
+  </data>
+  <data name="Readiness_KeepIntro" xml:space="preserve">
+    <value>Copy these folders to a USB drive or another disk before you reinstall Windows. Nothing on this PC is changed or deleted. After the reinstall, use Put back.</value>
+  </data>
+  <data name="Readiness_KeepNothingTicked" xml:space="preserve">
+    <value>Tick at least one folder to copy.</value>
+  </data>
+  <data name="Readiness_KeepPickDrive" xml:space="preserve">
+    <value>Choose where to copy your folders (not the Windows drive)</value>
+  </data>
+  <data name="Readiness_KeepWindowsDrive" xml:space="preserve">
+    <value>That folder is on the Windows drive, which a clean install erases. Choose a USB drive, a second disk or a network folder.</value>
+  </data>
+  <data name="Readiness_KeepInsideFolder" xml:space="preserve">
+    <value>That folder is inside one of the folders being copied. Choose a folder on another drive.</value>
+  </data>
+  <data name="Readiness_KeepMeasuring" xml:space="preserve">
+    <value>Working out how much space the copy needs…</value>
+  </data>
+  <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
+    <value>The copy needs {0}, but that drive has only {1} free. Free up space or choose another drive.</value>
+  </data>
+  <data name="Readiness_KeepConfirm" xml:space="preserve">
+    <value>Copy {0} ({1}) to a new folder in {2}? Nothing on this PC is changed or deleted. Files that are only in OneDrive or another cloud are skipped, because they are safe there already.</value>
+  </data>
+  <data name="Readiness_KeepCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Readiness_KeepCopying" xml:space="preserve">
+    <value>Copying {0}: {1} files, {2}</value>
+  </data>
+  <data name="Readiness_KeepCancelled" xml:space="preserve">
+    <value>Copy cancelled.</value>
+  </data>
+  <data name="Readiness_KeepFailed" xml:space="preserve">
+    <value>The copy could not finish: </value>
+  </data>
+  <data name="Readiness_KeepPickCopy" xml:space="preserve">
+    <value>Choose the CTRL+Z folder copy to put back</value>
+  </data>
+  <data name="Readiness_KeepNotACopy" xml:space="preserve">
+    <value>That folder is not a copy made by CTRL+Z. Choose the folder named "CTRL+Z folders …" on your drive.</value>
+  </data>
+  <data name="Readiness_KeepPutBackTitle" xml:space="preserve">
+    <value>Put back your files</value>
+  </data>
+  <data name="Readiness_KeepPutBackConfirm" xml:space="preserve">
+    <value>Put {0} back into this PC's folders? Files that are already there are kept as they are; nothing is replaced.</value>
+  </data>
+  <data name="Readiness_KeepPutBack" xml:space="preserve">
+    <value>Put back</value>
+  </data>
+  <data name="Readiness_KeepPuttingBack" xml:space="preserve">
+    <value>Putting back {0}: {1} files, {2}</value>
+  </data>
+  <data name="Readiness_KeepStopped" xml:space="preserve">
+    <value>Stopped. The files copied so far are kept.</value>
+  </data>
+  <data name="Readiness_KeepDone" xml:space="preserve">
+    <value>Copied {0} files ({1}) to {2}.</value>
+  </data>
+  <data name="Readiness_KeepPutBackDone" xml:space="preserve">
+    <value>Put back {0} files ({1}) from {2}.</value>
+  </data>
+  <data name="Readiness_KeepSkipped" xml:space="preserve">
+    <value>{0} files could not be read and were skipped.</value>
+  </data>
+  <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
+    <value>{0} files were already on this PC and were kept as they were.</value>
+  </data>
+  <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
+    <value>{0} online-only cloud files were skipped; they stay in the cloud.</value>
+  </data>
+  <data name="Readiness_KeepCopyTo" xml:space="preserve">
+    <value>Copy to…</value>
+  </data>
+  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
+    <value>Copy the ticked folders to a USB drive or another disk</value>
+  </data>
+  <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
+    <value>Put back…</value>
+  </data>
+  <data name="Readiness_KeepPutBackTip" xml:space="preserve">
+    <value>After reinstalling Windows: copy a CTRL+Z folder copy back into this PC</value>
+  </data>
 </root>

@@ -1435,4 +1435,16 @@
   <data name="Tweak_NoRecentItems_Description" xml:space="preserve">
     <value>Start, Sprunglisten und der Datei-Explorer zeigen die zuletzt geöffneten Dateien nicht mehr an.</value>
   </data>
+  <data name="ReadinessScanner_CopiedTo" xml:space="preserve">
+    <value>Kopiert nach {0}, {1}.</value>
+  </data>
+  <data name="ReadinessScanner_CopiedWithCTRLZ" xml:space="preserve">
+    <value>Mit CTRL+Z kopiert, seitdem unverändert</value>
+  </data>
+  <data name="ReadinessScanner_ChangedSinceYourCopy" xml:space="preserve">
+    <value>Seit Ihrer Kopie geändert</value>
+  </data>
+  <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
+    <value>Kopieren Sie ihn unter „Dateien behalten“ erneut, damit die neuesten Dateien in der Kopie sind.</value>
+  </data>
 </root>

@@ -26,7 +26,13 @@ public sealed class SafetyState
 
     /// <summary>Stable keys of drifted apps the user chose to ignore permanently.</summary>
     public List<string> IgnoredDriftKeys { get; set; } = [];
+
+    /// <summary>Folders copied with "Keep your files", newest last.</summary>
+    public List<FolderCopyRecord> FolderCopies { get; set; } = [];
 }
+
+/// <summary>A personal folder (by its fixed id) copied to <see cref="Destination"/> at <see cref="CopiedUtc"/>.</summary>
+public sealed record FolderCopyRecord(string Id, string Destination, DateTimeOffset CopiedUtc);
 
 /// <summary>Reads and writes <see cref="SafetyState"/> with the same atomic-write rules as settings.</summary>
 public sealed class SafetyStateStore

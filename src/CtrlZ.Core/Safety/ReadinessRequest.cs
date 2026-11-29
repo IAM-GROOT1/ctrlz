@@ -32,6 +32,9 @@ public sealed record ReadinessRequest
 
     public IReadOnlyList<UserFolder> UserFolders { get; init; } = [];
 
+    /// <summary>Copies made with "Keep your files"; a folder unchanged since its copy is covered.</summary>
+    public IReadOnlyList<FolderCopyRecord> FolderCopies { get; init; } = [];
+
     public IReadOnlyList<DetectedBrowserSummary> Browsers { get; init; } = [];
 
     public DateTimeOffset? ProfileUpdatedUtc { get; init; }

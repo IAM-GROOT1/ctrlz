@@ -3104,4 +3104,91 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Settings_RefreshCatalogAutomaticallyHelp" xml:space="preserve">
     <value>Wenn dies aus ist, nutzt die Katalog-Seite die auf diesem PC gespeicherte Kopie oder die in CTRL+Z enthaltene, bis Sie auf „Aktualisieren“ klicken.</value>
   </data>
+  <data name="Readiness_KeepTitle" xml:space="preserve">
+    <value>Dateien behalten</value>
+  </data>
+  <data name="Readiness_KeepIntro" xml:space="preserve">
+    <value>Kopieren Sie diese Ordner vor der Neuinstallation von Windows auf einen USB-Stick oder einen anderen Datenträger. Auf diesem PC wird nichts geändert oder gelöscht. Verwenden Sie nach der Neuinstallation „Zurückspielen“.</value>
+  </data>
+  <data name="Readiness_KeepNothingTicked" xml:space="preserve">
+    <value>Markieren Sie mindestens einen Ordner zum Kopieren.</value>
+  </data>
+  <data name="Readiness_KeepPickDrive" xml:space="preserve">
+    <value>Wählen Sie, wohin Ihre Ordner kopiert werden (nicht das Windows-Laufwerk)</value>
+  </data>
+  <data name="Readiness_KeepWindowsDrive" xml:space="preserve">
+    <value>Dieser Ordner liegt auf dem Windows-Laufwerk, das eine Neuinstallation löscht. Wählen Sie einen USB-Stick, einen zweiten Datenträger oder einen Netzwerkordner.</value>
+  </data>
+  <data name="Readiness_KeepInsideFolder" xml:space="preserve">
+    <value>Dieser Ordner liegt in einem der zu kopierenden Ordner. Wählen Sie einen Ordner auf einem anderen Laufwerk.</value>
+  </data>
+  <data name="Readiness_KeepMeasuring" xml:space="preserve">
+    <value>Benötigter Speicherplatz wird ermittelt…</value>
+  </data>
+  <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
+    <value>Die Kopie braucht {0}, auf diesem Laufwerk sind aber nur {1} frei. Schaffen Sie Platz oder wählen Sie ein anderes Laufwerk.</value>
+  </data>
+  <data name="Readiness_KeepConfirm" xml:space="preserve">
+    <value>{0} ({1}) in einen neuen Ordner in {2} kopieren? Auf diesem PC wird nichts geändert oder gelöscht. Dateien, die nur in OneDrive oder einer anderen Cloud liegen, werden übersprungen, weil sie dort schon sicher sind.</value>
+  </data>
+  <data name="Readiness_KeepCopy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Readiness_KeepCopying" xml:space="preserve">
+    <value>{0} wird kopiert: {1} Dateien, {2}</value>
+  </data>
+  <data name="Readiness_KeepCancelled" xml:space="preserve">
+    <value>Kopieren abgebrochen.</value>
+  </data>
+  <data name="Readiness_KeepFailed" xml:space="preserve">
+    <value>Die Kopie konnte nicht abgeschlossen werden: </value>
+  </data>
+  <data name="Readiness_KeepPickCopy" xml:space="preserve">
+    <value>Wählen Sie die CTRL+Z-Ordnerkopie, die zurückgespielt werden soll</value>
+  </data>
+  <data name="Readiness_KeepNotACopy" xml:space="preserve">
+    <value>Dieser Ordner ist keine Kopie von CTRL+Z. Wählen Sie auf Ihrem Laufwerk den Ordner mit dem Namen "CTRL+Z folders …".</value>
+  </data>
+  <data name="Readiness_KeepPutBackTitle" xml:space="preserve">
+    <value>Dateien zurückspielen</value>
+  </data>
+  <data name="Readiness_KeepPutBackConfirm" xml:space="preserve">
+    <value>{0} in die Ordner dieses PCs zurückspielen? Vorhandene Dateien bleiben unverändert; nichts wird ersetzt.</value>
+  </data>
+  <data name="Readiness_KeepPutBack" xml:space="preserve">
+    <value>Zurückspielen</value>
+  </data>
+  <data name="Readiness_KeepPuttingBack" xml:space="preserve">
+    <value>{0} wird zurückgespielt: {1} Dateien, {2}</value>
+  </data>
+  <data name="Readiness_KeepStopped" xml:space="preserve">
+    <value>Angehalten. Die bisher kopierten Dateien bleiben erhalten.</value>
+  </data>
+  <data name="Readiness_KeepDone" xml:space="preserve">
+    <value>{0} Dateien ({1}) nach {2} kopiert.</value>
+  </data>
+  <data name="Readiness_KeepPutBackDone" xml:space="preserve">
+    <value>{0} Dateien ({1}) aus {2} zurückgespielt.</value>
+  </data>
+  <data name="Readiness_KeepSkipped" xml:space="preserve">
+    <value>{0} Dateien konnten nicht gelesen werden und wurden übersprungen.</value>
+  </data>
+  <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
+    <value>{0} Dateien waren schon auf diesem PC und blieben unverändert.</value>
+  </data>
+  <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
+    <value>{0} reine Cloud-Dateien wurden übersprungen; sie bleiben in der Cloud.</value>
+  </data>
+  <data name="Readiness_KeepCopyTo" xml:space="preserve">
+    <value>Kopieren nach…</value>
+  </data>
+  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
+    <value>Die markierten Ordner auf einen USB-Stick oder einen anderen Datenträger kopieren</value>
+  </data>
+  <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
+    <value>Zurückspielen…</value>
+  </data>
+  <data name="Readiness_KeepPutBackTip" xml:space="preserve">
+    <value>Nach der Neuinstallation von Windows: eine CTRL+Z-Ordnerkopie auf diesen PC zurückkopieren</value>
+  </data>
 </root>
