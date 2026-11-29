@@ -50,11 +50,13 @@ public static class TweakCatalog
     [
         new("show-file-extensions", CoreText.Get("Tweak_ShowFileExtensions_Title"),
             CoreText.Get("Tweak_ShowFileExtensions_Description"),
-            [new(Advanced, "HideFileExt", TweakValueKind.DWord, 0)], NeedsExplorerRestart: true),
+            [new(Advanced, "HideFileExt", TweakValueKind.DWord, 0)], NeedsExplorerRestart: false,
+            SettingArea: WindowsSettingChange.FolderView),
 
         new("show-hidden-files", CoreText.Get("Tweak_ShowHiddenFiles_Title"),
             CoreText.Get("Tweak_ShowHiddenFiles_Description"),
-            [new(Advanced, "Hidden", TweakValueKind.DWord, 1)], NeedsExplorerRestart: true),
+            [new(Advanced, "Hidden", TweakValueKind.DWord, 1)], NeedsExplorerRestart: false,
+            SettingArea: WindowsSettingChange.FolderView),
 
         new("explorer-opens-this-pc", CoreText.Get("Tweak_ExplorerOpensThisPc_Title"),
             CoreText.Get("Tweak_ExplorerOpensThisPc_Description"),
