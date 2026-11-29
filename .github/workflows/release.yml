@@ -241,7 +241,7 @@ jobs:
             "",
             "- $setupName - installer for installed copies",
             "- $portableName - standalone portable exe",
-            "- CTRL+Z-Setup-$version-arm64.exe and CTRL+Z-Portable-$version-arm64.exe - the same for Windows on ARM (the x64 files also run there, under emulation)",
+            "- CTRL+Z-Setup-$version-arm64.exe, CTRL+Z-Portable-$version-arm64.exe and ctrlz-$version-arm64.exe - the same for Windows on ARM (the x64 files also run there, under emulation)",
             "- SHA256SUMS.txt - SHA-256 for every asset above; the updater refuses an asset that does not match"
           )) -join "`n"
 

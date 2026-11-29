@@ -209,8 +209,8 @@ public static class UpdateAssetSelector
 
     private static string DescribeMissing(ReleaseInfo release, string expected, UpdateArchitecture architecture)
     {
-        var prefix = expected.StartsWith(SetupPrefix, StringComparison.OrdinalIgnoreCase)
-            ? SetupPrefix
+        var prefix = expected.StartsWith(SetupPrefix, StringComparison.OrdinalIgnoreCase) ? SetupPrefix
+            : expected.StartsWith(CliPrefix, StringComparison.OrdinalIgnoreCase) ? CliPrefix
             : PortablePrefix;
 
         var nearMatches = release.Assets
