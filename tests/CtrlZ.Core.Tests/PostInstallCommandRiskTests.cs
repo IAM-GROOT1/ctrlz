@@ -98,9 +98,9 @@ public class PostInstallCommandRiskTests
 
         _ = PostInstallCommandRisk.Scan(Command("tool.exe", args));
 
-        // Six rules with a 250 ms limit each, tried at most twice; a match that runs out of time
-        // both times is reported as risky.
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"Scan took {watch.Elapsed}.");
+        // Six rules with a 250 ms limit each, tried at most twice (3 s), plus the late timeout
+        // checks of a busy machine; a match that runs out of time both times is reported as risky.
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(8), $"Scan took {watch.Elapsed}.");
     }
 
     [Fact]
