@@ -81,10 +81,12 @@ public sealed class TweakServiceTests : IDisposable
 
         service.Apply(Tweak("dark-mode"));
         service.Undo(Tweak("dark-mode"));
+        service.Apply(Tweak("explorer-opens-this-pc"));
         service.Apply(Tweak("show-file-extensions"));
 
-        // Windows Settings sends the same "ImmersiveColorSet" notice after a light/dark change.
-        Assert.Equal([WindowsSettingChange.ColorSet, WindowsSettingChange.ColorSet], announced);
+        // Windows Settings sends the same "ImmersiveColorSet" notice after a light/dark change. A
+        // tweak with no area sends nothing; file extensions go to open folder windows instead.
+        Assert.Equal([WindowsSettingChange.ColorSet, WindowsSettingChange.ColorSet, WindowsSettingChange.FolderView], announced);
     }
 
     [Fact]
@@ -451,5 +453,27 @@ public sealed class TweakServiceTests : IDisposable
         Assert.DoesNotContain("tweaks", File.ReadAllText(temp.PathOf("plain.json")));
         Assert.Equal(loaded.Tweaks, loaded.Clone().Tweaks);
         Assert.NotSame(loaded.Tweaks, loaded.Clone().Tweaks);
+    }
+
+    [Theory]
+    [InlineData(0, 1, 0x3u)]
+    [InlineData(1, 2, 0x0u)]
+    [InlineData(0, 2, 0x2u)]
+    [InlineData(1, 1, 0x1u)]
+    [InlineData(null, null, 0x0u)]
+    public void Folder_view_flags_follow_the_registry_values(int? hideFileExt, int? hidden, uint flags)
+    {
+        Assert.Equal(flags, WindowsSettingChange.FolderViewFlags(hideFileExt, hidden));
+    }
+
+    [Fact]
+    public void Extension_and_hidden_file_tweaks_redraw_open_folders_instead_of_restarting_Explorer()
+    {
+        foreach (var id in new[] { "show-file-extensions", "show-hidden-files" })
+        {
+            var tweak = TweakCatalog.All.Single(t => t.Id == id);
+            Assert.Equal(WindowsSettingChange.FolderView, tweak.SettingArea);
+            Assert.False(tweak.NeedsExplorerRestart);
+        }
     }
 }
