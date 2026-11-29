@@ -170,13 +170,17 @@ public sealed class PortableCompanionTests : IDisposable
         var release = new ReleaseInfo("v1.4.0", version!, "1.4.0", null, "https://github.com", null, false,
             [Asset("CTRL+Z-Portable-1.4.0.exe"), Asset("ctrlz-1.4.0.exe")]);
 
-        Assert.True(UpdateAssetSelector.TrySelectCli(release, out var selection, out _));
+        Assert.True(UpdateAssetSelector.TrySelectCli(release, UpdateArchitecture.X64, out var selection, out _));
         Assert.Equal("ctrlz-1.4.0.exe", selection!.Asset.Name);
 
         var older = release with { Assets = [Asset("ctrlz-1.3.9.exe")] };
-        Assert.False(UpdateAssetSelector.TrySelectCli(older, out _, out _));
+        Assert.False(UpdateAssetSelector.TrySelectCli(older, UpdateArchitecture.X64, out _, out _));
+
+        var arm = release with { Assets = [Asset("ctrlz-1.4.0.exe"), Asset("ctrlz-1.4.0-arm64.exe")] };
+        Assert.True(UpdateAssetSelector.TrySelectCli(arm, UpdateArchitecture.Arm64, out var armSelection, out _));
+        Assert.Equal("ctrlz-1.4.0-arm64.exe", armSelection!.Asset.Name);
 
         var foreign = release with { Assets = [Asset("ctrlz-1.4.0.exe", "example.com")] };
-        Assert.False(UpdateAssetSelector.TrySelectCli(foreign, out _, out _));
+        Assert.False(UpdateAssetSelector.TrySelectCli(foreign, UpdateArchitecture.X64, out _, out _));
     }
 }

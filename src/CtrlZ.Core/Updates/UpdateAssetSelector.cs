@@ -13,12 +13,20 @@ public enum UpdateInstallKind
     Portable
 }
 
+/// <summary>Which processor a build is for. A copy only ever updates to a build of its own kind.</summary>
+public enum UpdateArchitecture
+{
+    X64,
+    Arm64
+}
+
 public sealed record UpdateAssetSelection(UpdateAsset Asset, string ExpectedName);
 
 /// <summary>
 /// Chooses the one correct asset for a release. Selection is by exact name, because the
 /// build produces <c>CTRL+Z-Setup-&lt;version&gt;.exe</c> and
-/// <c>CTRL+Z-Portable-&lt;version&gt;.exe</c>; nothing is guessed by heuristic.
+/// <c>CTRL+Z-Portable-&lt;version&gt;.exe</c> for x64, and the same names ending in
+/// <c>-arm64.exe</c> for ARM64; nothing is guessed by heuristic.
 /// </summary>
 public static class UpdateAssetSelector
 {
@@ -35,37 +43,58 @@ public static class UpdateAssetSelector
         "release-assets.githubusercontent.com"
     ];
 
-    private static readonly string[] ForeignArchitectureTokens = ["arm64", "aarch64", "x86", "win32", "arm"];
+    private static readonly string[] ForeignArchitectureTokens = ["arm64", "aarch64", "x86", "win32", "arm", "x64", "amd64"];
 
-    public static string SetupName(SemanticVersion version) => $"{SetupPrefix}{version}.exe";
+    /// <summary>The suffix an ARM64 asset carries before <c>.exe</c>.</summary>
+    public const string Arm64Suffix = "-arm64";
 
-    public static string PortableName(SemanticVersion version) => $"{PortablePrefix}{version}.exe";
+    /// <summary>The build this process is. An x64 copy running under emulation on ARM64 stays x64.</summary>
+    public static UpdateArchitecture Current =>
+        System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64
+            ? UpdateArchitecture.Arm64
+            : UpdateArchitecture.X64;
 
-    public static string ExpectedName(UpdateInstallKind kind, SemanticVersion version) =>
-        kind == UpdateInstallKind.Installed ? SetupName(version) : PortableName(version);
+    private static string Suffix(UpdateArchitecture architecture) =>
+        architecture == UpdateArchitecture.Arm64 ? Arm64Suffix : string.Empty;
+
+    public static string SetupName(SemanticVersion version, UpdateArchitecture architecture) =>
+        $"{SetupPrefix}{version}{Suffix(architecture)}.exe";
+
+    public static string PortableName(SemanticVersion version, UpdateArchitecture architecture) =>
+        $"{PortablePrefix}{version}{Suffix(architecture)}.exe";
+
+    public static string ExpectedName(UpdateInstallKind kind, SemanticVersion version, UpdateArchitecture architecture) =>
+        kind == UpdateInstallKind.Installed ? SetupName(version, architecture) : PortableName(version, architecture);
 
     public static bool TrySelect(
         ReleaseInfo release,
         UpdateInstallKind kind,
+        UpdateArchitecture architecture,
         out UpdateAssetSelection? selection,
         out string error) =>
-        TrySelectByName(release, ExpectedName(kind, release.Version), out selection, out error);
+        TrySelectByName(release, ExpectedName(kind, release.Version, architecture), architecture, out selection, out error);
 
     public const string CliPrefix = "ctrlz-";
 
-    /// <summary>File name of the command line's release asset, <c>ctrlz-&lt;version&gt;.exe</c>.</summary>
-    public static string CliName(SemanticVersion version) => $"{CliPrefix}{version}.exe";
+    /// <summary>File name of the command line's release asset, <c>ctrlz-&lt;version&gt;[-arm64].exe</c>.</summary>
+    public static string CliName(SemanticVersion version, UpdateArchitecture architecture) =>
+        $"{CliPrefix}{version}{Suffix(architecture)}.exe";
 
     /// <summary>
     /// The command line asset of this exact release, with the same checks as the app's own asset.
     /// Used to update a portable <c>ctrlz.exe</c> that sits next to the portable app.
     /// </summary>
-    public static bool TrySelectCli(ReleaseInfo release, out UpdateAssetSelection? selection, out string error) =>
-        TrySelectByName(release, CliName(release.Version), out selection, out error);
+    public static bool TrySelectCli(
+        ReleaseInfo release,
+        UpdateArchitecture architecture,
+        out UpdateAssetSelection? selection,
+        out string error) =>
+        TrySelectByName(release, CliName(release.Version, architecture), architecture, out selection, out error);
 
     private static bool TrySelectByName(
         ReleaseInfo release,
         string expected,
+        UpdateArchitecture architecture,
         out UpdateAssetSelection? selection,
         out string error)
     {
@@ -77,7 +106,7 @@ public static class UpdateAssetSelector
 
         if (asset is null)
         {
-            error = DescribeMissing(release, expected);
+            error = DescribeMissing(release, expected, architecture);
             return false;
         }
 
@@ -87,9 +116,9 @@ public static class UpdateAssetSelector
             return false;
         }
 
-        if (HasForeignArchitecture(asset.Name))
+        if (HasForeignArchitecture(asset.Name, architecture))
         {
-            error = $"The release asset '{asset.Name}' is not an x64 build.";
+            error = $"The release asset '{asset.Name}' is not an {Describe(architecture)} build.";
             return false;
         }
 
@@ -146,9 +175,24 @@ public static class UpdateAssetSelector
         return true;
     }
 
-    public static bool HasForeignArchitecture(string name)
+    /// <summary>
+    /// True when a name mentions a processor other than <paramref name="architecture"/>. The
+    /// <c>-arm64.exe</c> ending an ARM64 build is required to have is not counted.
+    /// </summary>
+    public static bool HasForeignArchitecture(string name, UpdateArchitecture architecture)
     {
         var lower = name.ToLowerInvariant();
+        if (architecture == UpdateArchitecture.Arm64)
+        {
+            var ending = Arm64Suffix + ".exe";
+            if (!lower.EndsWith(ending, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            lower = lower[..^ending.Length];
+        }
+
         foreach (var token in ForeignArchitectureTokens)
         {
             if (lower.Contains(token, StringComparison.Ordinal))
@@ -160,10 +204,13 @@ public static class UpdateAssetSelector
         return false;
     }
 
-    private static string DescribeMissing(ReleaseInfo release, string expected)
+    private static string Describe(UpdateArchitecture architecture) =>
+        architecture == UpdateArchitecture.Arm64 ? "ARM64" : "x64";
+
+    private static string DescribeMissing(ReleaseInfo release, string expected, UpdateArchitecture architecture)
     {
-        var prefix = expected.StartsWith(SetupPrefix, StringComparison.OrdinalIgnoreCase)
-            ? SetupPrefix
+        var prefix = expected.StartsWith(SetupPrefix, StringComparison.OrdinalIgnoreCase) ? SetupPrefix
+            : expected.StartsWith(CliPrefix, StringComparison.OrdinalIgnoreCase) ? CliPrefix
             : PortablePrefix;
 
         var nearMatches = release.Assets
@@ -173,10 +220,10 @@ public static class UpdateAssetSelector
         if (nearMatches.Count > 0)
         {
             var listed = string.Join(", ", nearMatches.Select(asset => asset.Name));
-            if (nearMatches.Any(asset => HasForeignArchitecture(asset.Name)))
+            if (nearMatches.All(asset => HasForeignArchitecture(asset.Name, architecture)))
             {
-                return $"Release {release.Version} only publishes a non-x64 build ({listed}). " +
-                       "CTRL+Z requires the x64 build.";
+                return $"Release {release.Version} has no {Describe(architecture)} build ({listed}). " +
+                       $"This copy of CTRL+Z needs the {Describe(architecture)} build.";
             }
 
             return $"Release {release.Version} does not contain '{expected}'. It contains: {listed}.";

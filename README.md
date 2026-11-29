@@ -176,12 +176,17 @@ get a Start menu shortcut under **CTRL+Z apps**; turn this off in **Settings →
 
 Download the latest build from [Releases](https://github.com/IAM-GROOT1/ctrlz/releases/latest). The release artifacts are (also copied to `dist/`):
 
-- `CTRL+Z-Portable-1.1.3.exe` — a single self-contained executable. Put it anywhere and
+- `CTRL+Z-Portable-<version>.exe` — a single self-contained executable. Put it anywhere and
   run it. No .NET install required.
-- `CTRL+Z-Setup-1.1.3.exe` — per-user Inno Setup installer (Start Menu shortcut, optional
+- `CTRL+Z-Setup-<version>.exe` — per-user Inno Setup installer (Start Menu shortcut, optional
   desktop shortcut, uninstaller). It does not require admin to install.
+- `ctrlz-<version>.exe` — the command line on its own.
+- **Windows on ARM:** the same three files ending in `-arm64.exe` are native ARM64 builds (from
+  1.6). The x64 files also run on ARM PCs, under emulation. Each copy updates itself to a build of
+  its own kind.
 
-The binaries are **not code-signed**, so SmartScreen may show an unknown-publisher prompt.
+The binaries are **not code-signed**, so SmartScreen may show an unknown-publisher prompt, and a
+PC with Smart App Control turned on blocks them.
 Build from source or sign the executable if you distribute it broadly.
 
 ### Removing CTRL+Z

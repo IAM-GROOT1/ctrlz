@@ -19,7 +19,7 @@ promise of a date, and a section can be reordered if a bug matters more.
 - [x] **1. Safety checks before a wipe** - done, shipped in v1.3.0
 - [x] **2. Install improvements** - done, shipped in v1.4.0
 - [x] **3. App updates through winget** - done, shipped in v1.4.0
-- [x] **4. Reliability and security** - done, shipped in v1.4.0 (ARM64 builds deferred)
+- [x] **4. Reliability and security** - done, shipped in v1.4.0 (ARM64 builds from v1.6.0)
 - [ ] **5. Foundation for optional extras** - planned
 - [x] **6. UI polish and motion** - done, shipped in v1.4.0
 - [x] **7. Onboarding and sharing profiles** - done, shipped in v1.4.0
@@ -84,7 +84,9 @@ See which installed apps have updates and apply them from one place.
 - Done: **Import list** on My Apps adds apps from a `winget export`, `scoop export` or Chocolatey
   `packages.config` file, matching Scoop and Chocolatey names through the catalog on this PC and
   listing what could not be matched.
-- Later: ARM64 builds (deferred; not a priority for this release).
+- Done: ARM64 builds. Releases include native Windows-on-ARM setup, portable and command-line
+  files (`-arm64.exe`); CI runs the tests and starts the app on an ARM64 machine, and an ARM64
+  copy only ever updates to ARM64 files.
 - Done: downloads resume after a dropped connection (an HTTP range request guarded by the
   server's ETag or Last-Modified, so a changed file starts over), retry server errors and stalled
   transfers, and fall back to a mirror where one exists. The winget bootstrap tries aka.ms, then

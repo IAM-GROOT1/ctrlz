@@ -18,7 +18,7 @@ public class UpdateAssetTests
             Asset("CTRL+Z-Portable-1.2.0.exe", GitHubAsset + "portable.exe", 1000),
             Asset("CTRL+Z-Setup-1.2.0.exe", GitHubAsset + "setup.exe", 2000));
 
-        Assert.True(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, out var selection, out var error), error);
+        Assert.True(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, UpdateArchitecture.X64, out var selection, out var error), error);
         Assert.Equal("CTRL+Z-Portable-1.2.0.exe", selection!.Asset.Name);
     }
 
@@ -29,7 +29,7 @@ public class UpdateAssetTests
             Asset("CTRL+Z-Portable-1.2.0.exe", GitHubAsset + "portable.exe", 1000),
             Asset("CTRL+Z-Setup-1.2.0.exe", GitHubAsset + "setup.exe", 2000));
 
-        Assert.True(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Installed, out var selection, out var error), error);
+        Assert.True(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Installed, UpdateArchitecture.X64, out var selection, out var error), error);
         Assert.Equal("CTRL+Z-Setup-1.2.0.exe", selection!.Asset.Name);
     }
 
@@ -39,7 +39,7 @@ public class UpdateAssetTests
         var release = Release("1.2.0",
             Asset("CTRL+Z-Portable-1.2.0.exe", GitHubAsset + "portable.exe", 1000));
 
-        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Installed, out var selection, out var error));
+        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Installed, UpdateArchitecture.X64, out var selection, out var error));
         Assert.Null(selection);
         Assert.Contains("CTRL+Z-Setup-1.2.0.exe", error);
     }
@@ -50,7 +50,7 @@ public class UpdateAssetTests
         var release = Release("1.2.0",
             Asset("CTRL+Z-Portable-1.1.9.exe", GitHubAsset + "old.exe", 1000));
 
-        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, out _, out var error));
+        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, UpdateArchitecture.X64, out _, out var error));
         Assert.Contains("CTRL+Z-Portable-1.2.0.exe", error);
     }
 
@@ -60,8 +60,56 @@ public class UpdateAssetTests
         var release = Release("1.2.0",
             Asset("CTRL+Z-Portable-1.2.0-arm64.exe", GitHubAsset + "arm64.exe", 1000));
 
-        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, out _, out var error));
+        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, UpdateArchitecture.X64, out _, out var error));
         Assert.Contains("x64", error);
+    }
+
+    [Theory]
+    [InlineData(UpdateInstallKind.Portable, "CTRL+Z-Portable-1.2.0-arm64.exe")]
+    [InlineData(UpdateInstallKind.Installed, "CTRL+Z-Setup-1.2.0-arm64.exe")]
+    public void An_ARM64_copy_selects_the_ARM64_build(UpdateInstallKind kind, string expected)
+    {
+        var release = Release("1.2.0",
+            Asset("CTRL+Z-Portable-1.2.0.exe", GitHubAsset + "p.exe", 1000),
+            Asset("CTRL+Z-Setup-1.2.0.exe", GitHubAsset + "s.exe", 2000),
+            Asset("CTRL+Z-Portable-1.2.0-arm64.exe", GitHubAsset + "pa.exe", 1000),
+            Asset("CTRL+Z-Setup-1.2.0-arm64.exe", GitHubAsset + "sa.exe", 2000));
+
+        Assert.True(UpdateAssetSelector.TrySelect(release, kind, UpdateArchitecture.Arm64, out var arm, out var error), error);
+        Assert.Equal(expected, arm!.Asset.Name);
+        Assert.True(UpdateAssetSelector.TrySelect(release, kind, UpdateArchitecture.X64, out var x64, out error), error);
+        Assert.Equal(expected.Replace("-arm64", string.Empty), x64!.Asset.Name);
+    }
+
+    [Fact]
+    public void An_ARM64_copy_never_falls_back_to_the_x64_build()
+    {
+        var release = Release("1.2.0",
+            Asset("CTRL+Z-Portable-1.2.0.exe", GitHubAsset + "p.exe", 1000));
+
+        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, UpdateArchitecture.Arm64, out _, out var error));
+        Assert.Contains("ARM64", error);
+    }
+
+    [Theory]
+    [InlineData("CTRL+Z-Portable-1.2.0-arm64.exe", UpdateArchitecture.Arm64, false)]
+    [InlineData("CTRL+Z-Portable-1.2.0-arm64.exe", UpdateArchitecture.X64, true)]
+    [InlineData("CTRL+Z-Portable-1.2.0.exe", UpdateArchitecture.Arm64, true)]
+    [InlineData("CTRL+Z-Portable-1.2.0.exe", UpdateArchitecture.X64, false)]
+    [InlineData("CTRL+Z-Portable-1.2.0-x86-arm64.exe", UpdateArchitecture.Arm64, true)]
+    [InlineData("ctrlz-1.2.0-arm64.exe", UpdateArchitecture.Arm64, false)]
+    public void Foreign_builds_are_recognised_for_each_architecture(string name, UpdateArchitecture architecture, bool foreign)
+    {
+        Assert.Equal(foreign, UpdateAssetSelector.HasForeignArchitecture(name, architecture));
+    }
+
+    [Fact]
+    public void The_running_architecture_is_the_process_architecture()
+    {
+        var expected = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64
+            ? UpdateArchitecture.Arm64
+            : UpdateArchitecture.X64;
+        Assert.Equal(expected, UpdateAssetSelector.Current);
     }
 
     [Fact]
@@ -70,7 +118,7 @@ public class UpdateAssetTests
         var release = Release("1.2.0",
             Asset("CTRL+Z-Portable-1.2.0.exe", GitHubAsset + "portable.exe", 0));
 
-        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, out _, out var error));
+        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, UpdateArchitecture.X64, out _, out var error));
         Assert.Contains("size", error, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -94,7 +142,7 @@ public class UpdateAssetTests
         var release = Release("1.2.0",
             Asset("CTRL+Z-Portable-1.2.0.exe", "https://evil.example.com/portable.exe", 1000));
 
-        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, out _, out var error));
+        Assert.False(UpdateAssetSelector.TrySelect(release, UpdateInstallKind.Portable, UpdateArchitecture.X64, out _, out var error));
         Assert.Contains("evil.example.com", error);
     }
 
