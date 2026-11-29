@@ -81,6 +81,10 @@ jobs:
         shell: pwsh
         run: ./build/build-installer.ps1 -SkipTests
 
+      - name: Publish the ARM64 portable and build its installer
+        shell: pwsh
+        run: ./build/build-installer.ps1 -SkipTests -Runtime win-arm64
+
       - name: Upload portable artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -94,5 +98,69 @@ jobs:
         with:
           name: CTRL+Z-installer
           path: artifacts/installer/CTRL+Z-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  # Windows on ARM: the tests run natively on an ARM64 machine, and the ARM64 build is started
+  # to prove it launches (the app window and the command line).
+  arm64:
+    runs-on: windows-11-arm
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Confirm this is an ARM64 machine
+        shell: pwsh
+        run: |
+          $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+          Write-Host "OS architecture: $arch"
+          if ("$arch" -ne "Arm64") { throw "Expected an ARM64 runner, got $arch." }
+
+      - name: Test (native ARM64)
+        run: dotnet test CTRL+Z.sln -c Release --nologo
+
+      - name: Publish the ARM64 portable
+        shell: pwsh
+        run: ./build/publish.ps1 -SkipTests -Runtime win-arm64
+
+      - name: Check the executables are ARM64 and start
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dir = "./artifacts/publish/portable-arm64"
+          foreach ($name in "CTRL+Z.exe", "ctrlz.exe") {
+            $bytes = [System.IO.File]::ReadAllBytes((Join-Path $dir $name))
+            $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+            $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
+            if ($machine -ne 0xAA64) { throw ("{0} is not ARM64 (machine 0x{1:X4})." -f $name, $machine) }
+            Write-Host "$name is ARM64."
+          }
+
+          $env:CTRLZ_DATA_DIR = Join-Path $env:RUNNER_TEMP "ctrlz-data"
+          New-Item -ItemType Directory -Force $env:CTRLZ_DATA_DIR | Out-Null
+          Set-Content (Join-Path $env:CTRLZ_DATA_DIR "settings.json") '{ "hasCompletedOnboarding": true, "autoRefreshCatalog": false, "autoCheckForUpdates": false }'
+
+          $cli = & (Join-Path $dir "ctrlz.exe") version
+          Write-Host "ctrlz version: $cli"
+          if ($LASTEXITCODE -ne 0 -or -not $cli) { throw "ctrlz.exe did not run." }
+
+          $app = Start-Process (Join-Path $dir "CTRL+Z.exe") -PassThru
+          Start-Sleep -Seconds 20
+          if ($app.HasExited) { throw "CTRL+Z.exe exited after start (code $($app.ExitCode))." }
+          Write-Host "CTRL+Z.exe (ARM64) is running after 20 seconds."
+          Stop-Process -Id $app.Id -Force
+
+      - name: Upload the ARM64 portable
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: CTRL+Z-portable-arm64
+          path: artifacts/CTRL+Z-Portable-*-arm64.exe
           if-no-files-found: error
           retention-days: 7

@@ -3,7 +3,11 @@
 
 param(
     [string]$Version,
-    [switch]$SkipTests
+    [switch]$SkipTests,
+    # win-x64 (default) or win-arm64. ARM64 files carry an "-arm64" suffix and are published to
+    # their own folder, so both can be built in one run.
+    [ValidateSet("win-x64", "win-arm64")]
+    [string]$Runtime = "win-x64"
 )
 
 $ErrorActionPreference = "Stop"
@@ -25,9 +29,10 @@ $dotnet = if (Get-Command dotnet -ErrorAction SilentlyContinue) {
 $project = Join-Path $root "src/CtrlZ.App/CtrlZ.App.csproj"
 $tests = Join-Path $root "tests/CtrlZ.Core.Tests/CtrlZ.Core.Tests.csproj"
 $artifactRoot = Join-Path $root "artifacts"
-$publishDir = Join-Path $artifactRoot "publish/portable"
+$suffix = if ($Runtime -eq "win-arm64") { "-arm64" } else { "" }
+$publishDir = Join-Path $artifactRoot ("publish/portable" + $suffix)
 
-Write-Host "CTRL+Z $Version - publishing win-x64 portable executable"
+Write-Host "CTRL+Z $Version - publishing $Runtime portable executable"
 if (-not $SkipTests) {
     & $dotnet test $tests -c Release --nologo
     if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
@@ -40,7 +45,7 @@ New-Item -ItemType Directory -Force -Path $publishDir | Out-Null
 # src/CtrlZ.App/Localization/AppLanguage.cs (";" is written %3B for MSBuild) and drops the rest.
 & $dotnet publish $project `
     -c Release `
-    -r win-x64 `
+    -r $Runtime `
     --self-contained true `
     -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true `
@@ -60,7 +65,7 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
 $cliProject = Join-Path $root "src/CtrlZ.Cli/CtrlZ.Cli.csproj"
 & $dotnet publish $cliProject `
     -c Release `
-    -r win-x64 `
+    -r $Runtime `
     --self-contained true `
     -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true `
@@ -74,11 +79,11 @@ $cliProject = Join-Path $root "src/CtrlZ.Cli/CtrlZ.Cli.csproj"
     -p:InformationalVersion=$Version `
     -o $publishDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish of the command line failed." }
-Copy-Item (Join-Path $publishDir "ctrlz.exe") (Join-Path $artifactRoot "ctrlz-$Version.exe") -Force
+Copy-Item (Join-Path $publishDir "ctrlz.exe") (Join-Path $artifactRoot "ctrlz-$Version$suffix.exe") -Force
 
 Copy-Item (Join-Path $root "README.md") $publishDir -Force
 Copy-Item (Join-Path $root "LICENSE") $publishDir -Force
-$portableName = "CTRL+Z-Portable-$Version.exe"
+$portableName = "CTRL+Z-Portable-$Version$suffix.exe"
 Copy-Item (Join-Path $publishDir "CTRL+Z.exe") (Join-Path $artifactRoot $portableName) -Force
 
 $exe = Get-Item (Join-Path $publishDir "CTRL+Z.exe")

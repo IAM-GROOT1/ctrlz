@@ -184,7 +184,7 @@ public sealed class UpdateCoordinator
 
         var kind = InstallKindDetector.Detect(Environment.ProcessPath, _installProbe);
 
-        if (!UpdateAssetSelector.TrySelect(release, kind, out var selection, out var assetError))
+        if (!UpdateAssetSelector.TrySelect(release, kind, UpdateAssetSelector.Current, out var selection, out var assetError))
         {
             _services.Log.Write(LogLevel.Warning, $"Update {release.Version} cannot be offered: {assetError}");
             if (manual)
@@ -360,7 +360,7 @@ public sealed class UpdateCoordinator
             return null;
         }
 
-        if (!UpdateAssetSelector.TrySelectCli(release, out var selection, out var error))
+        if (!UpdateAssetSelector.TrySelectCli(release, UpdateAssetSelector.Current, out var selection, out var error))
         {
             _services.Log.Write(LogLevel.Warning, "ctrlz.exe is not updated with this release: " + error);
             return null;

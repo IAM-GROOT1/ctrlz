@@ -14,6 +14,21 @@
   #define MyAppVersionNumeric "1.1.3"
 #endif
 
+; x64 (default) or arm64. The ARM64 setup installs the native ARM64 build and runs only on ARM64
+; Windows; the x64 setup also runs there, under emulation.
+#ifndef MyArch
+  #define MyArch "x64"
+#endif
+#if MyArch == "arm64"
+  #define MyArchSuffix "-arm64"
+  #define MyPublishDir "portable-arm64"
+  #define MyArchitectures "arm64"
+#else
+  #define MyArchSuffix ""
+  #define MyPublishDir "portable"
+  #define MyArchitectures "x64compatible"
+#endif
+
 #define MyAppName "CTRL+Z"
 #define MyAppPublisher "IAM-GROOT1"
 #define MyAppExeName "CTRL+Z.exe"
@@ -35,14 +50,14 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 LicenseFile=..\LICENSE
 OutputDir=..\artifacts\installer
-OutputBaseFilename=CTRL+Z-Setup-{#MyAppVersion}
+OutputBaseFilename=CTRL+Z-Setup-{#MyAppVersion}{#MyArchSuffix}
 SetupIconFile=..\src\CtrlZ.App\Assets\ctrlz.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
+ArchitecturesAllowed={#MyArchitectures}
+ArchitecturesInstallIn64BitMode={#MyArchitectures}
 MinVersion=10.0.17763
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=commandline
@@ -58,8 +73,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "..\artifacts\publish\portable\CTRL+Z.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\artifacts\publish\portable\ctrlz.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\artifacts\publish\{#MyPublishDir}\CTRL+Z.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\artifacts\publish\{#MyPublishDir}\ctrlz.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 

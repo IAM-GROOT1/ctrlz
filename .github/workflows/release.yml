@@ -95,17 +95,25 @@ jobs:
         shell: pwsh
         run: ./build/build-installer.ps1 -Version "${{ steps.version.outputs.version }}" -SkipTests
 
+      # The same files for Windows on ARM, named with an -arm64 suffix. The updater of an
+      # ARM64 copy only ever downloads these; an x64 copy never does.
+      - name: Build the ARM64 installer and portable exe
+        shell: pwsh
+        run: ./build/build-installer.ps1 -Version "${{ steps.version.outputs.version }}" -SkipTests -Runtime win-arm64
+
       - name: Generate SHA256SUMS.txt
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          $version = "${{ steps.version.outputs.version }}"
           $assets = @()
-          foreach ($pattern in @("./artifacts/installer/CTRL+Z-Setup-*.exe", "./artifacts/CTRL+Z-Portable-*.exe", "./artifacts/ctrlz-*.exe")) {
-            $found = @(Get-ChildItem $pattern -ErrorAction SilentlyContinue)
-            if ($found.Count -ne 1) {
-              throw "Expected exactly one asset matching $pattern; found $($found.Count)."
+          foreach ($suffix in @("", "-arm64")) {
+            foreach ($path in @("./artifacts/installer/CTRL+Z-Setup-$version$suffix.exe", "./artifacts/CTRL+Z-Portable-$version$suffix.exe", "./artifacts/ctrlz-$version$suffix.exe")) {
+              if (-not (Test-Path $path)) {
+                throw "Expected release asset $path was not built."
+              }
+              $assets += Get-Item $path
             }
-            $assets += $found
           }
 
           $lines = foreach ($asset in $assets) {
@@ -233,6 +241,7 @@ jobs:
             "",
             "- $setupName - installer for installed copies",
             "- $portableName - standalone portable exe",
+            "- CTRL+Z-Setup-$version-arm64.exe and CTRL+Z-Portable-$version-arm64.exe - the same for Windows on ARM (the x64 files also run there, under emulation)",
             "- SHA256SUMS.txt - SHA-256 for every asset above; the updater refuses an asset that does not match"
           )) -join "`n"
 

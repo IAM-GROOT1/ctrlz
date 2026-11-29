@@ -3,7 +3,9 @@
 
 param(
     [string]$Version,
-    [switch]$SkipTests
+    [switch]$SkipTests,
+    [ValidateSet("win-x64", "win-arm64")]
+    [string]$Runtime = "win-x64"
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,7 +14,7 @@ $root = Split-Path -Parent $PSScriptRoot
 # Resolve once so the installer and the published binaries always agree.
 $Version = & (Join-Path $PSScriptRoot "version.ps1") -Version $Version
 
-& (Join-Path $PSScriptRoot "publish.ps1") -Version $Version -SkipTests:$SkipTests
+& (Join-Path $PSScriptRoot "publish.ps1") -Version $Version -SkipTests:$SkipTests -Runtime $Runtime
 if ($LASTEXITCODE -ne 0) { throw "Publishing failed." }
 
 $iscc = $null
@@ -35,10 +37,12 @@ New-Item -ItemType Directory -Force -Path $artifactDir | Out-Null
 # for it. AppVersion and the output file name keep the full string, so a pre-release still
 # produces CTRL+Z-Setup-<version>.exe with its suffix intact.
 $numericVersion = ($Version -split '-')[0]
-& $iscc "/DMyAppVersion=$Version" "/DMyAppVersionNumeric=$numericVersion" (Join-Path $root "installer/CTRL+Z.iss")
+$arch = if ($Runtime -eq "win-arm64") { "arm64" } else { "x64" }
+$suffix = if ($arch -eq "arm64") { "-arm64" } else { "" }
+& $iscc "/DMyAppVersion=$Version" "/DMyAppVersionNumeric=$numericVersion" "/DMyArch=$arch" (Join-Path $root "installer/CTRL+Z.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
-$setup = Join-Path $artifactDir "CTRL+Z-Setup-$Version.exe"
+$setup = Join-Path $artifactDir "CTRL+Z-Setup-$Version$suffix.exe"
 if (-not (Test-Path $setup)) { throw "Installer was not produced." }
 Write-Host ("Installer: {0}" -f $setup)
 

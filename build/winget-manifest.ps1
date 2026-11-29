@@ -31,9 +31,19 @@ $setupUrl = "$base/" + [Uri]::EscapeDataString($setupName)
 $content = (Invoke-WebRequest -UseBasicParsing -Uri "$base/SHA256SUMS.txt").Content
 # GitHub serves the file as application/octet-stream, which PowerShell returns as bytes.
 $sums = if ($content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($content) } else { [string]$content }
-$line = ($sums -split "`r?`n") | Where-Object { $_ -match "^\s*([0-9a-fA-F]{64})\s+\*?(.+?)\s*$" -and $Matches[2] -eq $setupName } | Select-Object -First 1
-if (-not $line) { throw "$setupName is not listed in SHA256SUMS.txt of $Tag." }
-$sha = ([regex]::Match($line, '^[0-9a-fA-F]{64}').Value).ToUpperInvariant()
+function Get-Sha([string]$Name) {
+    $line = ($sums -split "`r?`n") | Where-Object { $_ -match "^\s*([0-9a-fA-F]{64})\s+\*?(.+?)\s*$" -and $Matches[2] -eq $Name } | Select-Object -First 1
+    if ($line) { ([regex]::Match($line, '^[0-9a-fA-F]{64}').Value).ToUpperInvariant() } else { $null }
+}
+$sha = Get-Sha $setupName
+if (-not $sha) { throw "$setupName is not listed in SHA256SUMS.txt of $Tag." }
+
+# Releases from 1.6 on also carry a native ARM64 setup; older ones only the x64 one.
+$armName = "CTRL+Z-Setup-$version-arm64.exe"
+$armSha = Get-Sha $armName
+$armEntry = if ($armSha) {
+    "`n- Architecture: arm64`n  InstallerUrl: $base/$([Uri]::EscapeDataString($armName))`n  InstallerSha256: $armSha"
+} else { "" }
 
 $outDir = Join-Path $OutputRoot $version
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
@@ -61,7 +71,7 @@ ProductCode: '{0941C8F1-8BBA-4F3E-822A-7DDB6598644A}_is1'
 Installers:
 - Architecture: x64
   InstallerUrl: $setupUrl
-  InstallerSha256: $sha
+  InstallerSha256: $sha$armEntry
 ManifestType: installer
 ManifestVersion: $schema
 "@
