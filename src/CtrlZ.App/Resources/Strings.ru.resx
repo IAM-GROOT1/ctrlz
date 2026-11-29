@@ -3182,4 +3182,91 @@
   <data name="Settings_RefreshCatalogAutomaticallyHelp" xml:space="preserve">
     <value>Если выключено, страница каталога использует копию, сохранённую на этом ПК, или встроенную в CTRL+Z, пока вы не нажмёте «Обновить».</value>
   </data>
+  <data name="Readiness_KeepTitle" xml:space="preserve">
+    <value>Сохраните свои файлы</value>
+  </data>
+  <data name="Readiness_KeepIntro" xml:space="preserve">
+    <value>Скопируйте эти папки на USB-накопитель или другой диск перед переустановкой Windows. На этом компьютере ничего не меняется и не удаляется. После переустановки используйте «Вернуть».</value>
+  </data>
+  <data name="Readiness_KeepNothingTicked" xml:space="preserve">
+    <value>Отметьте хотя бы одну папку для копирования.</value>
+  </data>
+  <data name="Readiness_KeepPickDrive" xml:space="preserve">
+    <value>Выберите, куда скопировать папки (не диск Windows)</value>
+  </data>
+  <data name="Readiness_KeepWindowsDrive" xml:space="preserve">
+    <value>Эта папка на диске Windows, который чистая установка стирает. Выберите USB-накопитель, второй диск или сетевую папку.</value>
+  </data>
+  <data name="Readiness_KeepInsideFolder" xml:space="preserve">
+    <value>Эта папка находится внутри одной из копируемых папок. Выберите папку на другом диске.</value>
+  </data>
+  <data name="Readiness_KeepMeasuring" xml:space="preserve">
+    <value>Подсчёт места, нужного для копии…</value>
+  </data>
+  <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
+    <value>Для копии нужно {0}, но на этом диске свободно только {1}. Освободите место или выберите другой диск.</value>
+  </data>
+  <data name="Readiness_KeepConfirm" xml:space="preserve">
+    <value>Скопировать {0} ({1}) в новую папку в {2}? На этом компьютере ничего не меняется и не удаляется. Файлы, которые есть только в OneDrive или другом облаке, пропускаются: они уже там в сохранности.</value>
+  </data>
+  <data name="Readiness_KeepCopy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Readiness_KeepCopying" xml:space="preserve">
+    <value>Копирование {0}: файлов {1}, {2}</value>
+  </data>
+  <data name="Readiness_KeepCancelled" xml:space="preserve">
+    <value>Копирование отменено.</value>
+  </data>
+  <data name="Readiness_KeepFailed" xml:space="preserve">
+    <value>Не удалось завершить копирование: </value>
+  </data>
+  <data name="Readiness_KeepPickCopy" xml:space="preserve">
+    <value>Выберите копию папок CTRL+Z, которую нужно вернуть</value>
+  </data>
+  <data name="Readiness_KeepNotACopy" xml:space="preserve">
+    <value>Эта папка не является копией CTRL+Z. Выберите на диске папку с именем "CTRL+Z folders …".</value>
+  </data>
+  <data name="Readiness_KeepPutBackTitle" xml:space="preserve">
+    <value>Верните свои файлы</value>
+  </data>
+  <data name="Readiness_KeepPutBackConfirm" xml:space="preserve">
+    <value>Вернуть {0} в папки этого компьютера? Уже существующие файлы остаются как есть, ничего не заменяется.</value>
+  </data>
+  <data name="Readiness_KeepPutBack" xml:space="preserve">
+    <value>Вернуть</value>
+  </data>
+  <data name="Readiness_KeepPuttingBack" xml:space="preserve">
+    <value>Возврат {0}: файлов {1}, {2}</value>
+  </data>
+  <data name="Readiness_KeepStopped" xml:space="preserve">
+    <value>Остановлено. Уже скопированные файлы сохранены.</value>
+  </data>
+  <data name="Readiness_KeepDone" xml:space="preserve">
+    <value>Скопировано файлов: {0} ({1}) в {2}.</value>
+  </data>
+  <data name="Readiness_KeepPutBackDone" xml:space="preserve">
+    <value>Возвращено файлов: {0} ({1}) из {2}.</value>
+  </data>
+  <data name="Readiness_KeepSkipped" xml:space="preserve">
+    <value>Пропущено файлов, которые не удалось прочитать: {0}.</value>
+  </data>
+  <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
+    <value>Файлов уже было на этом компьютере и оставлено как есть: {0}.</value>
+  </data>
+  <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
+    <value>Пропущено файлов, которые есть только в облаке: {0}; они остаются в облаке.</value>
+  </data>
+  <data name="Readiness_KeepCopyTo" xml:space="preserve">
+    <value>Копировать в…</value>
+  </data>
+  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
+    <value>Скопировать отмеченные папки на USB-накопитель или другой диск</value>
+  </data>
+  <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
+    <value>Вернуть…</value>
+  </data>
+  <data name="Readiness_KeepPutBackTip" xml:space="preserve">
+    <value>После переустановки Windows: скопировать копию папок CTRL+Z обратно на этот компьютер</value>
+  </data>
 </root>

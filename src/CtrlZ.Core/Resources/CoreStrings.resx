@@ -1446,4 +1446,16 @@
   <data name="Tweak_NoRecentItems_Description" xml:space="preserve">
     <value>Start, jump lists and File Explorer stop listing the files you opened recently.</value>
   </data>
+  <data name="ReadinessScanner_CopiedTo" xml:space="preserve">
+    <value>Copied to {0}, {1}.</value>
+  </data>
+  <data name="ReadinessScanner_CopiedWithCTRLZ" xml:space="preserve">
+    <value>Copied with CTRL+Z, no changes since</value>
+  </data>
+  <data name="ReadinessScanner_ChangedSinceYourCopy" xml:space="preserve">
+    <value>Changed since your copy</value>
+  </data>
+  <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
+    <value>Copy it again under Keep your files, so the newest files are in the copy.</value>
+  </data>
 </root>
