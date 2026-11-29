@@ -56,6 +56,25 @@ public static class PostInstallCommandRisk
             @"|\bset-executionpolicy\b.*\b(bypass|unrestricted)\b")
     };
 
+    /// <summary>
+    /// Runs every pattern once on a short text, so the one-time cost of preparing a compiled
+    /// pattern is paid here and never counts against the time limit of a real check.
+    /// </summary>
+    static PostInstallCommandRisk()
+    {
+        foreach (var rule in Rules)
+        {
+            try
+            {
+                _ = rule.Pattern.IsMatch("warm-up.exe /quiet");
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                // A slow first run here is exactly what this avoids later.
+            }
+        }
+    }
+
     /// <summary>Risky patterns found in the command, as plain-language labels.</summary>
     public static IReadOnlyList<string> Scan(PostInstallCommand command)
     {
@@ -78,16 +97,28 @@ public static class PostInstallCommandRisk
         return hits;
     }
 
-    private static bool Matches(Regex pattern, string text)
+    private static bool Matches(Regex pattern, string text) => Matches(text, pattern.IsMatch);
+
+    /// <summary>
+    /// Runs a match, and once more if it ran out of time. A match can be slow for a reason that
+    /// has nothing to do with the text (a busy or slow PC), which could mark a harmless command as
+    /// risky. A second timeout means the text really is too long to check in time, and it counts
+    /// as risky rather than as safe.
+    /// </summary>
+    internal static bool Matches(string text, Func<string, bool> isMatch)
     {
-        try
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            return pattern.IsMatch(text);
+            try
+            {
+                return isMatch(text);
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                // Try once more; see above.
+            }
         }
-        catch (RegexMatchTimeoutException)
-        {
-            // Too long to check in time: treat it as risky rather than as safe.
-            return true;
-        }
+
+        return true;
     }
 }

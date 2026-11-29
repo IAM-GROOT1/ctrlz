@@ -19,4 +19,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Install\Dependencies\dependency-catalog.json" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CtrlZ.Core.Tests" />
+  </ItemGroup>
 </Project>
