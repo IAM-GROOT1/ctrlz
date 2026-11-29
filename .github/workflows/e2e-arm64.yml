@@ -1,0 +1,231 @@
+name: e2e-arm64
+
+# End-to-end checks for the x64 and ARM64 builds, run by hand.
+#   mode=build: builds the exact release set from this commit and tests it before a release.
+#   mode=live:  downloads a published release and tests what users actually get.
+# Each runs on a real ARM64 machine and on an x64 machine, so the two kinds are checked against
+# each other: ARM64 files are native, x64 files are x64, an install never ends up mixed, and the
+# updater only ever picks the machine's own kind.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: build (before a release) or live (a published release)
+        required: true
+        default: build
+        type: choice
+        options: [build, live]
+      version:
+        description: Version to build as, or the published version to test (e.g. 1.6.0)
+        required: true
+        default: 1.6.0
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-11-arm, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ inputs.version }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Helpers
+        shell: pwsh
+        run: |
+          $helpers = @'
+          function Get-Machine([string]$Path) {
+            $bytes = [System.IO.File]::ReadAllBytes($Path)
+            $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+            switch ([BitConverter]::ToUInt16($bytes, $pe + 4)) { 0x8664 { 'x64' } 0xAA64 { 'arm64' } default { 'other' } }
+          }
+          function Assert-Machine([string]$Path, [string]$Expected) {
+            $m = Get-Machine $Path
+            if ($m -ne $Expected) { throw "$Path is $m, expected $Expected." }
+            Write-Host "  ok: $(Split-Path $Path -Leaf) is $m"
+          }
+          function Assert-Starts([string]$Exe) {
+            $p = Start-Process $Exe -PassThru
+            Start-Sleep -Seconds 20
+            if ($p.HasExited) { throw "$Exe exited after start (code $($p.ExitCode))." }
+            Stop-Process -Id $p.Id -Force; Start-Sleep -Seconds 2
+            Write-Host "  ok: $(Split-Path $Exe -Leaf) runs"
+          }
+          '@
+          Set-Content "$env:RUNNER_TEMP/helpers.ps1" $helpers
+          $native = if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'arm64' } else { 'x64' }
+          Add-Content $env:GITHUB_ENV "NATIVE=$native"
+          Add-Content $env:GITHUB_ENV "CTRLZ_DATA_DIR=$env:RUNNER_TEMP\ctrlz-data"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\ctrlz-data" | Out-Null
+          Set-Content "$env:RUNNER_TEMP\ctrlz-data\settings.json" '{ "hasCompletedOnboarding": true, "autoRefreshCatalog": false, "autoCheckForUpdates": false }'
+          Write-Host "This machine: $native"
+
+      - name: Install Inno Setup (pinned, hash-verified)
+        if: env.MODE == 'build'
+        shell: pwsh
+        run: ./build/install-inno-setup.ps1
+
+      # An older build of this machine's own kind, to update from.
+      - name: Build an older portable to update from
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $rt = if ($env:NATIVE -eq 'arm64') { 'win-arm64' } else { 'win-x64' }
+          ./build/publish.ps1 -Version 1.5.99 -SkipTests -Runtime $rt
+          $suffix = if ($env:NATIVE -eq 'arm64') { '-arm64' } else { '' }
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/old" | Out-Null
+          Copy-Item "./artifacts/CTRL+Z-Portable-1.5.99$suffix.exe" "$env:RUNNER_TEMP/old/CTRL+Z.exe"
+          Remove-Item ./artifacts -Recurse -Force
+
+      - name: Get the release files (build them, or download the published ones)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $files = "$env:RUNNER_TEMP/release"
+          New-Item -ItemType Directory -Force $files | Out-Null
+          if ($env:MODE -eq 'build') {
+            ./build/build-installer.ps1 -Version $env:VERSION -SkipTests
+            ./build/build-installer.ps1 -Version $env:VERSION -SkipTests -Runtime win-arm64
+            Copy-Item ./artifacts/installer/*.exe, ./artifacts/CTRL+Z-Portable-*.exe, ./artifacts/ctrlz-*.exe $files
+            $lines = Get-ChildItem $files -Filter *.exe | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name }
+            Set-Content "$files/SHA256SUMS.txt" $lines
+            # A releases payload shaped like GitHub's, for the selection test.
+            $assets = Get-ChildItem $files | ForEach-Object { @{ name = $_.Name; size = $_.Length; browser_download_url = "https://github.com/IAM-GROOT1/ctrlz/releases/download/v$env:VERSION/$([Uri]::EscapeDataString($_.Name))" } }
+            ConvertTo-Json -Depth 5 -InputObject @(@{ tag_name = "v$env:VERSION"; name = "CTRL+Z $env:VERSION"; draft = $false; prerelease = $false; assets = @($assets) }) | Set-Content "$env:RUNNER_TEMP/releases.json"
+          } else {
+            gh release download "v$env:VERSION" --repo $env:GITHUB_REPOSITORY --dir $files
+            gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=10" > "$env:RUNNER_TEMP/releases.json"
+            $info = gh release view "v$env:VERSION" --repo $env:GITHUB_REPOSITORY --json isPrerelease,isDraft | ConvertFrom-Json
+            if ($info.isPrerelease -or $info.isDraft) { throw "v$env:VERSION is not a full release." }
+          }
+          Get-ChildItem $files | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+
+      - name: Six files, each checksummed, each the right kind
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"; . "$env:RUNNER_TEMP/helpers.ps1"
+          $files = "$env:RUNNER_TEMP/release"; $v = $env:VERSION
+          $expected = @{
+            "CTRL+Z-Setup-$v.exe" = 'x64'; "CTRL+Z-Portable-$v.exe" = 'x64'; "ctrlz-$v.exe" = 'x64'
+            "CTRL+Z-Setup-$v-arm64.exe" = 'x64'; "CTRL+Z-Portable-$v-arm64.exe" = 'arm64'; "ctrlz-$v-arm64.exe" = 'arm64'
+          } # Inno setups are x86/x64 programs themselves; what they install is checked below.
+          $sums = @{}
+          foreach ($line in Get-Content "$files/SHA256SUMS.txt") { if ($line -match '^([0-9a-f]{64})\s+\*?(.+)$') { $sums[$Matches[2].Trim()] = $Matches[1] } }
+          $exes = @(Get-ChildItem $files -Filter *.exe)
+          if ($exes.Count -ne 6) { throw "Expected 6 executables, found $($exes.Count): $($exes.Name -join ', ')" }
+          foreach ($name in $expected.Keys) {
+            $path = Join-Path $files $name
+            if (-not (Test-Path $path)) { throw "Missing $name" }
+            if ($sums[$name] -ne (Get-FileHash $path).Hash.ToLowerInvariant()) { throw "Checksum mismatch or missing for $name" }
+            if ($name -notlike 'CTRL+Z-Setup-*') { Assert-Machine $path $expected[$name] }
+          }
+          Write-Host "All six files present, checksummed and of the right kind."
+
+      - name: The updater on this machine picks only its own kind
+        shell: pwsh
+        run: |
+          $env:CTRLZ_E2E_RELEASES_JSON = "$env:RUNNER_TEMP/releases.json"
+          $env:CTRLZ_E2E_VERSION = $env:VERSION
+          dotnet test tests/CtrlZ.Core.Tests -c Release --nologo --filter "FullyQualifiedName~LiveReleaseSelectionTests|FullyQualifiedName~UpdateAssetTests"
+          if ($LASTEXITCODE -ne 0) { throw "Selection tests failed." }
+          Write-Host "Selected:"; Get-Content "$env:RUNNER_TEMP/releases.json.selected.txt"
+          $suffix = if ($env:NATIVE -eq 'arm64') { '-arm64' } else { '' }
+          if (-not ((Get-Content "$env:RUNNER_TEMP/releases.json.selected.txt") -match "CTRL\+Z-Portable-$([regex]::Escape($env:VERSION))$suffix\.exe")) { throw "Wrong portable selected." }
+
+      - name: Portable files start on this machine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"; . "$env:RUNNER_TEMP/helpers.ps1"
+          $files = "$env:RUNNER_TEMP/release"; $v = $env:VERSION
+          $suffix = if ($env:NATIVE -eq 'arm64') { '-arm64' } else { '' }
+          Assert-Starts "$files/CTRL+Z-Portable-$v$suffix.exe"
+          $out = & "$files/ctrlz-$v$suffix.exe" version
+          if ($LASTEXITCODE -ne 0 -or "$out" -notmatch [regex]::Escape($v)) { throw "ctrlz version printed '$out'." }
+          Write-Host "  ok: ctrlz version -> $out"
+
+      - name: Install, re-install over the other kind, uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"; . "$env:RUNNER_TEMP/helpers.ps1"
+          $files = "$env:RUNNER_TEMP/release"; $v = $env:VERSION
+          $app = Join-Path $env:LOCALAPPDATA "Programs\CTRL+Z"
+          function Install([string]$Setup) {
+            $p = Start-Process (Join-Path $files $Setup) -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER' -PassThru -Wait
+            return $p.ExitCode
+          }
+          function Uninstall {
+            $un = Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1
+            Start-Process $un.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+            Start-Sleep -Seconds 3
+            if (Test-Path (Join-Path $app 'CTRL+Z.exe')) { throw "Uninstall left CTRL+Z.exe behind." }
+            Write-Host "  ok: uninstalled"
+          }
+          function Assert-Installed([string]$Kind) {
+            Assert-Machine (Join-Path $app 'CTRL+Z.exe') $Kind
+            Assert-Machine (Join-Path $app 'ctrlz.exe') $Kind
+          }
+
+          if ($env:NATIVE -eq 'arm64') {
+            Write-Host "ARM64 setup:"
+            if ((Install "CTRL+Z-Setup-$v-arm64.exe") -ne 0) { throw "ARM64 setup failed." }
+            Assert-Installed 'arm64'; Assert-Starts (Join-Path $app 'CTRL+Z.exe'); Uninstall
+
+            Write-Host "x64 setup, then ARM64 setup over it:"
+            if ((Install "CTRL+Z-Setup-$v.exe") -ne 0) { throw "x64 setup failed." }
+            Assert-Installed 'x64'
+            if ((Install "CTRL+Z-Setup-$v-arm64.exe") -ne 0) { throw "ARM64 setup over x64 failed." }
+            Assert-Installed 'arm64'; Assert-Starts (Join-Path $app 'CTRL+Z.exe')
+
+            Write-Host "x64 setup over ARM64:"
+            if ((Install "CTRL+Z-Setup-$v.exe") -ne 0) { throw "x64 setup over ARM64 failed." }
+            Assert-Installed 'x64'; Uninstall
+            $keys = @(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { $_.PSChildName -like '*0941C8F1*' })
+            if ($keys.Count -ne 0) { throw "An uninstall entry was left behind." }
+          } else {
+            Write-Host "ARM64 setup must refuse an x64 PC:"
+            $code = Install "CTRL+Z-Setup-$v-arm64.exe"
+            if ($code -eq 0 -or (Test-Path (Join-Path $app 'CTRL+Z.exe'))) { throw "The ARM64 setup installed on an x64 PC (exit $code)." }
+            Write-Host "  ok: refused (exit $code)"
+            Write-Host "x64 setup:"
+            if ((Install "CTRL+Z-Setup-$v.exe") -ne 0) { throw "x64 setup failed." }
+            Assert-Installed 'x64'; Assert-Starts (Join-Path $app 'CTRL+Z.exe'); Uninstall
+          }
+
+      - name: Self-update an older portable of this machine's kind
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"; . "$env:RUNNER_TEMP/helpers.ps1"
+          $files = "$env:RUNNER_TEMP/release"; $v = $env:VERSION
+          $suffix = if ($env:NATIVE -eq 'arm64') { '-arm64' } else { '' }
+          $old = "$env:RUNNER_TEMP/old/CTRL+Z.exe"
+          Assert-Machine $old $env:NATIVE
+          $new = "$files/CTRL+Z-Portable-$v$suffix.exe"
+          $download = "$env:RUNNER_TEMP/download.exe"; Copy-Item $new $download
+          $helper = "$env:RUNNER_TEMP/helper/CTRL+Z.exe"; New-Item -ItemType Directory -Force (Split-Path $helper) | Out-Null; Copy-Item $old $helper
+          $request = @{ kind = 'Portable'; downloadedFile = $download; targetExe = $old; expectedSha256 = (Get-FileHash $new).Hash.ToLowerInvariant(); version = $v; waitForProcessId = 0 } | ConvertTo-Json
+          Set-Content "$env:RUNNER_TEMP/request.json" $request
+          $p = Start-Process $helper -ArgumentList '--apply-update', "`"$env:RUNNER_TEMP/request.json`"" -PassThru -Wait
+          Start-Sleep -Seconds 5
+          Get-Process 'CTRL+Z' -ErrorAction SilentlyContinue | Stop-Process -Force
+          if ((Get-FileHash $old).Hash -ne (Get-FileHash $new).Hash) { throw "The portable was not replaced by the new build (helper exit $($p.ExitCode))." }
+          Assert-Machine $old $env:NATIVE
+          $ver = (Get-Item $old).VersionInfo.ProductVersion
+          if ($ver -notlike "$v*") { throw "Updated portable reports $ver." }
+          Write-Host "  ok: 1.5.99 -> $ver, still $env:NATIVE"
