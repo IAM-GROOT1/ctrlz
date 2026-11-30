@@ -5,15 +5,21 @@ account, no server component.
 
 ## License of your contributions
 
-CTRL+Z is licensed under **AGPL-3.0-only** (see [`LICENSE`](LICENSE) and [`LICENSING.md`](LICENSING.md)).
+First-party material outside `pro/` is licensed under **AGPL-3.0-only**, and first-party material in
+`pro/` under the **Elastic License 2.0**. Third-party components and assets keep their own terms.
+See [`LICENSE`](LICENSE), [`pro/LICENSE`](pro/LICENSE), [`THIRD_PARTY.md`](THIRD_PARTY.md) and
+[`LICENSING.md`](LICENSING.md).
 
-By submitting a contribution — a pull request, patch, or any other change — you agree that your
-contribution is licensed under AGPL-3.0-only, and that you have the right to license it on those
-terms. Do not submit code you cannot license this way, including code copied from a project whose
-license is incompatible with AGPL-3.0.
+**Outside contributions to `pro/` are not accepted yet.** They need a Contributor License Agreement,
+which has not been written. You may also be asked to sign one for changes outside `pro/` (see below).
 
-Every first-party source file must carry the SPDX header at the top, in the comment syntax for that
-file type:
+By submitting a contribution outside `pro/` — a pull request, patch, or any other change — you agree
+that your contribution is licensed under AGPL-3.0-only, and that you have the right to license it on
+those terms. Do not submit code you cannot license this way, including code copied from a project
+whose license is incompatible with AGPL-3.0.
+
+Every first-party source file outside `pro/` must carry this SPDX header at the top, in the comment
+syntax for that file type. A test checks C#, XAML, PowerShell, Inno Setup and JavaScript files:
 
 ```csharp
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -73,16 +79,19 @@ translation is a copy of each named for the language, for example `Strings.fr.re
 ## What not to submit
 
 - Secrets of any kind: private keys, signing secrets, certificates, tokens, or real license keys.
-- Pro or paid module code, production license server code, or customer data. Those belong outside
-  this repository (see [`LICENSING.md`](LICENSING.md)).
+- Anything in `pro/`, for now (see [`LICENSING.md`](LICENSING.md)), or a dependency from the app on
+  that folder.
+- Production server code or customer data. Those never belong in this repository.
 - Telemetry or analytics.
-- Weakening the free core, or moving an existing feature behind a paywall.
+- Weakening the free core, moving an existing feature behind a paywall, or moving AGPL code into
+  `pro/`.
 
 ## Third-party code
 
-New dependencies must have an AGPL-3.0-compatible license and must be recorded in
+New dependencies outside `pro/` must have an AGPL-3.0-compatible license and must be recorded in
 [`THIRD_PARTY.md`](THIRD_PARTY.md) with their version and license. Do not vendor third-party source
-without documenting its license.
+without documenting its license. `pro/` has no dependencies today; any future one must be reviewed
+for every license it would be combined with.
 
 ## Contributor License Agreement (placeholder)
 
@@ -90,8 +99,11 @@ without documenting its license.
      placeholder description only and is deliberately not a license grant. -->
 
 The project owner may ask contributors to sign a Contributor License Agreement (CLA) before their
-contribution is accepted. The purpose is to allow the project owner to keep offering commercial
-licenses alongside the AGPL-3.0-only public license.
+contribution is accepted, whether it is for the AGPL-3.0-only app or, later, for `pro/`. The purpose
+is to make clear which other terms, if any, the project owner may offer that contribution under.
+Those terms have not been decided, including any extra AGPL-3.0 permission for combining the app
+with `pro/`. A CLA would not change the rule that AGPL code is never moved into `pro/` (see
+[`LICENSING.md`](LICENSING.md)).
 
 **TODO — CLA text not yet written.** The CLA document itself has not been drafted or reviewed yet.
 Until it is added to this repository, this section is a placeholder and grants no rights beyond the

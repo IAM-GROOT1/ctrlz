@@ -1,8 +1,10 @@
 # Third-party components and licenses
 
-CTRL+Z is licensed under AGPL-3.0-only (see [`LICENSE`](LICENSE) and [`LICENSING.md`](LICENSING.md)).
-This file inventories every third-party component the project uses and records whether it is
-compatible with AGPL-3.0.
+The CTRL+Z app is licensed under AGPL-3.0-only (see [`LICENSE`](LICENSE) and
+[`LICENSING.md`](LICENSING.md)). This file inventories every third-party component the project uses
+and records whether it is compatible with AGPL-3.0. The separately licensed [`pro/`](pro/) folder
+has no code or dependencies, and nothing from it is part of the app. Its license text,
+[`pro/LICENSE`](pro/LICENSE), is Elastic's unmodified Elastic License 2.0.
 
 All licenses below were read from each package's published `.nuspec` metadata on nuget.org, not
 inferred from package names.
@@ -14,7 +16,8 @@ additional copyleft obligation, and can lawfully be combined with AGPL-3.0 code 
 as part of an AGPL-3.0 work, provided their notice and attribution requirements are met.
 
 **No component in this project is GPLv2-only, and none carries a restriction that AGPL-3.0 cannot
-accommodate.** Every entry below is compatible.
+accommodate.** Every software component below is compatible. The full-colour app icons belong to
+each app's maker and are not covered by this project's license; see "Icons and images".
 
 ## NuGet packages referenced directly
 

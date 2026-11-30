@@ -101,6 +101,14 @@ See which installed apps have updates and apply them from one place.
 A clean boundary so optional extras can be added without changing the free core. The app was
 relicensed to AGPL-3.0-only for this (versions up to v1.1.3 remain MIT).
 
+- [x] **A. License boundary.** The app stays AGPL-3.0-only. `pro/` is set aside for optional extras
+  under the Elastic License 2.0 (source-available), and tests keep the two apart. It has no code.
+  See [`LICENSING.md`](LICENSING.md).
+- [ ] **B. Terms for combining the two parts.** Legally reviewed, and published before any code is
+  added to `pro/`.
+- [ ] **C. The boundary in the app.** The free app must build, pass its tests and work without
+  `pro/`.
+
 ### 6. UI polish and motion
 
 Calm, Windows 11 style polish and motion across every page, full keyboard operation, sensible focus
