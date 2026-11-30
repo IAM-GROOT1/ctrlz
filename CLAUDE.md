@@ -23,8 +23,13 @@ After editing `ROADMAP.md`, regenerate the README roadmap block:
 
 ## Code rules
 
-- Every new first-party file starts with the SPDX header (`AGPL-3.0-only`); see `CONTRIBUTING.md`
-  for the syntax per file type.
+- Every new first-party source file outside `pro/` starts with the SPDX header (`AGPL-3.0-only`);
+  see `CONTRIBUTING.md` for the syntax per file type.
+- `pro/` is under the Elastic License 2.0 (source-available; never call it open source). **Do not
+  add source or project files to it, or refer to it from a build, until the maintainer says the
+  legally reviewed terms for combining it with the AGPL app are published.** `LicenseBoundaryTests`
+  enforces this; do not weaken it. Never move AGPL code or an existing free feature into `pro/`.
+  The app must build and work without it. See `LICENSING.md`.
 - No telemetry or analytics. The only network calls are update checks and downloads.
 - Tests never ship: nothing under `tests/` (including `tests/UiAutomation` and
   `tests/CtrlZ.App.Tests`) may be referenced from shipped projects or outputs.
@@ -41,5 +46,6 @@ After editing `ROADMAP.md`, regenerate the README roadmap block:
 
 ## Public-safety rule
 
-`ROADMAP.md`, `README.md` and this file are public. Do not add pricing, payment providers,
-license-server or key internals, signing details, or cloud infrastructure details to them.
+Everything in this repository is public, including `ROADMAP.md`, `README.md`, `LICENSING.md`,
+`pro/README.md` and this file. Do not add pricing, payment providers, license-server or key
+internals, signing details, or cloud infrastructure details to these documents.

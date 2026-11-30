@@ -684,7 +684,11 @@ See [`ROADMAP.md`](ROADMAP.md) for the detail behind each section.
 
 ## License
 
-CTRL+Z is licensed under the GNU Affero General Public License v3.0 (see [`LICENSE`](LICENSE)). Versions up to and including v1.1.3 were released under the MIT License and remain available under those terms.
+The CTRL+Z app is open source. Everything outside `pro/` is licensed under the GNU Affero General Public License v3.0 only (see [`LICENSE`](LICENSE)), except third-party components and assets, which keep their own licenses (see [`THIRD_PARTY.md`](THIRD_PARTY.md)).
+
+The [`pro/`](pro/) folder is reserved for future optional Pro features. It is licensed under the Elastic License 2.0 (see [`pro/LICENSE`](pro/LICENSE)), which is source-available, not open source. It has no code today, and nothing from it is part of the app. Everything that is free today stays free.
+
+Versions up to and including v1.1.3 were released under the MIT License and remain available under those terms. [`LICENSING.md`](LICENSING.md) explains all of this in detail.
 
 ## Brand assets
 

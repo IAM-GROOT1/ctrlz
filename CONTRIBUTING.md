@@ -5,15 +5,20 @@ account, no server component.
 
 ## License of your contributions
 
-CTRL+Z is licensed under **AGPL-3.0-only** (see [`LICENSE`](LICENSE) and [`LICENSING.md`](LICENSING.md)).
+Everything outside `pro/` is licensed under **AGPL-3.0-only**. The `pro/` folder is under the
+**Elastic License 2.0**. See [`LICENSE`](LICENSE), [`pro/LICENSE`](pro/LICENSE) and
+[`LICENSING.md`](LICENSING.md).
 
-By submitting a contribution — a pull request, patch, or any other change — you agree that your
-contribution is licensed under AGPL-3.0-only, and that you have the right to license it on those
-terms. Do not submit code you cannot license this way, including code copied from a project whose
-license is incompatible with AGPL-3.0.
+**Outside contributions to `pro/` are not accepted yet.** They need a Contributor License Agreement,
+which has not been written (see below). Contributions everywhere else are welcome.
 
-Every first-party source file must carry the SPDX header at the top, in the comment syntax for that
-file type:
+By submitting a contribution outside `pro/` — a pull request, patch, or any other change — you agree
+that your contribution is licensed under AGPL-3.0-only, and that you have the right to license it on
+those terms. Do not submit code you cannot license this way, including code copied from a project
+whose license is incompatible with AGPL-3.0.
+
+Every first-party source file outside `pro/` must carry this SPDX header at the top, in the comment
+syntax for that file type (a test checks this):
 
 ```csharp
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -73,16 +78,19 @@ translation is a copy of each named for the language, for example `Strings.fr.re
 ## What not to submit
 
 - Secrets of any kind: private keys, signing secrets, certificates, tokens, or real license keys.
-- Pro or paid module code, production license server code, or customer data. Those belong outside
-  this repository (see [`LICENSING.md`](LICENSING.md)).
+- Anything in `pro/`, for now (see [`LICENSING.md`](LICENSING.md)), or a dependency from the app on
+  that folder.
+- Production server code or customer data. Those never belong in this repository.
 - Telemetry or analytics.
-- Weakening the free core, or moving an existing feature behind a paywall.
+- Weakening the free core, moving an existing feature behind a paywall, or moving AGPL code into
+  `pro/`.
 
 ## Third-party code
 
-New dependencies must have an AGPL-3.0-compatible license and must be recorded in
+New dependencies outside `pro/` must have an AGPL-3.0-compatible license and must be recorded in
 [`THIRD_PARTY.md`](THIRD_PARTY.md) with their version and license. Do not vendor third-party source
-without documenting its license.
+without documenting its license. `pro/` has no dependencies today; any future one must be reviewed
+for every license it would be combined with.
 
 ## Contributor License Agreement (placeholder)
 
