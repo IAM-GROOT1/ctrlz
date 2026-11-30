@@ -7,7 +7,8 @@ This repository uses two licenses. Each one covers its own part:
 | First-party material **outside** `pro/` | [AGPL-3.0-only](LICENSE) | Yes |
 | First-party material **inside** [`pro/`](pro/) | [Elastic License 2.0](pro/LICENSE) (`Elastic-2.0`) | No, it is **source-available** |
 
-"First-party" means the CTRL+Z project's own work. Third-party components and assets, such as the
+"First-party" means work made for the CTRL+Z project, including accepted contributions.
+Contributors keep the copyright in their work unless they agree otherwise. Third-party components and assets, such as the
 full-colour app icons, keep their own terms (see [`THIRD_PARTY.md`](THIRD_PARTY.md)). The license
 texts themselves belong to their publishers.
 
@@ -73,9 +74,9 @@ Source files in `pro/` use this header instead:
   program. Before any code is added to `pro/`, or anything from it is combined with the app, the
   project must first publish clear, legally reviewed terms that allow that combination. **This
   document is not that permission.** Until then, tests fail if `pro/` holds anything other than its
-  license and README, or if a build, release or installer file directly refers to it or uses a
-  wildcard over a parent folder. Tests cannot catch every indirect reference, so reviews must check
-  for those too.
+  license and README. They also look for common ways a build, release or installer file could refer
+  to it, including some wildcards over a parent folder. They cannot catch every reference, so
+  reviews must check for them too.
 - **Never in this repository:** private signing keys, signing secrets, real license keys,
   production server code, or customer data.
 

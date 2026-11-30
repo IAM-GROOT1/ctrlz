@@ -100,8 +100,10 @@ for every license it would be combined with.
 
 The project owner may ask contributors to sign a Contributor License Agreement (CLA) before their
 contribution is accepted, whether it is for the AGPL-3.0-only app or, later, for `pro/`. The purpose
-is to allow the project owner to offer code under other terms as well, including the Elastic License
-2.0 and commercial licenses.
+is to make clear which other terms, if any, the project owner may offer that contribution under.
+Those terms have not been decided, including any extra AGPL-3.0 permission for combining the app
+with `pro/`. A CLA would not change the rule that AGPL code is never moved into `pro/` (see
+[`LICENSING.md`](LICENSING.md)).
 
 **TODO — CLA text not yet written.** The CLA document itself has not been drafted or reviewed yet.
 Until it is added to this repository, this section is a placeholder and grants no rights beyond the

@@ -13,8 +13,8 @@ namespace CtrlZ.App.Tests;
 /// <summary>
 /// Keeps the AGPL-3.0 app and the Elastic License 2.0 <c>pro/</c> folder apart (see LICENSING.md).
 /// Do not weaken these tests: code may go into <c>pro/</c>, or be combined with the app, only after
-/// the maintainer says the legally reviewed terms for that are published. They catch direct
-/// references and parent-folder wildcards, not every indirect one, so reviews must still look for
+/// the maintainer says the legally reviewed terms for that are published. They catch common
+/// references and some parent-folder wildcards, not every one, so reviews must still look for
 /// those. They also pass when <c>pro/</c> is missing, because the app must work without it.
 /// </summary>
 public class LicenseBoundaryTests
