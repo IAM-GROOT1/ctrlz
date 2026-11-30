@@ -16,7 +16,8 @@ additional copyleft obligation, and can lawfully be combined with AGPL-3.0 code 
 as part of an AGPL-3.0 work, provided their notice and attribution requirements are met.
 
 **No component in this project is GPLv2-only, and none carries a restriction that AGPL-3.0 cannot
-accommodate.** Every entry below is compatible.
+accommodate.** Every software component below is compatible. The full-colour app icons belong to
+each app's maker and are not covered by this project's license; see "Icons and images".
 
 ## NuGet packages referenced directly
 

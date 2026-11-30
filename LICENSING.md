@@ -4,10 +4,12 @@ This repository uses two licenses. Each one covers its own part:
 
 | Part | License | Open source? |
 | --- | --- | --- |
-| Everything **outside** `pro/` | [AGPL-3.0-only](LICENSE) | Yes |
-| Everything **inside** [`pro/`](pro/) | [Elastic License 2.0](pro/LICENSE) (`Elastic-2.0`) | No, it is **source-available** |
+| First-party material **outside** `pro/` | [AGPL-3.0-only](LICENSE) | Yes |
+| First-party material **inside** [`pro/`](pro/) | [Elastic License 2.0](pro/LICENSE) (`Elastic-2.0`) | No, it is **source-available** |
 
-Third-party components and assets keep their own licenses (see [`THIRD_PARTY.md`](THIRD_PARTY.md)).
+"First-party" means the CTRL+Z project's own work. Third-party components and assets, such as the
+full-colour app icons, keep their own terms (see [`THIRD_PARTY.md`](THIRD_PARTY.md)). The license
+texts themselves belong to their publishers.
 
 **There is no Pro code today.** `pro/` holds only its license and a README, and nothing in it is
 part of any build. The CTRL+Z app, its command line and its installers do not include anything
@@ -28,8 +30,8 @@ the command line, the UI, and the tests.
 AGPL-3.0 is a strong copyleft license with a network clause. If you run a modified version as a
 network service, you must offer the corresponding source to that service's users. CTRL+Z is a
 local-first Windows desktop application: it has no telemetry and no server component, so in normal
-use the ordinary GPL obligations apply — if you distribute a modified build, you must make the
-corresponding source available under the same license.
+use the ordinary GPL obligations apply — if you distribute a build, modified or not, you must make
+its corresponding source available under the same license, as the license describes.
 
 Every first-party source file outside `pro/` carries the SPDX identifier at the top, in the comment
 syntax native to that file type:
@@ -44,10 +46,10 @@ Setup scripts with `#` and `;` respectively.
 
 ## The `pro/` folder: Elastic License 2.0
 
-`pro/` is reserved for future Pro features. Everything in it is licensed under the **Elastic
-License 2.0**. The full text is in [`pro/LICENSE`](pro/LICENSE), which is Elastic's official,
-unmodified text. CTRL+Z is not affiliated with or endorsed by Elastic. For the files in `pro/`, the
-licensor is the CTRL+Z copyright holder (`iam-groot1`).
+`pro/` is reserved for future Pro features. First-party material in it is licensed under the
+**Elastic License 2.0**, and its licensor is the CTRL+Z copyright holder (`iam-groot1`). The full
+text is in [`pro/LICENSE`](pro/LICENSE). That file is Elastic's official, unmodified text and is not
+CTRL+Z's own work. CTRL+Z is not affiliated with or endorsed by Elastic.
 
 Source-available means anyone can read the code, and can use, change and share it within the
 license's limits. Those limits include not bypassing license-key functionality and not offering the
@@ -70,8 +72,10 @@ Source files in `pro/` use this header instead:
 - **No Pro code yet.** AGPL-3.0 and the Elastic License 2.0 cannot simply be combined in one
   program. Before any code is added to `pro/`, or anything from it is combined with the app, the
   project must first publish clear, legally reviewed terms that allow that combination. **This
-  document is not that permission.** A test fails if source or project files are added to `pro/`, or
-  if a build refers to it, before then.
+  document is not that permission.** Until then, tests fail if `pro/` holds anything other than its
+  license and README, or if a build, release or installer file directly refers to it or uses a
+  wildcard over a parent folder. Tests cannot catch every indirect reference, so reviews must check
+  for those too.
 - **Never in this repository:** private signing keys, signing secrets, real license keys,
   production server code, or customer data.
 
@@ -81,8 +85,10 @@ Versions up to and including **v1.1.3** were published under the MIT License. Th
 git tags, and their source archives are unchanged and remain available under the MIT terms. You may
 continue to use, fork, and redistribute any release up to and including v1.1.3 under MIT.
 
-Versions after v1.1.3 are under AGPL-3.0-only. Adding `pro/` does not change the license of any
-earlier version, and no earlier license grant is revoked. Copies and commits published earlier keep
+Every version from **v1.2.0** on is under AGPL-3.0-only. The license changed in commit `a5a98c0`
+(16 November 2026). Earlier commits, including those between v1.1.3 and that change, remain under
+MIT. Adding `pro/` does not change the license of any earlier version, and no earlier license grant
+is revoked. Copies and commits published earlier keep
 the license they were published under. The public repository history is preserved as-is.
 
 ## Contributions

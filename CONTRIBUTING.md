@@ -5,12 +5,13 @@ account, no server component.
 
 ## License of your contributions
 
-Everything outside `pro/` is licensed under **AGPL-3.0-only**. The `pro/` folder is under the
-**Elastic License 2.0**. See [`LICENSE`](LICENSE), [`pro/LICENSE`](pro/LICENSE) and
+First-party material outside `pro/` is licensed under **AGPL-3.0-only**, and first-party material in
+`pro/` under the **Elastic License 2.0**. Third-party components and assets keep their own terms.
+See [`LICENSE`](LICENSE), [`pro/LICENSE`](pro/LICENSE), [`THIRD_PARTY.md`](THIRD_PARTY.md) and
 [`LICENSING.md`](LICENSING.md).
 
 **Outside contributions to `pro/` are not accepted yet.** They need a Contributor License Agreement,
-which has not been written (see below). Contributions everywhere else are welcome.
+which has not been written. You may also be asked to sign one for changes outside `pro/` (see below).
 
 By submitting a contribution outside `pro/` — a pull request, patch, or any other change — you agree
 that your contribution is licensed under AGPL-3.0-only, and that you have the right to license it on
@@ -18,7 +19,7 @@ those terms. Do not submit code you cannot license this way, including code copi
 whose license is incompatible with AGPL-3.0.
 
 Every first-party source file outside `pro/` must carry this SPDX header at the top, in the comment
-syntax for that file type (a test checks this):
+syntax for that file type. A test checks C#, XAML, PowerShell, Inno Setup and JavaScript files:
 
 ```csharp
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -98,8 +99,9 @@ for every license it would be combined with.
      placeholder description only and is deliberately not a license grant. -->
 
 The project owner may ask contributors to sign a Contributor License Agreement (CLA) before their
-contribution is accepted. The purpose is to allow the project owner to keep offering commercial
-licenses alongside the AGPL-3.0-only public license.
+contribution is accepted, whether it is for the AGPL-3.0-only app or, later, for `pro/`. The purpose
+is to allow the project owner to offer code under other terms as well, including the Elastic License
+2.0 and commercial licenses.
 
 **TODO — CLA text not yet written.** The CLA document itself has not been drafted or reviewed yet.
 Until it is added to this repository, this section is a placeholder and grants no rights beyond the
