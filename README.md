@@ -4,6 +4,8 @@
 
 [github.com/IAM-GROOT1/ctrlz](https://github.com/IAM-GROOT1/ctrlz)
 
+**[Download](https://github.com/IAM-GROOT1/ctrlz/releases/latest)** · **[See all topics](#topics)**
+
 CTRL+Z is a local-first Windows desktop app that rebuilds your app list and restores your
 Chromium and Firefox browser profiles after a fresh install. It scans what is installed now,
 saves a portable JSON profile, and reinstalls it silently later — including apps winget does
@@ -20,26 +22,132 @@ A 26-second tour: a saved profile with app icons, the Catalog, the pre-wipe chec
 
 ![CTRL+Z in use: My Apps, the Catalog, Ready to wipe, Tweaks and Install](docs/screenshots/demo.gif)
 
-## Why this stack
+## Topics
 
-I chose **.NET 8 + WPF** with a custom Fluent-inspired theme rather than Tauri/Electron:
+Pick a topic to jump to it. Longer topics start with a short summary; click the ▶ line to see the rest.
 
-- **No WebView2, Node, Rust, or JS runtime requirement.** A self-contained single-file
-  `.exe` runs on a clean Windows 10/11 install.
-- **Native Windows integration** for UAC relaunch, registry, shell icons, App Installer,
-  process control, and Volume Shadow Copy.
-- **A real GUI** that can be a proper Windows citizen — custom chrome, rounded
-  corners, system light/dark themes, keyboard navigation, and native file dialogs.
-- **Testable core.** `CtrlZ.Core` is a plain .NET class library; the installer, scan,
-  winget matching, profile, and browser archive logic have no WPF dependency.
+- **Get started**
+  - [Install from the built artifacts](#install-from-the-built-artifacts)
+    - [Removing CTRL+Z](#removing-ctrlz)
+    - [Portable data](#portable-data)
+  - [Using CTRL+Z on a fresh Windows install](#using-ctrlz-on-a-fresh-windows-install)
+- **What it does**
+  - [Features](#features)
+    - [Rebuild apps](#rebuild-apps)
+    - [Chromium and Firefox browser backup](#chromium-and-firefox-browser-backup)
+    - [App updates](#app-updates)
+    - [Everything else](#everything-else)
+- **Safety and privacy**
+  - [Before you wipe](#before-you-wipe)
+  - [Post-install commands](#post-install-commands)
+  - [Privacy](#privacy)
+- **Guides and help**
+  - [Updates](#updates)
+  - [Command line](#command-line)
+  - [Profile JSON](#profile-json)
+  - [Browser backup limitations](#browser-backup-limitations)
+  - [Troubleshooting](#troubleshooting)
+- **For developers**
+  - [Why this stack](#why-this-stack)
+  - [Architecture](#architecture)
+    - [Adding a settings-backup module later](#adding-a-settings-backup-module-later)
+  - [Build and run](#build-and-run)
+    - [Requirements](#requirements)
+    - [Run from source](#run-from-source)
+    - [Tests](#tests)
+    - [Build the portable single exe](#build-the-portable-single-exe)
+    - [Build the installer](#build-the-installer)
+  - [Testing browser restore on a fresh VM](#testing-browser-restore-on-a-fresh-vm)
+  - [Releasing](#releasing)
+    - [Asset naming](#asset-naming)
+    - [Website rebuild hook](#website-rebuild-hook)
+- **About the project**
+  - [What's coming](#whats-coming)
+  - [License](#license)
+  - [Brand assets](#brand-assets)
 
-The UI deliberately uses a restrained ember accent, a small type scale, 8px surfaces, and
-Segoe Fluent Icons — not a dashboard template. There are no gradients, glass panels, or
-emoji icons.
+## Install from the built artifacts
+
+Download the latest build from [Releases](https://github.com/IAM-GROOT1/ctrlz/releases/latest). The release artifacts are (also copied to `dist/`):
+
+- `CTRL+Z-Portable-<version>.exe` — a single self-contained executable. Put it anywhere and
+  run it. No .NET install required.
+- `CTRL+Z-Setup-<version>.exe` — per-user Inno Setup installer (Start Menu shortcut, optional
+  desktop shortcut, uninstaller). It does not require admin to install.
+- `ctrlz-<version>.exe` — the command line on its own.
+- **Windows on ARM:** the same three files ending in `-arm64.exe` are native ARM64 builds (from
+  1.6). The x64 files also run on ARM PCs, under emulation. Each copy updates itself to a build of
+  its own kind.
+
+The binaries are **not code-signed**, so SmartScreen may show an unknown-publisher prompt, and a
+PC with Smart App Control turned on blocks them.
+Build from source or sign the executable if you distribute it broadly.
+
+### Removing CTRL+Z
+
+Uninstall the installed copy from *Settings → Apps*, or delete the portable exe. Your data is kept unless you choose to delete it.
+
+<details>
+<summary>How to remove each kind of copy</summary>
+
+- **Installed copy:** uninstall from *Settings → Apps*. The uninstaller asks whether to also
+  delete your CTRL+Z data in `%LOCALAPPDATA%\CTRL+Z`: profiles, settings, logs, install state
+  and any portable apps CTRL+Z installed, along with their *CTRL+Z apps* Start menu shortcuts.
+  The default is **No**, so reinstalling picks up where you left off. A silent uninstall always
+  keeps the data. Browser backups and exported profiles you saved elsewhere are never touched.
+- **Portable copy:** delete the exe (and `ctrlz.exe` beside it). To remove its data too, delete
+  `%LOCALAPPDATA%\CTRL+Z`, or the `Data` folder beside the exe if you used `portable.flag`.
+
+</details>
+
+### Portable data
+
+Your data is kept in `%LOCALAPPDATA%\CTRL+Z` unless you choose another folder.
+
+<details>
+<summary>How to keep your data beside the exe</summary>
+
+By default the portable exe still keeps profiles, logs, and settings under
+`%LOCALAPPDATA%\CTRL+Z`. For a fully portable data folder next to the exe, create an empty
+file named `portable.flag` beside `CTRL+Z.exe` before launching. Data then lives in
+`.\Data\`. You can also set `CTRLZ_DATA_DIR` to an explicit folder.
+
+Profiles are portable regardless: export them from **My Apps → Export** and keep the JSON
+with the installer or on a USB drive.
+
+</details>
+
+[↑ Back to topics](#topics)
+
+## Using CTRL+Z on a fresh Windows install
+
+On first launch, a short welcome guide walks through both halves (before you reinstall, and on
+the fresh install) and opens the right page. Open it again with **Settings → Welcome guide**.
+
+1. Copy the portable exe or run the setup **and your exported profile JSON**.
+2. Launch CTRL+Z. Open **My Apps → Import** and choose your profile (or use the profile
+   already on the machine if you copied the data folder).
+3. Review enabled apps and install order. Use **Add App** for custom sources, or **Catalog**
+   for recommended apps.
+4. Open **Install** and click **Install everything**. Accept the UAC prompt to restart CTRL+Z
+   elevated; the app automatically resumes the saved queue after the relaunch.
+5. If an installer needs a restart, CTRL+Z records it. Restart Windows and reopen CTRL+Z;
+   the install queue resumes at the next unfinished app.
+6. Open **Browsers → Restore**, inspect your archive, choose profiles and the target browser,
+   and restore as new profiles (recommended) or merge into existing ones.
+
+[↑ Back to topics](#topics)
 
 ## Features
 
 ### Rebuild apps
+
+- Scan **winget**, the **Windows registry** and **Microsoft Store** apps, and save them in portable profiles.
+- Add apps winget does not carry from a direct link, a GitHub release or a local installer.
+- Install them in order, with progress, retry and resume after a restart.
+
+<details>
+<summary>All the details on scanning, profiles and installing</summary>
 
 - Scan three sources: **winget**, **Windows registry Uninstall keys**, and **Microsoft Store
   (Appx)** apps.
@@ -93,7 +201,16 @@ emoji icons.
   altered, not a file replaced by an unsigned or differently signed one. For that, a published or
   saved SHA-256 is the check.
 
+</details>
+
 ### Chromium and Firefox browser backup
+
+- Back up Chromium and Firefox-family browser profiles, with optional AES-256 password encryption.
+- Saved passwords and cookies are **never** backed up.
+- Verify a backup before you wipe, then restore it to a browser of the same engine.
+
+<details>
+<summary>Supported browsers, what is included, and how restore works</summary>
 
 - Auto-detects **Chromium** browsers: Chrome, Edge, Brave, Vivaldi, Opera/Opera GX, **Helium**,
   Chromium, Thorium, Yandex, Comet, Arc, and Whale.
@@ -138,7 +255,14 @@ emoji icons.
 
 ![Browser restore](docs/screenshots/browser-restore.png)
 
+</details>
+
 ### App updates
+
+See which installed apps have newer versions, then update the ones you choose. Apps CTRL+Z installed from a GitHub release are checked too.
+
+<details>
+<summary>How app updates work</summary>
 
 The **Updates** page asks winget which installed apps have a newer version and lists them with the
 installed and available versions. Update the ones you tick, or all of them, one after another.
@@ -150,7 +274,14 @@ Apps CTRL+Z installs from a GitHub release are remembered with their release, an
 offers a newer release when the repository publishes one. Portable apps (a single exe or a ZIP)
 get a Start menu shortcut under **CTRL+Z apps**; turn this off in **Settings → Installing**.
 
+</details>
+
 ### Everything else
+
+Fifteen Windows tweaks with **Undo**, light and dark themes, keyboard shortcuts, and screen-reader and contrast-theme support.
+
+<details>
+<summary>Tweaks, keyboard shortcuts, accessibility and more</summary>
 
 - Clean empty states, inline errors, graceful per-item failure handling.
 - All logs written to `%LOCALAPPDATA%\CTRL+Z\logs` and openable from Settings.
@@ -172,46 +303,143 @@ get a Start menu shortcut under **CTRL+Z apps**; turn this off in **Settings →
   - With a Windows contrast theme on, CTRL+Z uses its colours, and Windows' *Text size* setting
     scales every window.
 
-## Install from the built artifacts
+</details>
 
-Download the latest build from [Releases](https://github.com/IAM-GROOT1/ctrlz/releases/latest). The release artifacts are (also copied to `dist/`):
+[↑ Back to topics](#topics)
 
-- `CTRL+Z-Portable-<version>.exe` — a single self-contained executable. Put it anywhere and
-  run it. No .NET install required.
-- `CTRL+Z-Setup-<version>.exe` — per-user Inno Setup installer (Start Menu shortcut, optional
-  desktop shortcut, uninstaller). It does not require admin to install.
-- `ctrlz-<version>.exe` — the command line on its own.
-- **Windows on ARM:** the same three files ending in `-arm64.exe` are native ARM64 builds (from
-  1.6). The x64 files also run on ARM PCs, under emulation. Each copy updates itself to a build of
-  its own kind.
+## Before you wipe
 
-The binaries are **not code-signed**, so SmartScreen may show an unknown-publisher prompt, and a
-PC with Smart App Control turned on blocks them.
-Build from source or sign the executable if you distribute it broadly.
+Three checks help make sure a clean install does not lose anything.
 
-### Removing CTRL+Z
+- **Ready to wipe?** looks for things you may need to save first.
+- **Profile drift** compares your saved profile with the apps installed now.
+- **Install preview** shows what an install will do. Its **Dry run** checks every source without installing anything.
 
-- **Installed copy:** uninstall from *Settings → Apps*. The uninstaller asks whether to also
-  delete your CTRL+Z data in `%LOCALAPPDATA%\CTRL+Z`: profiles, settings, logs, install state
-  and any portable apps CTRL+Z installed, along with their *CTRL+Z apps* Start menu shortcuts.
-  The default is **No**, so reinstalling picks up where you left off. A silent uninstall always
-  keeps the data. Browser backups and exported profiles you saved elsewhere are never touched.
-- **Portable copy:** delete the exe (and `ctrlz.exe` beside it). To remove its data too, delete
-  `%LOCALAPPDATA%\CTRL+Z`, or the `Data` folder beside the exe if you used `portable.flag`.
+<details>
+<summary>How each check works</summary>
 
-### Portable data
+**Ready to wipe?** (Workspace → Ready to wipe) is a read-only report with a pass / warning / fail
+verdict. It sizes Desktop, Documents, Downloads, Pictures, Videos and Music (plus any other fixed
+drive), finds game launchers and the folders saves usually live in, notes developer material such
+as `~/.ssh`, `.gitconfig`, `.env` files and WSL distributions, checks how old each browser backup
+is, and lists the reminders only you can tick off — password-manager export, licence keys,
+deactivating software, saving Wi-Fi passwords and recovery keys. Items you mark **handled** or
+**ignore** are remembered on this PC.
 
-By default the portable exe still keeps profiles, logs, and settings under
-`%LOCALAPPDATA%\CTRL+Z`. For a fully portable data folder next to the exe, create an empty
-file named `portable.flag` beside `CTRL+Z.exe` before launching. Data then lives in
-`.\Data\`. You can also set `CTRLZ_DATA_DIR` to an explicit folder.
+It never modifies, moves or deletes a file, makes **no network requests**, and writes only counts
+and sizes to the log — never the names of files in your personal folders. Large folders are walked
+with depth, file-count and time limits, junctions are skipped so a loop cannot hang the scan, and
+the check runs in the background with progress and a Cancel button.
 
-Profiles are portable regardless: export them from **My Apps → Export** and keep the JSON
-with the installer or on a USB drive.
+**Profile drift** (My Apps → Check drift) compares the saved profile with what is actually
+installed and groups the difference into Missing, Extra and Outdated. Apps are matched by winget
+package id first, then by name and publisher, and the confidence is shown per row; genuinely
+ambiguous matches are left as "uncertain" instead of guessed. Each row can add the app to your
+profile, remove it, install a missing app, or ignore it permanently.
+
+**Install preview** (on by default; Settings → Installing) shows what an install run will do —
+order, source, silent switches, whether admin is likely, and any warnings — and offers a **Dry
+run** that verifies every winget id, GitHub asset, download link and local installer without
+installing anything. The result can be exported as text. Only the dry run touches the network,
+and only to look things up.
+
+</details>
+
+What these checks do **not** cover: files inside password-protected backup apps, cloud-only files
+that are not downloaded, and data that lives only in an online account.
+
+[↑ Back to topics](#topics)
+
+## Post-install commands
+
+An app can carry one optional command that runs after it installs, for example importing a
+settings file. Commands are built to be safe to share profiles with:
+
+- Commands in imported profiles are **blocked** until you approve each one.
+- You confirm before a command first runs, and again if it changes. Risky commands ask every time.
+- The dry run never runs a command.
+
+<details>
+<summary>All the safety rules</summary>
+
+- **No shell.** The program and each argument are passed separately; nothing is concatenated into
+  a command line. A command that runs too long is stopped together with everything it started.
+- **Shown in full.** The install preview and the dry-run report list every command with its state:
+  *Runs after install*, *Approved - runs after install*, *Edited since approval - needs review*,
+  *Blocked - imported profile, review required*, or *Off in profile - will not run*. Commands
+  matching a risky pattern (for example downloading and executing a script) are flagged.
+- **Imported profiles are blocked.** A profile that did not originate on this PC (opened from a
+  file, imported, or with no local record) never runs a command until you approve that exact
+  command in **Review commands** in the install preview. The preview is on by default; with it
+  turned off in Settings there is no review, so imported commands simply stay blocked. Approvals
+  are stored on this PC only, never in the profile file, and each one belongs to one command of one
+  app. Editing a command changes it, so it needs review again before it can run.
+- **Only your own profiles can edit commands.** The app editor shows the command fields only for a
+  profile created on this PC. *This profile is mine* in the review screen marks an imported profile
+  as yours, after an explicit confirmation.
+- **You confirm before anything runs.** Before a command first runs on this PC, CTRL+Z lists every
+  command the profile will run and asks; it asks again whenever a command's text is new or changed.
+  A risky command asks again on every run, and needs a second confirmation when you save it.
+  Declining starts nothing and records nothing.
+
+</details>
+
+[↑ Back to topics](#topics)
+
+## Privacy
+
+CTRL+Z is local-first: no account, no telemetry, no analytics.
+
+- Diagnostics are made only when you ask, and never sent.
+- App notes are saved as plain text in your profile, so **never put passwords in them**.
+- Update checks use GitHub and can be turned off. See [Updates](#updates).
+
+<details>
+<summary>All the privacy details</summary>
+
+- **The ready-to-wipe checklist and profile drift make no network requests at all.** They read
+  local state only — directory listings, registry keys, file timestamps and the app list.
+- **The install dry run is the only safety check that touches the network, and only when you
+  press Dry run.** It performs read-only lookups (a winget search, the GitHub release API, and a
+  HEAD request for direct links) to confirm each source exists. Opening the preview, or viewing
+  the checklist, never triggers a request.
+- **Logs contain counts and sizes only.** No file or folder name from your personal folders is
+  written to the application log or to the diagnostics copy. Every log line, including install
+  logs, writes your personal folders as `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%` or `%TEMP%`
+  and replaces your Windows account and PC names, and `state/install-state.json` stores the same
+  tokens.
+- **Checklist state contains no paths.** `state/safety-state.json` holds only checklist item ids,
+  handled/ignored flags and ignored drift keys.
+- **Private material is never read.** The developer check counts `.env` files and `~/.ssh`
+  entries by listing directories; it never opens them. A test holds those files open
+  exclusively and still expects the scan to succeed, which proves no read is attempted.
+- **App notes stay on this PC unless you opt in.** Notes are stored as plain text in the profile
+  file, so never put passwords in them. They are never written to the log. Exports (such as the
+  dry-run report) show *(note hidden)* unless **Include notes in exports** is turned on in
+  Settings. The diagnostics copy holds no profile data at all. On the install screen, an app's note
+  is shown when that app failed or needs manual action.
+- **Diagnostics are made only when you ask, and never sent.** **Copy diagnostics** in Settings
+  copies a summary of versions, settings switches and counts. **Save diagnostics** writes that
+  summary and your last 7 CTRL+Z logs to a ZIP you choose. In the logs, file paths become
+  `<path>`, personal folders keep only their token, and the account and PC names are hidden. No
+  profile, app list, note, post-install command or browser data goes in. App names can appear in
+  log lines, so open the ZIP before you share it.
+- The updater is separate: see [Updates](#updates) for the single check it makes.
+
+</details>
+
+[↑ Back to topics](#topics)
 
 ## Updates
 
 CTRL+Z can check GitHub for a newer release and update itself.
+
+- Every download is checked before it is used.
+- Turn automatic checks off in **Settings → Updates**.
+- If a new version fails to start, CTRL+Z can go back to the previous one, with some limits for older versions.
+
+<details>
+<summary>How updates are checked, downloaded and rolled back</summary>
 
 - **Where the version comes from.** The build stamps the version from the git tag into the
   assemblies, the installer and the asset names, so the app, the release and the files always
@@ -243,241 +471,16 @@ CTRL+Z can check GitHub for a newer release and update itself.
   asset hosts stay fixed, and the value is rejected unless it is exactly `owner/name`. Release
   builds ignore the variable entirely and always use `IAM-GROOT1/ctrlz`.
 
-## Before you wipe
+</details>
 
-Three checks help make sure a clean install does not lose anything.
-
-**Ready to wipe?** (Workspace → Ready to wipe) is a read-only report with a pass / warning / fail
-verdict. It sizes Desktop, Documents, Downloads, Pictures, Videos and Music (plus any other fixed
-drive), finds game launchers and the folders saves usually live in, notes developer material such
-as `~/.ssh`, `.gitconfig`, `.env` files and WSL distributions, checks how old each browser backup
-is, and lists the reminders only you can tick off — password-manager export, licence keys,
-deactivating software, saving Wi-Fi passwords and recovery keys. Items you mark **handled** or
-**ignore** are remembered on this PC.
-
-It never modifies, moves or deletes a file, makes **no network requests**, and writes only counts
-and sizes to the log — never the names of files in your personal folders. Large folders are walked
-with depth, file-count and time limits, junctions are skipped so a loop cannot hang the scan, and
-the check runs in the background with progress and a Cancel button.
-
-**Profile drift** (My Apps → Check drift) compares the saved profile with what is actually
-installed and groups the difference into Missing, Extra and Outdated. Apps are matched by winget
-package id first, then by name and publisher, and the confidence is shown per row; genuinely
-ambiguous matches are left as "uncertain" instead of guessed. Each row can add the app to your
-profile, remove it, install a missing app, or ignore it permanently.
-
-**Install preview** (on by default; Settings → Installing) shows what an install run will do —
-order, source, silent switches, whether admin is likely, and any warnings — and offers a **Dry
-run** that verifies every winget id, GitHub asset, download link and local installer without
-installing anything. The result can be exported as text. Only the dry run touches the network,
-and only to look things up.
-
-What these checks do **not** cover: files inside password-protected backup apps, cloud-only files
-that are not downloaded, and data that lives only in an online account.
-
-## Post-install commands
-
-An app can carry one optional command that runs after it installs, for example importing a
-settings file. Commands are built to be safe to share profiles with:
-
-- **No shell.** The program and each argument are passed separately; nothing is concatenated into
-  a command line. A command that runs too long is stopped together with everything it started.
-- **Shown in full.** The install preview and the dry-run report list every command with its state:
-  *Runs after install*, *Approved - runs after install*, *Edited since approval - needs review*,
-  *Blocked - imported profile, review required*, or *Off in profile - will not run*. Commands
-  matching a risky pattern (for example downloading and executing a script) are flagged.
-- **Imported profiles are blocked.** A profile that did not originate on this PC (opened from a
-  file, imported, or with no local record) never runs a command until you approve that exact
-  command in **Review commands** in the install preview. The preview is on by default; with it
-  turned off in Settings there is no review, so imported commands simply stay blocked. Approvals
-  are stored on this PC only, never in the profile file, and each one belongs to one command of one
-  app. Editing a command changes it, so it needs review again before it can run.
-- **Only your own profiles can edit commands.** The app editor shows the command fields only for a
-  profile created on this PC. *This profile is mine* in the review screen marks an imported profile
-  as yours, after an explicit confirmation.
-- **You confirm before anything runs.** Before a command first runs on this PC, CTRL+Z lists every
-  command the profile will run and asks; it asks again whenever a command's text is new or changed.
-  A risky command asks again on every run, and needs a second confirmation when you save it.
-  Declining starts nothing and records nothing.
-- The dry run never runs a command.
-
-## Privacy
-
-CTRL+Z is local-first: no account, no telemetry, no analytics.
-
-- **The ready-to-wipe checklist and profile drift make no network requests at all.** They read
-  local state only — directory listings, registry keys, file timestamps and the app list.
-- **The install dry run is the only safety check that touches the network, and only when you
-  press Dry run.** It performs read-only lookups (a winget search, the GitHub release API, and a
-  HEAD request for direct links) to confirm each source exists. Opening the preview, or viewing
-  the checklist, never triggers a request.
-- **Logs contain counts and sizes only.** No file or folder name from your personal folders is
-  written to the application log or to the diagnostics copy. Every log line, including install
-  logs, writes your personal folders as `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%` or `%TEMP%`
-  and replaces your Windows account and PC names, and `state/install-state.json` stores the same
-  tokens.
-- **Checklist state contains no paths.** `state/safety-state.json` holds only checklist item ids,
-  handled/ignored flags and ignored drift keys.
-- **Private material is never read.** The developer check counts `.env` files and `~/.ssh`
-  entries by listing directories; it never opens them. A test holds those files open
-  exclusively and still expects the scan to succeed, which proves no read is attempted.
-- **App notes stay on this PC unless you opt in.** Notes are stored as plain text in the profile
-  file, so never put passwords in them. They are never written to the log. Exports (such as the
-  dry-run report) show *(note hidden)* unless **Include notes in exports** is turned on in
-  Settings. The diagnostics copy holds no profile data at all. On the install screen, an app's note
-  is shown when that app failed or needs manual action.
-- **Diagnostics are made only when you ask, and never sent.** **Copy diagnostics** in Settings
-  copies a summary of versions, settings switches and counts. **Save diagnostics** writes that
-  summary and your last 7 CTRL+Z logs to a ZIP you choose. In the logs, file paths become
-  `<path>`, personal folders keep only their token, and the account and PC names are hidden. No
-  profile, app list, note, post-install command or browser data goes in. App names can appear in
-  log lines, so open the ZIP before you share it.
-- The updater is separate: see [Updates](#updates) for the single check it makes.
-
-## Build and run
-
-### Requirements
-
-- Windows 10 1809+ or Windows 11, x64.
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
-- Optional, only for the installer: [Inno Setup 6.3+](https://jrsoftware.org/isdl.php)
-  (`ISCC.exe` on `PATH`, or under `.tools/InnoSetup6/ISCC.exe`).
-
-The app itself runs on a clean Windows install with no prerequisites thanks to the
-self-contained publish.
-
-### Run from source
-
-```powershell
-git clone https://github.com/IAM-GROOT1/ctrlz.git
-cd ctrlz
-dotnet restore
-dotnet run --project src/CtrlZ.App
-```
-
-### Tests
-
-```powershell
-dotnet test
-```
-
-The test suite covers: profile JSON round-tripping/import, winget name matching and table
-parsing, silent-switch detection, Chromium and Firefox profile parsing, browser data exclusion
-planning, Local State/Web Data sanitization, Firefox credentials exclusions, archive
-creation/encryption, Firefox and Chromium restore into new profiles, install-state
-resume/retry, and file/portable installer execution.
-
-### Build the portable single exe
-
-```powershell
-.\build\publish.ps1
-```
-
-The version is derived from the newest git tag; pass `-Version 1.2.0` to override it.
-
-Outputs:
-
-- `artifacts/publish/portable/CTRL+Z.exe`
-- `artifacts/CTRL+Z-Portable-<version>.exe`
-- README + LICENSE next to the portable build
-
-The script uses `dotnet` from `PATH`, or a local `.tools/dotnet/dotnet.exe` if present.
-
-### Build the installer
-
-```powershell
-.\build\build-installer.ps1
-```
-
-Output: `artifacts/installer/CTRL+Z-Setup-<version>.exe`.
-
-If you use Winget, verify that it installs Inno Setup 6.3+ (the 6.x line is free for commercial use). The vendor still publishes 6.7.4 alongside newer releases.
-
-## Releasing
-
-Releases are produced by `.github/workflows/release.yml`, which runs only when a version tag is
-pushed:
-
-```powershell
-git tag v1.2.0
-git push origin v1.2.0
-```
-
-The workflow restores, builds in Release, runs the tests, stamps the version from the tag into the
-assemblies and the installer, builds the installer and the portable exe, writes `SHA256SUMS.txt`,
-and publishes a GitHub release with those assets attached. It needs no release secrets: it uses
-only the built-in `GITHUB_TOKEN`. Code signing is deliberately not implemented yet; the workflow
-marks the place where it will go.
-
-Two details keep releases reproducible: the release workflow builds the whole solution
-(`CTRL+Z.sln`, so `CtrlZ.App` is compiled too) before running the tests, and Inno Setup is pinned
-to an exact version whose installer SHA-256 is verified before it runs
-([`build/install-inno-setup.ps1`](build/install-inno-setup.ps1)). The workflow fails rather than
-publish a release without `SHA256SUMS.txt`.
-
-A version containing a hyphen is published as a **pre-release**, which is what the updater's
-pre-release channel looks for:
-
-```powershell
-git tag v1.3.0-beta.1
-git push origin v1.3.0-beta.1
-```
-
-### Asset naming
-
-The updater selects assets by exact name, so the naming is part of the contract:
-
-| Asset | Pattern | Used by |
-| --- | --- | --- |
-| Installer | `CTRL+Z-Setup-<version>.exe` | installed copies |
-| Portable | `CTRL+Z-Portable-<version>.exe` | portable copies |
-| Checksums | `SHA256SUMS.txt` | verification of both |
-
-`<version>` is the tag without its leading `v`, for example `1.2.0` or `1.3.0-beta.1`. Renaming an
-asset breaks automatic updates for that release: the updater will refuse to guess.
-
-### Website rebuild hook
-
-The site in the separate website repository shows the latest release, the changelog and this
-roadmap, so it has to rebuild when this repository changes. Two places ask Cloudflare Pages to
-rebuild through a deploy hook:
-
-- the final step of `release.yml`, after the release is published and its assets verified; and
-- `rebuild-site.yml`, on a push to `main` that touches `README.md`, `ROADMAP.md`, `CHANGELOG*` or
-  `docs/**`.
-
-Both read the URL from the `CLOUDFLARE_PAGES_DEPLOY_HOOK` repository secret. Without the secret they
-print a notice and skip, and a failed call only produces a warning: a website rebuild never fails a
-release. Call the hook from inside the release workflow rather than from a `release` event, because
-releases created with the built-in `GITHUB_TOKEN` do not trigger other workflows.
-
-To set it up, create a deploy hook named `app-repo-release` for the production branch under
-**Workers & Pages** > project > **Settings** > **Builds** > **Deploy hooks**, then store the URL:
-
-```powershell
-gh secret set CLOUDFLARE_PAGES_DEPLOY_HOOK --repo IAM-GROOT1/ctrlz
-```
-
-See [`docs/website-hook.md`](docs/website-hook.md) for the details and failure behaviour.
-
-## Using CTRL+Z on a fresh Windows install
-
-On first launch, a short welcome guide walks through both halves (before you reinstall, and on
-the fresh install) and opens the right page. Open it again with **Settings → Welcome guide**.
-
-1. Copy the portable exe or run the setup **and your exported profile JSON**.
-2. Launch CTRL+Z. Open **My Apps → Import** and choose your profile (or use the profile
-   already on the machine if you copied the data folder).
-3. Review enabled apps and install order. Use **Add App** for custom sources, or **Catalog**
-   for recommended apps.
-4. Open **Install** and click **Install everything**. Accept the UAC prompt to restart CTRL+Z
-   elevated; the app automatically resumes the saved queue after the relaunch.
-5. If an installer needs a restart, CTRL+Z records it. Restart Windows and reopen CTRL+Z;
-   the install queue resumes at the next unfinished app.
-6. Open **Browsers → Restore**, inspect your archive, choose profiles and the target browser,
-   and restore as new profiles (recommended) or merge into existing ones.
+[↑ Back to topics](#topics)
 
 ## Command line
+
+Use `ctrlz.exe` to check sources, install a profile or update apps from a terminal. **Nothing installs without `--yes`.**
+
+<details>
+<summary>Commands, safety rules and exit codes</summary>
 
 `ctrlz.exe` is installed next to `CTRL+Z.exe` and uses the same data folder (including portable
 mode). The portable release ships it as `ctrlz-<version>.exe`: save it as `ctrlz.exe` next to the
@@ -517,9 +520,16 @@ confirmed or cancelled, 6 needs administrator rights, 7 another install is runni
 error (details in the log). Checks run in
 this order: risky commands, administrator rights, then `--yes`.
 
+</details>
+
+[↑ Back to topics](#topics)
+
 ## Profile JSON
 
 Profiles are intentionally simple and diffable:
+
+<details>
+<summary>Example profile</summary>
 
 ```json
 {
@@ -552,10 +562,113 @@ Profiles are intentionally simple and diffable:
 }
 ```
 
+</details>
+
 Paths for local installers are absolute by design; reconnect the same USB drive or edit the
 path in **My Apps → Edit**.
 
+[↑ Back to topics](#topics)
+
+## Browser backup limitations
+
+These are known and intentional. Test a restore on a spare VM or a different Windows user
+before relying on it for a critical profile.
+
+- You will need to sign in to sites again.
+- Some tabs and extensions may not come back on their own.
+- You cannot restore a Chromium backup to Firefox, or the other way round.
+
+<details>
+<summary>All known limitations</summary>
+
+- **Saved passwords and cookies are not backed up.** Sites will ask you to sign in again.
+  This is by design: those stores are DPAPI-bound and do not restore cleanly under another
+  Windows account.
+- **Tab restore depends on browser session behavior.** Chromium uses `Sessions`,
+  `Current/Last Session`, and `Current/Last Tabs`; Firefox uses `sessionstore.jsonlz4` and
+  `sessionstore-backups`. Browsers may only reopen tabs when session restore is enabled, and
+  behavior varies by version/fork.
+- **Some extensions require re-enabling or signing in.** Extension code and state are copied,
+  but Chromium and Firefox verify extension integrity and may disable sideloaded, unpacked, or
+  unsigned extensions. Store extensions normally return; enterprise policies can override this.
+- **Credential-bound data is sanitized.** Chromium `Local State` has the DPAPI-bound `os_crypt`
+  key removed; Firefox archives never include `key4.db`, `logins.json`, or `cookies.sqlite`.
+  Existing target encryption material is preserved during a merge. Restoring encrypted
+  browser data from another Windows account is not supported.
+- **Cross-fork restores are same-engine only.** Chrome↔Helium and Firefox↔Zen generally work
+  within the same engine, but version-specific preferences may not. Chromium↔Firefox restores
+  are rejected.
+- **Single-profile layouts cannot add profiles.** Opera, Tor Browser, and some Mullvad layouts
+  expose one flat profile. CTRL+Z restores it in place and warns that a second profile cannot be
+  created.
+- **Firefox profiles must be inside the profile root.** Profiles.ini entries pointing outside
+  `%APPDATA%\Mozilla\Firefox` (or the fork's root) are skipped rather than copied blindly.
+- **VSS fallback requires administrator rights** and may be unavailable on some drives or
+  systems. Close the browser when prompted; that is the normal, reliable path.
+- **Encrypted archives cannot be opened by Windows Explorer.** Use CTRL+Z to restore them.
+  The password is never stored.
+- **General app settings are not backed up** yet (see [how it could be added](#adding-a-settings-backup-module-later)).
+
+</details>
+
+[↑ Back to topics](#topics)
+
+## Troubleshooting
+
+Help with winget, apps that do not install silently, locked browser files, GitHub limits and logs.
+
+<details>
+<summary>Common problems and fixes</summary>
+
+- **winget missing/outdated on a fresh PC** — CTRL+Z offers to install/update Microsoft App
+  Installer. If the automatic bootstrap fails, install it manually from
+  <https://aka.ms/getwinget> and retry.
+- **A winget app opens a GUI instead of installing silently** — some packages ignore
+  `--silent`. Test the installer switches from **Add App**, or use the vendor's direct
+  installer with the correct switches in the profile.
+- **Browser backup says a file is locked** — close the browser gracefully; if needed use
+  **Force close**, or run CTRL+Z as administrator so the VSS fallback can be used.
+- **GitHub release lookup fails** — anonymous GitHub API limits are 60 requests/hour. Set a
+  `GITHUB_TOKEN` environment variable before launching CTRL+Z for a higher limit.
+- **Logs** — **Settings → Open logs**, or open
+  `%LOCALAPPDATA%\CTRL+Z\logs\ctrlz-YYYY-MM-DD.log`.
+
+</details>
+
+[↑ Back to topics](#topics)
+
+## Why this stack
+
+CTRL+Z uses **.NET 8 + WPF** and runs as a single self-contained `.exe`.
+
+<details>
+<summary>Why I chose it</summary>
+
+I chose **.NET 8 + WPF** with a custom Fluent-inspired theme rather than Tauri/Electron:
+
+- **No WebView2, Node, Rust, or JS runtime requirement.** A self-contained single-file
+  `.exe` runs on a clean Windows 10/11 install.
+- **Native Windows integration** for UAC relaunch, registry, shell icons, App Installer,
+  process control, and Volume Shadow Copy.
+- **A real GUI** that can be a proper Windows citizen — custom chrome, rounded
+  corners, system light/dark themes, keyboard navigation, and native file dialogs.
+- **Testable core.** `CtrlZ.Core` is a plain .NET class library; the installer, scan,
+  winget matching, profile, and browser archive logic have no WPF dependency.
+
+The UI deliberately uses a restrained ember accent, a small type scale, 8px surfaces, and
+Segoe Fluent Icons — not a dashboard template. There are no gradients, glass panels, or
+emoji icons.
+
+</details>
+
+[↑ Back to topics](#topics)
+
 ## Architecture
+
+The main logic is in `CtrlZ.Core`, separate from the WPF app.
+
+<details>
+<summary>Project layout and design decisions</summary>
 
 ```text
 src/CtrlZ.Core                 UI-independent logic (net8.0-windows)
@@ -587,7 +700,14 @@ Key design decisions:
 - **No PowerShell dependency**: the app calls winget and PowerShell's Appx cmdlets directly
   for OS integration, but never asks the user to run a script.
 
+</details>
+
 ### Adding a settings-backup module later
+
+General app settings are not backed up today, but the code leaves room for it.
+
+<details>
+<summary>How one could be added</summary>
 
 The current release deliberately does **not** back up general AppData/config folders. The code is separated
 so this can be added without touching the installer or browser modules:
@@ -601,38 +721,80 @@ so this can be added without touching the installer or browser modules:
 4. Keep the same safety rules: never modify the source, skip credentials, and restore only
    into a user-chosen target.
 
-## Browser backup limitations
+</details>
 
-These are known and intentional. Test a restore on a spare VM or a different Windows user
-before relying on it for a critical profile.
+[↑ Back to topics](#topics)
 
-- **Saved passwords and cookies are not backed up.** Sites will ask you to sign in again.
-  This is by design: those stores are DPAPI-bound and do not restore cleanly under another
-  Windows account.
-- **Tab restore depends on browser session behavior.** Chromium uses `Sessions`,
-  `Current/Last Session`, and `Current/Last Tabs`; Firefox uses `sessionstore.jsonlz4` and
-  `sessionstore-backups`. Browsers may only reopen tabs when session restore is enabled, and
-  behavior varies by version/fork.
-- **Some extensions require re-enabling or signing in.** Extension code and state are copied,
-  but Chromium and Firefox verify extension integrity and may disable sideloaded, unpacked, or
-  unsigned extensions. Store extensions normally return; enterprise policies can override this.
-- **Credential-bound data is sanitized.** Chromium `Local State` has the DPAPI-bound `os_crypt`
-  key removed; Firefox archives never include `key4.db`, `logins.json`, or `cookies.sqlite`.
-  Existing target encryption material is preserved during a merge. Restoring encrypted
-  browser data from another Windows account is not supported.
-- **Cross-fork restores are same-engine only.** Chrome↔Helium and Firefox↔Zen generally work
-  within the same engine, but version-specific preferences may not. Chromium↔Firefox restores
-  are rejected.
-- **Single-profile layouts cannot add profiles.** Opera, Tor Browser, and some Mullvad layouts
-  expose one flat profile. CTRL+Z restores it in place and warns that a second profile cannot be
-  created.
-- **Firefox profiles must be inside the profile root.** Profiles.ini entries pointing outside
-  `%APPDATA%\Mozilla\Firefox` (or the fork's root) are skipped rather than copied blindly.
-- **VSS fallback requires administrator rights** and may be unavailable on some drives or
-  systems. Close the browser when prompted; that is the normal, reliable path.
-- **Encrypted archives cannot be opened by Windows Explorer.** Use CTRL+Z to restore them.
-  The password is never stored.
-- **General app settings are not backed up** yet (see extension notes above).
+## Build and run
+
+### Requirements
+
+- Windows 10 1809+ or Windows 11, x64.
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+- Optional, only for the installer: [Inno Setup 6.3+](https://jrsoftware.org/isdl.php)
+  (`ISCC.exe` on `PATH`, or under `.tools/InnoSetup6/ISCC.exe`).
+
+The app itself runs on a clean Windows install with no prerequisites thanks to the
+self-contained publish.
+
+### Run from source
+
+```powershell
+git clone https://github.com/IAM-GROOT1/ctrlz.git
+cd ctrlz
+dotnet restore
+dotnet run --project src/CtrlZ.App
+```
+
+### Tests
+
+```powershell
+dotnet test
+```
+
+<details>
+<summary>What the tests cover</summary>
+
+The test suite covers: profile JSON round-tripping/import, winget name matching and table
+parsing, silent-switch detection, Chromium and Firefox profile parsing, browser data exclusion
+planning, Local State/Web Data sanitization, Firefox credentials exclusions, archive
+creation/encryption, Firefox and Chromium restore into new profiles, install-state
+resume/retry, and file/portable installer execution.
+
+</details>
+
+### Build the portable single exe
+
+```powershell
+.\build\publish.ps1
+```
+
+<details>
+<summary>Version and output files</summary>
+
+The version is derived from the newest git tag; pass `-Version 1.2.0` to override it.
+
+Outputs:
+
+- `artifacts/publish/portable/CTRL+Z.exe`
+- `artifacts/CTRL+Z-Portable-<version>.exe`
+- README + LICENSE next to the portable build
+
+The script uses `dotnet` from `PATH`, or a local `.tools/dotnet/dotnet.exe` if present.
+
+</details>
+
+### Build the installer
+
+```powershell
+.\build\build-installer.ps1
+```
+
+Output: `artifacts/installer/CTRL+Z-Setup-<version>.exe`.
+
+If you use Winget, verify that it installs Inno Setup 6.3+ (the 6.x line is free for commercial use). The vendor still publishes 6.7.4 alongside newer releases.
+
+[↑ Back to topics](#topics)
 
 ## Testing browser restore on a fresh VM
 
@@ -640,20 +802,97 @@ See [`docs/TESTING-RESTORE.md`](docs/TESTING-RESTORE.md) for a repeatable VM pro
 a checklist of what to verify (bookmarks, open tabs, extension state, search engines, site
 permissions, and the absence of cookies/passwords).
 
-## Troubleshooting
+[↑ Back to topics](#topics)
 
-- **winget missing/outdated on a fresh PC** — CTRL+Z offers to install/update Microsoft App
-  Installer. If the automatic bootstrap fails, install it manually from
-  <https://aka.ms/getwinget> and retry.
-- **A winget app opens a GUI instead of installing silently** — some packages ignore
-  `--silent`. Test the installer switches from **Add App**, or use the vendor's direct
-  installer with the correct switches in the profile.
-- **Browser backup says a file is locked** — close the browser gracefully; if needed use
-  **Force close**, or run CTRL+Z as administrator so the VSS fallback can be used.
-- **GitHub release lookup fails** — anonymous GitHub API limits are 60 requests/hour. Set a
-  `GITHUB_TOKEN` environment variable before launching CTRL+Z for a higher limit.
-- **Logs** — **Settings → Open logs**, or open
-  `%LOCALAPPDATA%\CTRL+Z\logs\ctrlz-YYYY-MM-DD.log`.
+## Releasing
+
+Pushing a version tag builds, tests and publishes a release.
+
+<details>
+<summary>How the release workflow works</summary>
+
+Releases are produced by `.github/workflows/release.yml`, which runs only when a version tag is
+pushed:
+
+```powershell
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+The workflow restores, builds in Release, runs the tests, stamps the version from the tag into the
+assemblies and the installer, builds the installer and the portable exe, writes `SHA256SUMS.txt`,
+and publishes a GitHub release with those assets attached. It needs no release secrets: it uses
+only the built-in `GITHUB_TOKEN`. Code signing is deliberately not implemented yet; the workflow
+marks the place where it will go.
+
+Two details keep releases reproducible: the release workflow builds the whole solution
+(`CTRL+Z.sln`, so `CtrlZ.App` is compiled too) before running the tests, and Inno Setup is pinned
+to an exact version whose installer SHA-256 is verified before it runs
+([`build/install-inno-setup.ps1`](build/install-inno-setup.ps1)). The workflow fails rather than
+publish a release without `SHA256SUMS.txt`.
+
+A version containing a hyphen is published as a **pre-release**, which is what the updater's
+pre-release channel looks for:
+
+```powershell
+git tag v1.3.0-beta.1
+git push origin v1.3.0-beta.1
+```
+
+</details>
+
+### Asset naming
+
+The updater finds files by their exact names, so **do not rename them**.
+
+<details>
+<summary>File names the updater expects</summary>
+
+The updater selects assets by exact name, so the naming is part of the contract:
+
+| Asset | Pattern | Used by |
+| --- | --- | --- |
+| Installer | `CTRL+Z-Setup-<version>.exe` | installed copies |
+| Portable | `CTRL+Z-Portable-<version>.exe` | portable copies |
+| Checksums | `SHA256SUMS.txt` | verification of both |
+
+`<version>` is the tag without its leading `v`, for example `1.2.0` or `1.3.0-beta.1`. Renaming an
+asset breaks automatic updates for that release: the updater will refuse to guess.
+
+</details>
+
+### Website rebuild hook
+
+The website rebuilds after a release, or when the README, roadmap, changelog or docs change.
+
+<details>
+<summary>How the hook works and how to set it up</summary>
+
+The site in the separate website repository shows the latest release, the changelog and this
+roadmap, so it has to rebuild when this repository changes. Two places ask Cloudflare Pages to
+rebuild through a deploy hook:
+
+- the final step of `release.yml`, after the release is published and its assets verified; and
+- `rebuild-site.yml`, on a push to `main` that touches `README.md`, `ROADMAP.md`, `CHANGELOG*` or
+  `docs/**`.
+
+Both read the URL from the `CLOUDFLARE_PAGES_DEPLOY_HOOK` repository secret. Without the secret they
+print a notice and skip, and a failed call only produces a warning: a website rebuild never fails a
+release. Call the hook from inside the release workflow rather than from a `release` event, because
+releases created with the built-in `GITHUB_TOKEN` do not trigger other workflows.
+
+To set it up, create a deploy hook named `app-repo-release` for the production branch under
+**Workers & Pages** > project > **Settings** > **Builds** > **Deploy hooks**, then store the URL:
+
+```powershell
+gh secret set CLOUDFLARE_PAGES_DEPLOY_HOOK --repo IAM-GROOT1/ctrlz
+```
+
+See [`docs/website-hook.md`](docs/website-hook.md) for the details and failure behaviour.
+
+</details>
+
+[↑ Back to topics](#topics)
 
 ## What's coming
 
@@ -682,6 +921,8 @@ See [ROADMAP.md](ROADMAP.md) for the detail behind each section.
 
 See [`ROADMAP.md`](ROADMAP.md) for the detail behind each section.
 
+[↑ Back to topics](#topics)
+
 ## License
 
 The CTRL+Z app is open source. First-party material outside `pro/` is licensed under the GNU Affero General Public License v3.0 only (see [`LICENSE`](LICENSE)). Third-party components and assets keep their own terms (see [`THIRD_PARTY.md`](THIRD_PARTY.md)).
@@ -690,7 +931,11 @@ The [`pro/`](pro/) folder is reserved for future optional Pro features. First-pa
 
 Versions up to and including v1.1.3 were released under the MIT License and remain available under those terms. [`LICENSING.md`](LICENSING.md) explains all of this in detail.
 
+[↑ Back to topics](#topics)
+
 ## Brand assets
 
 The standalone CTRL+Z logo — the exact ember rounded square with a white Z and a right-offset dash used by the app — is in
 [`branding/`](branding/). The app icon, window icon, header mark, Settings mark, and installer icon use this source. High-resolution PNGs, a transparent mark, and a multi-size Windows ICO are included.
+
+[↑ Back to topics](#topics)
