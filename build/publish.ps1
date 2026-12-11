@@ -23,7 +23,7 @@ $dotnet = if (Get-Command dotnet -ErrorAction SilentlyContinue) {
 } elseif (Test-Path (Join-Path $root ".tools/dotnet/dotnet.exe")) {
     Join-Path $root ".tools/dotnet/dotnet.exe"
 } else {
-    throw "The .NET 8 SDK was not found. Install it from https://dotnet.microsoft.com/download/dotnet/8.0 or put it on PATH."
+    throw "The .NET 10 SDK was not found. Install it from https://dotnet.microsoft.com/download/dotnet/10.0 or put it on PATH."
 }
 
 $project = Join-Path $root "src/CtrlZ.App/CtrlZ.App.csproj"

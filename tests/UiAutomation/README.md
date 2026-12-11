@@ -29,7 +29,7 @@ dotnet build "CTRL+Z.sln" -c Release
 
 # whole-app checks: pass the built exe
 powershell -ExecutionPolicy Bypass -File tests\UiAutomation\check1-preview.ps1 `
-  -AppExe src\CtrlZ.App\bin\Release\net8.0-windows\CTRL+Z.exe -DataDir <temp> -Marker <temp> -ShotDir <temp>
+  -AppExe src\CtrlZ.App\bin\Release\net10.0-windows\CTRL+Z.exe -DataDir <temp> -Marker <temp> -ShotDir <temp>
 
 # engine-level stress, no desktop needed
 dotnet run --project tests\UiAutomation\fixtures\SafetyStress -c Release

@@ -9,7 +9,7 @@
 
 ## Layers
 
-### `CtrlZ.Core` (`net8.0-windows`)
+### `CtrlZ.Core` (`net10.0-windows`)
 
 The core is a normal class library. It has no WPF types and is covered by xUnit tests.
 
