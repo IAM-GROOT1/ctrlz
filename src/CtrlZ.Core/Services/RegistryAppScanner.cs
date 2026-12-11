@@ -148,7 +148,7 @@ public sealed class RegistryAppScanner
 
     private static string? GetString(RegistryKey key, string name)
     {
-        try { return key.GetValue(name) as string; }
+        try { return RegistryText.Clean(key.GetValue(name) as string); }
         catch { return null; }
     }
 

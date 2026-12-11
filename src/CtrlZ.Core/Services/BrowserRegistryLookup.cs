@@ -34,14 +34,14 @@ public static class BrowserRegistryLookup
                     try
                     {
                         using var key = uninstall.OpenSubKey(subKeyName);
-                        var name = key?.GetValue("DisplayName") as string;
+                        var name = RegistryText.Clean(key?.GetValue("DisplayName") as string);
                         if (string.IsNullOrWhiteSpace(name) || !seen.Add(name))
                         {
                             continue;
                         }
 
-                        var version = key?.GetValue("DisplayVersion") as string;
-                        var icon = key?.GetValue("DisplayIcon") as string;
+                        var version = RegistryText.Clean(key?.GetValue("DisplayVersion") as string);
+                        var icon = RegistryText.Clean(key?.GetValue("DisplayIcon") as string);
                         var exe = NormalizeExecutable(icon);
                         results.Add(new RegistryBrowserInfo(name.Trim(), version?.Trim(), exe));
                     }
