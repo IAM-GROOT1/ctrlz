@@ -27,6 +27,7 @@ each app's maker and are not covered by this project's license; see "Icons and i
 | Microsoft.Data.Sqlite | 10.0.16 | MIT | Yes | `CtrlZ.Core` (Chromium profile reads) |
 | SharpZipLib | 1.4.2 | MIT | Yes | `CtrlZ.Core` (compressed browser archives) |
 | System.Management | 10.0.16 | MIT | Yes | `CtrlZ.Core` (registry and WMI scans) |
+| YamlDotNet | 18.1.1 | MIT | Yes | `CtrlZ.Core` (reading winget manifests) |
 | Microsoft.NET.Test.Sdk | 17.8.0 | MIT | Yes | `CtrlZ.Core.Tests` (test host) |
 | coverlet.collector | 6.0.0 | MIT | Yes | `CtrlZ.Core.Tests` (coverage) |
 | xunit | 2.5.3 | Apache-2.0 | Yes | `CtrlZ.Core.Tests` (test framework) |

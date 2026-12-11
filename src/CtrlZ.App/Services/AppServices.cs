@@ -84,9 +84,12 @@ public sealed class AppServices : IDisposable
         var installStates = new InstallStateStore(paths.InstallStateFile, log);
         var wingetBootstrap = new WingetBootstrapService(winget, downloads, runner, paths, log);
         var githubInstaller = new GitHubSourceInstaller(github, downloads, fileInstaller, githubReleases);
+        var catalog = new WinUtilCatalogService(paths, downloads, log);
         var installers = new ISourceInstaller[]
         {
-            new WingetSourceInstaller(winget),
+            new WingetSourceInstaller(winget, new WingetDirectInstaller(
+                new CtrlZ.Core.WingetData.WingetCatalog(paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log),
+                downloads, fileInstaller, log, githubInstaller, catalog.WebsiteLookup())),
             new DirectUrlSourceInstaller(downloads, fileInstaller),
             githubInstaller,
             new LocalFileSourceInstaller(fileInstaller)
@@ -96,7 +99,6 @@ public sealed class AppServices : IDisposable
         var scanner = new AppScanner(winget, new RegistryAppScanner(log), new StoreAppScanner(runner, log), log);
         var browserProcesses = new BrowserProcessService(log);
         var archiveReader = new BrowserArchiveReader();
-        var catalog = new WinUtilCatalogService(paths, downloads, log);
 
         return new AppServices(paths, log, settingsStore, profiles, state)
         {

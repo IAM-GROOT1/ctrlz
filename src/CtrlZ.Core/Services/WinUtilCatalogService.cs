@@ -187,6 +187,23 @@ public sealed class WinUtilCatalogService
         }
     }
 
+    /// <summary>
+    /// Looks up an app's website by winget id in the cached (or bundled) app list. The list is read
+    /// on first use only.
+    /// </summary>
+    public Func<string, string?> WebsiteLookup()
+    {
+        var websites = new Lazy<Dictionary<string, string>>(() =>
+        {
+            var catalog = TryLoadCache() ?? LoadBundled();
+            return catalog.Items
+                .Where(i => i.WingetId is not null && !string.IsNullOrWhiteSpace(i.Link))
+                .GroupBy(i => i.WingetId!, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First().Link!, StringComparer.OrdinalIgnoreCase);
+        });
+        return id => websites.Value.TryGetValue(id, out var link) ? link : null;
+    }
+
     public static IReadOnlyList<WinUtilCatalogItem> Parse(string json)
     {
         using var document = JsonDocument.Parse(json);

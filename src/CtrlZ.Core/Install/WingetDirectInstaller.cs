@@ -1,0 +1,232 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 iam-groot1
+
+using System.Text.RegularExpressions;
+using CtrlZ.Core.Localization;
+using CtrlZ.Core.Logging;
+using CtrlZ.Core.Models;
+using CtrlZ.Core.Services;
+using CtrlZ.Core.WingetData;
+
+namespace CtrlZ.Core.Install;
+
+/// <summary>
+/// Installs a winget package without winget: the installer named in winget's own (checked)
+/// manifest is downloaded, its SHA-256 is verified, and it is run with the manifest's silent
+/// switches. When that download link is gone and the app is published on GitHub, the newest
+/// GitHub release is tried instead. As a last resort the app's homepage is named.
+/// </summary>
+public sealed partial class WingetDirectInstaller
+{
+    private readonly WingetCatalog _catalog;
+    private readonly DownloadService _downloads;
+    private readonly FileInstallService _files;
+    private readonly GitHubSourceInstaller? _github;
+    private readonly IAppLog _log;
+    private readonly Func<string, string?> _websiteFor;
+
+    /// <param name="websiteFor">The app's website by winget id (from CTRL+Z's app list), named when nothing else works.</param>
+    public WingetDirectInstaller(
+        WingetCatalog catalog,
+        DownloadService downloads,
+        FileInstallService files,
+        IAppLog log,
+        GitHubSourceInstaller? github = null,
+        Func<string, string?>? websiteFor = null)
+    {
+        _catalog = catalog;
+        _downloads = downloads;
+        _files = files;
+        _log = log;
+        _github = github;
+        _websiteFor = websiteFor ?? (_ => null);
+    }
+
+    public async Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(app.PackageId))
+        {
+            return InstallResult.NeedsAction(CoreText.Get("WingetSourceInstaller_NoWingetPackageIdIs"));
+        }
+
+        context.Report(app, InstallStatus.Preparing, CoreText.Get("WingetDirect_ReadingCatalog"));
+        WingetManifest? manifest;
+        try
+        {
+            manifest = await _catalog.FindAsync(app.PackageId, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _log.Write(LogLevel.Warning, $"winget catalog lookup failed for {app.PackageId}: {ex.Message}");
+            return InstallResult.Fail(WebsiteHint(app, null, CoreText.Format("WingetDirect_CatalogFailed", ex.Message)));
+        }
+
+        if (manifest is null)
+        {
+            return InstallResult.NeedsAction(WebsiteHint(app, null, CoreText.Format("WingetDirect_NotInCatalog", app.PackageId)));
+        }
+
+        var installer = manifest.Choose();
+        if (installer is null)
+        {
+            return InstallResult.NeedsAction(WebsiteHint(app, manifest, CoreText.Get("WingetDirect_NoUsableInstaller")));
+        }
+
+        context.Line(CoreText.Format("WingetDirect_Using", manifest.PackageId, manifest.Version, installer.Type, installer.Architecture ?? "neutral", installer.Url));
+        DownloadedFile download;
+        try
+        {
+            context.Report(app, InstallStatus.Downloading, CoreText.Get("DirectUrlSourceInstaller_DownloadingInstaller"), 0);
+            download = await _downloads.DownloadAsync(
+                installer.Url,
+                FileName(manifest, installer),
+                installer.Sha256,
+                new Progress<DownloadProgress>(p =>
+                    context.Report(app, InstallStatus.Downloading, CoreText.Get("DirectUrlSourceInstaller_DownloadingInstaller"), p.Fraction)),
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (DownloadHashMismatchException ex)
+        {
+            // Never fall back to another copy of a file that failed its check.
+            // (Publishers that reuse one link for every version, like Sysinternals, cause this too.)
+            context.Report(app, InstallStatus.Failed, CoreText.Get("DirectUrlSourceInstaller_SHA256VerificationFailed"));
+            return InstallResult.Fail(WebsiteHint(app, manifest, ex.Message));
+        }
+        catch (Exception ex)
+        {
+            _log.Write(LogLevel.Warning, $"Direct download for {app.PackageId} failed: {ex.Message}");
+            if (_github is not null && GitHubRepo(installer.Url) is { } repo)
+            {
+                context.Line(CoreText.Format("WingetDirect_TryingGitHub", repo));
+                var viaGitHub = await _github.InstallAsync(GitHubCopy(app, repo, installer), context, cancellationToken).ConfigureAwait(false);
+                if (viaGitHub.Success || viaGitHub.Status == InstallStatus.RebootRequired)
+                {
+                    return viaGitHub;
+                }
+            }
+
+            return InstallResult.Fail(WebsiteHint(app, manifest, CoreText.Format("DirectUrlSourceInstaller_DownloadFailed", ex.Message)));
+        }
+
+        var plan = Plan(app, installer);
+        if (installer.SilentSwitch is null && installer.Type == "exe")
+        {
+            context.Line(CoreText.Get("WingetDirect_NotSilent"));
+        }
+
+        return installer.Type == "zip" && installer.NestedType != "portable" && installer.NestedFile is not null
+            ? await _files.InstallFromArchiveAsync(plan.App, download.Path, installer.NestedFile, context, cancellationToken).ConfigureAwait(false)
+            : await _files.InstallAsync(plan.App, download.Path, plan.Kind, context, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The app as FileInstallService should run it: the manifest's switches, or the usual ones for its type.</summary>
+    internal static (AppEntry App, GitHubAssetKind Kind) Plan(AppEntry app, WingetInstaller installer)
+    {
+        var type = installer.Type == "zip" ? installer.NestedType ?? "zip" : installer.Type;
+        var kind = type switch
+        {
+            "portable" when installer.Type == "zip" => GitHubAssetKind.PortableArchive,
+            "portable" => GitHubAssetKind.PortableExecutable,
+            _ => GitHubAssetKind.Installer
+        };
+
+        var silent = installer.SilentSwitch ?? DefaultSwitches(type);
+        var arguments = string.Join(' ', new[] { silent, installer.CustomSwitch }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        var copy = Copy(app);
+        // A saved custom switch still wins, then the manifest's. With neither, CTRL+Z's own
+        // installer detection chooses, as for any other downloaded installer.
+        copy.SilentArgs = !string.IsNullOrWhiteSpace(app.SilentArgs) ? app.SilentArgs
+            : arguments.Length > 0 ? arguments
+            : null;
+        return (copy, kind);
+    }
+
+    /// <summary>What winget itself passes when a manifest names no silent switch.</summary>
+    internal static string? DefaultSwitches(string type) => type switch
+    {
+        "inno" => "/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+        "nullsoft" => "/S",
+        "msi" or "wix" => "/quiet /norestart",
+        "burn" => "/quiet /norestart",
+        _ => null
+    };
+
+    /// <summary>owner/repo when the installer is a GitHub release download.</summary>
+    internal static string? GitHubRepo(string url)
+    {
+        var match = GitHubReleaseUrl().Match(url);
+        return match.Success ? $"{match.Groups[1].Value}/{match.Groups[2].Value}" : null;
+    }
+
+    /// <summary>
+    /// The download's file name. FileInstallService picks the install method by extension, so it
+    /// must match the installer type: the link's own name when it does, otherwise id-version.ext.
+    /// </summary>
+    internal static string FileName(WingetManifest manifest, WingetInstaller installer)
+    {
+        var fromUrl = Uri.UnescapeDataString(Path.GetFileName(new Uri(installer.Url).AbsolutePath));
+        var urlExtension = Path.GetExtension(fromUrl).ToLowerInvariant();
+        var extension = installer.Type switch
+        {
+            "msi" or "wix" => ".msi",
+            "msix" or "appx" => urlExtension is ".msix" or ".msixbundle" or ".appx" or ".appxbundle" ? urlExtension : ".msixbundle",
+            "zip" => ".zip",
+            _ => ".exe"
+        };
+
+        var name = urlExtension == extension && fromUrl.Length > extension.Length
+            ? fromUrl
+            : $"{manifest.PackageId}-{manifest.Version}{extension}";
+        return FileUtilName(name);
+    }
+
+    private static string FileUtilName(string name) =>
+        string.Concat(name.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
+
+    private string WebsiteHint(AppEntry app, WingetManifest? manifest, string message)
+    {
+        var page = SafeWebsite(_websiteFor(app.PackageId!)) ?? manifest?.Homepage;
+        return page is null ? message : message + " " + CoreText.Format("WingetDirect_GetItFrom", page);
+    }
+
+    private static string? SafeWebsite(string? url) =>
+        Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? uri.AbsoluteUri : null;
+
+    private static AppEntry GitHubCopy(AppEntry app, string repo, WingetInstaller installer)
+    {
+        var copy = Copy(app);
+        copy.Source = AppSource.GitHub;
+        copy.GitHubRepo = repo;
+        copy.GitHubAssetExtension = Path.GetExtension(new Uri(installer.Url).AbsolutePath).ToLowerInvariant();
+        copy.GitHubAssetKind = installer.Type == "portable" ? GitHubAssetKind.PortableExecutable
+            : installer.Type == "zip" && installer.NestedType == "portable" ? GitHubAssetKind.PortableArchive
+            : GitHubAssetKind.Installer;
+        copy.ExpectedSha256 = null; // a newer release has a different file; GitHub's own digest is used.
+        return copy;
+    }
+
+    private static AppEntry Copy(AppEntry app) => new()
+    {
+        Id = app.Id,
+        Name = app.Name,
+        Source = app.Source,
+        Category = app.Category,
+        Publisher = app.Publisher,
+        Version = app.Version,
+        PackageId = app.PackageId,
+        SilentArgs = app.SilentArgs,
+        InstallLocation = app.InstallLocation,
+        IconPath = app.IconPath
+    };
+
+    [GeneratedRegex(@"^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/releases/download/", RegexOptions.IgnoreCase)]
+    private static partial Regex GitHubReleaseUrl();
+}

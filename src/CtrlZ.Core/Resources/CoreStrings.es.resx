@@ -1445,4 +1445,37 @@
   <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
     <value>Cópielo de nuevo en Conserve sus archivos, para que la copia tenga los archivos más recientes.</value>
   </data>
+  <data name="WingetDirect_ReadingCatalog" xml:space="preserve">
+    <value>Leyendo el catálogo público de winget…</value>
+  </data>
+  <data name="WingetDirect_CatalogFailed" xml:space="preserve">
+    <value>No se pudo leer el catálogo público de winget: {0}</value>
+  </data>
+  <data name="WingetDirect_NotInCatalog" xml:space="preserve">
+    <value>{0} no está en el catálogo público de winget.</value>
+  </data>
+  <data name="WingetDirect_NoUsableInstaller" xml:space="preserve">
+    <value>El catálogo de winget no tiene un instalador que CTRL+Z pueda ejecutar en este equipo.</value>
+  </data>
+  <data name="WingetDirect_Using" xml:space="preserve">
+    <value>Instalando {0} {1} sin winget: instalador {2} ({3}) desde {4}</value>
+  </data>
+  <data name="WingetDirect_TryingGitHub" xml:space="preserve">
+    <value>Ese enlace de descarga ya no funciona. Probando la versión más reciente en GitHub ({0})…</value>
+  </data>
+  <data name="WingetDirect_NotSilent" xml:space="preserve">
+    <value>Este instalador no tiene modo silencioso. Si se abre su ventana, termine la instalación allí.</value>
+  </data>
+  <data name="WingetDirect_GetItFrom" xml:space="preserve">
+    <value>Puede descargarlo desde {0}</value>
+  </data>
+  <data name="WingetDirect_WingetMissing" xml:space="preserve">
+    <value>winget no está disponible, así que CTRL+Z descarga el instalador directamente del catálogo público de winget.</value>
+  </data>
+  <data name="WingetDirect_WingetFailedTrying" xml:space="preserve">
+    <value>winget no pudo instalarlo ({0}). Probando una descarga directa desde el catálogo público de winget…</value>
+  </data>
+  <data name="WingetDirect_BothFailed" xml:space="preserve">
+    <value>{0} La descarga directa tampoco funcionó: {1}</value>
+  </data>
 </root>

@@ -341,6 +341,43 @@ public sealed class FileInstallService
         }
     }
 
+    /// <summary>
+    /// Extracts a ZIP and runs the installer at <paramref name="relativePath"/> inside it (a winget
+    /// manifest names it). The path must stay inside the extracted folder.
+    /// </summary>
+    public async Task<InstallResult> InstallFromArchiveAsync(
+        AppEntry app,
+        string archivePath,
+        string relativePath,
+        InstallContext context,
+        CancellationToken cancellationToken)
+    {
+        var staging = Path.Combine(_paths.Cache, "extracted", Guid.NewGuid().ToString("n"));
+        try
+        {
+            Directory.CreateDirectory(staging);
+            context.Line(CoreText.Get("FileInstallService_ExtractingInstallerArchive"));
+            ZipFile.ExtractToDirectory(archivePath, staging, overwriteFiles: true);
+            var root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
+            var installer = Path.GetFullPath(Path.Combine(staging, relativePath.Replace('/', Path.DirectorySeparatorChar)));
+            if (!installer.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(installer))
+            {
+                return InstallResult.NeedsAction(CoreText.Get("FileInstallService_ZipHasNoInstaller"));
+            }
+
+            context.Line(CoreText.Format("FileInstallService_FoundBundledInstaller", Path.GetFileName(installer)));
+            return await RunInstallerAsync(app, installer, context, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return InstallResult.Fail(CoreText.Format("FileInstallService_CouldNotUnpackTheInstaller", ex.Message));
+        }
+        finally
+        {
+            TryDeleteDirectory(staging);
+        }
+    }
+
     private static string? FindBundledInstaller(string directory)
     {
         var files = Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).ToArray();

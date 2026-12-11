@@ -1,0 +1,390 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 iam-groot1
+
+using System.Globalization;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using CtrlZ.Core.Infrastructure;
+using CtrlZ.Core.Install;
+using CtrlZ.Core.Models;
+using CtrlZ.Core.WingetData;
+using Microsoft.Data.Sqlite;
+
+namespace CtrlZ.Core.Tests;
+
+public class WingetCatalogTests
+{
+    private const string Manifest = """
+        PackageIdentifier: Example.App
+        PackageVersion: 2.0.0
+        PackageUrl: https://example.org/app
+        InstallerType: inno
+        InstallerSwitches:
+          Custom: /MERGETASKS=!runcode
+        Installers:
+        - Architecture: x86
+          InstallerUrl: https://example.org/app-2.0.0-x86.exe
+          InstallerSha256: 1111111111111111111111111111111111111111111111111111111111111111
+        - Architecture: x64
+          InstallerUrl: https://example.org/app-2.0.0-x64.exe
+          InstallerSha256: 2222222222222222222222222222222222222222222222222222222222222222
+          InstallerSwitches:
+            Silent: /VERYSILENT
+        - Architecture: arm64
+          InstallerUrl: https://example.org/app-2.0.0-arm64.exe
+          InstallerSha256: 3333333333333333333333333333333333333333333333333333333333333333
+        ManifestType: merged
+        ManifestVersion: 1.10.0
+        """;
+
+    [Fact]
+    public void A_manifest_gives_each_installer_the_top_level_defaults()
+    {
+        var manifest = WingetManifest.Parse(Manifest);
+
+        Assert.Equal("Example.App", manifest.PackageId);
+        Assert.Equal("2.0.0", manifest.Version);
+        Assert.Equal("https://example.org/app", manifest.Homepage);
+        Assert.Equal(3, manifest.Installers.Count);
+        Assert.All(manifest.Installers, i => Assert.Equal("inno", i.Type));
+        Assert.All(manifest.Installers, i => Assert.Equal("/MERGETASKS=!runcode", i.CustomSwitch));
+        Assert.Equal("/VERYSILENT", manifest.Installers[1].SilentSwitch);
+        Assert.Null(manifest.Installers[0].SilentSwitch);
+    }
+
+    [Theory]
+    [InlineData(Architecture.X64, "x64")]
+    [InlineData(Architecture.Arm64, "arm64")]
+    [InlineData(Architecture.X86, "x86")]
+    public void The_installer_for_this_PC_is_chosen(Architecture os, string expected)
+    {
+        Assert.Equal(expected, WingetManifest.Parse(Manifest).Choose(os, CultureInfo.InvariantCulture)?.Architecture);
+    }
+
+    [Fact]
+    public void An_arm64_PC_uses_an_x64_installer_when_there_is_no_arm64_one()
+    {
+        var manifest = WingetManifest.Parse(Manifest.Replace("- Architecture: arm64", "- Architecture: arm"));
+
+        Assert.Equal("x64", manifest.Choose(Architecture.Arm64, CultureInfo.InvariantCulture)?.Architecture);
+    }
+
+    [Theory]
+    [InlineData("de-DE", "de")]
+    [InlineData("fr-FR", "en-US")]
+    [InlineData("en-GB", "en-US")]
+    public void The_installer_in_the_users_language_is_preferred(string culture, string expected)
+    {
+        var manifest = WingetManifest.Parse("""
+            PackageIdentifier: Mozilla.Firefox
+            PackageVersion: "162.0"
+            InstallerType: nullsoft
+            Installers:
+            - Architecture: x64
+              InstallerLocale: en-US
+              InstallerUrl: https://example.org/en.exe
+              InstallerSha256: 1111111111111111111111111111111111111111111111111111111111111111
+            - Architecture: x64
+              InstallerLocale: de
+              InstallerUrl: https://example.org/de.exe
+              InstallerSha256: 2222222222222222222222222222222222222222222222222222222222222222
+            """);
+
+        Assert.Equal(expected, manifest.Choose(Architecture.X64, new CultureInfo(culture))?.Locale);
+    }
+
+    [Fact]
+    public void Store_only_plain_http_and_unpacked_zip_installers_are_not_used()
+    {
+        var manifest = WingetManifest.Parse("""
+            PackageIdentifier: Example.Odd
+            PackageVersion: 1.0
+            Installers:
+            - Architecture: x64
+              InstallerType: msstore
+              InstallerUrl: https://example.org/store
+              InstallerSha256: 1111111111111111111111111111111111111111111111111111111111111111
+            - Architecture: x64
+              InstallerType: exe
+              InstallerUrl: http://example.org/insecure.exe
+              InstallerSha256: 2222222222222222222222222222222222222222222222222222222222222222
+            - Architecture: x64
+              InstallerType: zip
+              InstallerUrl: https://example.org/files.zip
+              InstallerSha256: 3333333333333333333333333333333333333333333333333333333333333333
+            """);
+
+        Assert.Equal(2, manifest.Installers.Count); // the http one is dropped when read
+        Assert.Null(manifest.Choose(Architecture.X64, CultureInfo.InvariantCulture));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("PackageVersion: 1.0")]
+    [InlineData("Installers: [")]
+    public void Text_that_is_not_a_manifest_is_refused(string yaml)
+    {
+        Assert.Throws<FormatException>(() => WingetManifest.Parse(yaml));
+    }
+
+    [Fact]
+    public void MSZIP_data_from_the_catalog_is_unpacked_and_plain_text_passes_through()
+    {
+        var text = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("sV: 1.0\nvD:\n- v: 1.0\n", 200)));
+
+        Assert.Equal(text, MsZip.Decompress(TestCompressor.MsZip(text)));
+        Assert.Same(text, MsZip.Decompress(text));
+        Assert.Throws<InvalidDataException>(() => MsZip.Decompress([0x0A, 0x51, 0xE5, 0xC0, 1, 2, 3, 4, 5, 6, 7, 8]));
+    }
+
+    [Fact]
+    public async Task A_package_is_found_through_the_checked_chain()
+    {
+        using var temp = new TestDirectory();
+        var feed = new FakeFeed(temp);
+
+        var manifest = await feed.Catalog().FindAsync("example.app", CancellationToken.None);
+
+        Assert.NotNull(manifest);
+        Assert.Equal("2.0.0", manifest!.Version);
+        Assert.Contains(WingetCatalog.BaseUrl + "source2.msix", feed.Requested);
+    }
+
+    [Fact]
+    public async Task An_unknown_package_is_null()
+    {
+        using var temp = new TestDirectory();
+
+        Assert.Null(await new FakeFeed(temp).Catalog().FindAsync("No.Such.App", CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData(SignatureStatus.Unsigned, "Microsoft Corporation")]
+    [InlineData(SignatureStatus.Broken, "Microsoft Corporation")]
+    [InlineData(SignatureStatus.Valid, "Someone Else")]
+    public async Task A_catalog_file_not_signed_by_Microsoft_is_refused(SignatureStatus status, string publisher)
+    {
+        using var temp = new TestDirectory();
+        var feed = new FakeFeed(temp) { Signature = new SignatureCheck(status, publisher, 0) };
+
+        await Assert.ThrowsAsync<WingetCatalogException>(() => feed.Catalog().FindAsync("Example.App", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_changed_version_list_is_refused()
+    {
+        using var temp = new TestDirectory();
+        var feed = new FakeFeed(temp);
+        feed.Files[feed.VersionsUrl] = Encoding.UTF8.GetBytes("sV: 1.0\nvD: []\n");
+
+        var error = await Assert.ThrowsAsync<WingetCatalogException>(() => feed.Catalog().FindAsync("Example.App", CancellationToken.None));
+        Assert.Contains("SHA-256", error.Message);
+    }
+
+    [Fact]
+    public async Task A_changed_manifest_is_refused()
+    {
+        using var temp = new TestDirectory();
+        var feed = new FakeFeed(temp);
+        feed.Files[WingetCatalog.BaseUrl + FakeFeed.ManifestPath] = Encoding.UTF8.GetBytes(Manifest.Replace("example.org", "evil.example"));
+
+        var error = await Assert.ThrowsAsync<WingetCatalogException>(() => feed.Catalog().FindAsync("Example.App", CancellationToken.None));
+        Assert.Contains("SHA-256", error.Message);
+    }
+
+    [Fact]
+    public async Task A_version_list_pointing_outside_the_catalog_is_refused()
+    {
+        using var temp = new TestDirectory();
+        var feed = new FakeFeed(temp, manifestPath: "manifests/../../evil");
+
+        await Assert.ThrowsAsync<WingetCatalogException>(() => feed.Catalog().FindAsync("Example.App", CancellationToken.None));
+    }
+
+    [Fact]
+    public void The_latest_version_is_picked_from_the_version_list()
+    {
+        const string list = """
+            sV: 1.0
+            vD:
+            - v: 2.0.0
+              rP: manifests/e/Example/App/2.0.0/aaaa
+              s256H: aa
+            - v: 1.0.0
+              rP: manifests/e/Example/App/1.0.0/bbbb
+              s256H: bb
+            """;
+
+        Assert.Equal(("manifests/e/Example/App/1.0.0/bbbb", "bb"), WingetCatalog.PickVersion(list, "1.0.0"));
+        Assert.Equal(("manifests/e/Example/App/2.0.0/aaaa", "aa"), WingetCatalog.PickVersion(list, "9.9"));
+    }
+
+    [Theory]
+    [InlineData("inno", null, null, "/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART")]
+    [InlineData("nullsoft", null, "/D=C:\\Apps", "/S /D=C:\\Apps")]
+    [InlineData("wix", null, null, "/quiet /norestart")]
+    [InlineData("exe", "--silent", null, "--silent")]
+    [InlineData("exe", null, null, null)]
+    public void Switches_come_from_the_manifest_or_winget_defaults(string type, string? silent, string? custom, string? expected)
+    {
+        var installer = new WingetInstaller("https://example.org/a.exe", "aa", type, "x64", null, null, silent, custom, null, null);
+
+        var (app, kind) = WingetDirectInstaller.Plan(new AppEntry { Name = "App", PackageId = "Example.App" }, installer);
+
+        Assert.Equal(expected, app.SilentArgs);
+        Assert.Equal(GitHubAssetKind.Installer, kind);
+    }
+
+    [Fact]
+    public void A_saved_custom_switch_still_wins()
+    {
+        var installer = new WingetInstaller("https://example.org/a.exe", "aa", "inno", "x64", null, null, "/VERYSILENT", null, null, null);
+
+        var (app, _) = WingetDirectInstaller.Plan(new AppEntry { Name = "App", SilentArgs = "/MINE" }, installer);
+
+        Assert.Equal("/MINE", app.SilentArgs);
+    }
+
+    [Theory]
+    [InlineData("portable", null, GitHubAssetKind.PortableExecutable)]
+    [InlineData("zip", "portable", GitHubAssetKind.PortableArchive)]
+    [InlineData("zip", "inno", GitHubAssetKind.Installer)]
+    public void Portable_apps_are_copied_instead_of_run(string type, string? nested, GitHubAssetKind expected)
+    {
+        var installer = new WingetInstaller("https://example.org/a.zip", "aa", type, "x64", null, null, null, null, nested, null);
+
+        Assert.Equal(expected, WingetDirectInstaller.Plan(new AppEntry { Name = "App" }, installer).Kind);
+    }
+
+    [Theory]
+    [InlineData("msi", "https://example.org/download?id=5", "Example.App-2.0.0.msi")]
+    [InlineData("wix", "https://example.org/app-setup.msi", "app-setup.msi")]
+    [InlineData("burn", "https://example.org/app%20setup.exe", "app_setup.exe")]
+    [InlineData("msix", "https://example.org/app.msixbundle", "app.msixbundle")]
+    [InlineData("zip", "https://example.org/latest", "Example.App-2.0.0.zip")]
+    public void Downloads_are_named_so_the_right_install_method_is_used(string type, string url, string expected)
+    {
+        var manifest = new WingetManifest("Example.App", "2.0.0", null, null, []);
+        var installer = new WingetInstaller(url, "aa", type, "x64", null, null, null, null, null, null);
+
+        Assert.Equal(expected, WingetDirectInstaller.FileName(manifest, installer));
+    }
+
+    [Theory]
+    [InlineData("https://github.com/keepassxreboot/keepassxc/releases/download/2.7.9/KeePassXC-2.7.9-Win64.msi", "keepassxreboot/keepassxc")]
+    [InlineData("https://github.com/owner/repo/archive/main.zip", null)]
+    [InlineData("https://example.org/owner/repo/releases/download/x.exe", null)]
+    public void GitHub_release_links_give_the_repository(string url, string? expected)
+    {
+        Assert.Equal(expected, WingetDirectInstaller.GitHubRepo(url));
+    }
+
+    [Theory]
+    [InlineData(1602, true)]
+    [InlineData(1223, true)]
+    [InlineData(unchecked((int)0x8A150005), true)]
+    [InlineData(unchecked((int)0x8A150014), false)] // no package found
+    [InlineData(unchecked((int)0x8A150011), false)] // hash mismatch in winget
+    [InlineData(1, false)]
+    public void Only_a_cancel_by_the_person_stops_the_direct_fallback(int exitCode, bool cancelled)
+    {
+        Assert.Equal(cancelled, WingetSourceInstaller.IsCancelled(exitCode));
+    }
+
+    /// <summary>A fake cdn.winget.microsoft.com with one package, Example.App 2.0.0.</summary>
+    private sealed class FakeFeed : IWingetCatalogClient, IInstallerSignatureVerifier
+    {
+        public const string ManifestPath = "manifests/e/Example/App/2.0.0/abcd";
+        private readonly AppPaths _paths;
+
+        public FakeFeed(TestDirectory temp, string manifestPath = ManifestPath)
+        {
+            _paths = new AppPaths(temp.PathOf("data"));
+            _paths.EnsureCreated();
+            var manifest = Encoding.UTF8.GetBytes(Manifest);
+            var versions = Encoding.UTF8.GetBytes($"sV: 1.0\nvD:\n- v: 2.0.0\n  rP: {manifestPath}\n  s256H: {Hex(manifest)}\n");
+            var hash = SHA256.HashData(versions);
+            VersionsUrl = $"{WingetCatalog.BaseUrl}packages/Example.App/{Convert.ToHexString(hash)[..8].ToLowerInvariant()}/versionData.mszyml";
+            Files[WingetCatalog.BaseUrl + "source2.msix"] = Package(temp, hash);
+            Files[VersionsUrl] = versions;
+            Files[WingetCatalog.BaseUrl + manifestPath] = manifest;
+        }
+
+        public Dictionary<string, byte[]> Files { get; } = new(StringComparer.Ordinal);
+        public List<string> Requested { get; } = [];
+        public string VersionsUrl { get; }
+        public SignatureCheck Signature { get; init; } = new(SignatureStatus.Valid, "Microsoft Corporation", 0);
+
+        public WingetCatalog Catalog() => new(_paths, this, TestFactory.Log, this);
+
+        public Task<byte[]> GetBytesAsync(string url, CancellationToken cancellationToken)
+        {
+            Requested.Add(url);
+            return Files.TryGetValue(url, out var bytes)
+                ? Task.FromResult(bytes)
+                : throw new HttpRequestException("404 " + url);
+        }
+
+        public SignatureCheck Check(string path) => Signature;
+
+        private static string Hex(byte[] data) => Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant();
+
+        private static byte[] Package(TestDirectory temp, byte[] versionsHash)
+        {
+            var db = temp.PathOf("index.db");
+            using (var connection = new SqliteConnection($"Data Source={db};Pooling=False"))
+            {
+                connection.Open();
+                using var command = connection.CreateCommand();
+                command.CommandText = """
+                    CREATE TABLE packages(rowid INTEGER PRIMARY KEY, id TEXT NOT NULL, name TEXT NOT NULL, moniker TEXT,
+                      latest_version TEXT NOT NULL, arp_min_version TEXT, arp_max_version TEXT, hash BLOB);
+                    INSERT INTO packages(id, name, latest_version, hash) VALUES ('Example.App', 'Example', '2.0.0', $hash);
+                    """;
+                command.Parameters.AddWithValue("$hash", versionsHash);
+                command.ExecuteNonQuery();
+            }
+
+            using var buffer = new MemoryStream();
+            using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                zip.CreateEntryFromFile(db, "Public/index.db");
+            }
+
+            return buffer.ToArray();
+        }
+    }
+
+    /// <summary>Windows' MSZIP compressor, to make catalog-style test data.</summary>
+    private static class TestCompressor
+    {
+        public static byte[] MsZip(byte[] data)
+        {
+            Assert.True(CreateCompressor(2, IntPtr.Zero, out var handle));
+            try
+            {
+                var output = new byte[data.Length + 4096];
+                Assert.True(Compress(handle, data, (nuint)data.Length, output, (nuint)output.Length, out var written));
+                return output[..(int)written];
+            }
+            finally
+            {
+                CloseCompressor(handle);
+            }
+        }
+
+        [DllImport("cabinet.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool CreateCompressor(uint algorithm, IntPtr routines, out IntPtr handle);
+
+        [DllImport("cabinet.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool Compress(IntPtr handle, byte[] data, nuint size, byte[] output, nuint outputSize, out nuint written);
+
+        [DllImport("cabinet.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool CloseCompressor(IntPtr handle);
+    }
+}

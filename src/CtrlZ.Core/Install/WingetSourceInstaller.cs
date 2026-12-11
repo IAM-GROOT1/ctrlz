@@ -12,10 +12,16 @@ namespace CtrlZ.Core.Install;
 public sealed partial class WingetSourceInstaller : ISourceInstaller
 {
     private readonly WingetCli _winget;
+    private readonly WingetDirectInstaller? _direct;
 
-    public WingetSourceInstaller(WingetCli winget)
+    /// <param name="direct">
+    /// Installs from winget's public catalog without winget when winget is missing or fails;
+    /// null keeps winget as the only way.
+    /// </param>
+    public WingetSourceInstaller(WingetCli winget, WingetDirectInstaller? direct = null)
     {
         _winget = winget;
+        _direct = direct;
     }
 
     public bool CanHandle(AppSource source) => source is AppSource.Winget or AppSource.MicrosoftStore;
@@ -31,18 +37,26 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
                 CoreText.Get("WingetSourceInstaller_NoWingetPackageIdIs"));
         }
 
-        if (!await _winget.IsAvailableAsync(cancellationToken).ConfigureAwait(false))
-        {
-            return InstallResult.NeedsAction(
-                CoreText.Get("WingetSourceInstaller_WingetIsNotAvailableInstall"));
-        }
-
         // Product ids from the Microsoft Store source are 12-character alphanumeric ids.
         // A winget id such as Microsoft.PowerToys must not be forced to msstore.
         var source = app.Source == AppSource.MicrosoftStore &&
                      Regex.IsMatch(app.PackageId, "^9[A-Za-z0-9]{11}$")
             ? "msstore"
             : null;
+        // Store products are not in winget's public catalog, so only winget can install them.
+        var direct = source is null ? _direct : null;
+
+        if (!await _winget.IsAvailableAsync(cancellationToken).ConfigureAwait(false))
+        {
+            if (direct is not null)
+            {
+                context.Line(CoreText.Get("WingetDirect_WingetMissing"));
+                return await direct.InstallAsync(app, context, cancellationToken).ConfigureAwait(false);
+            }
+
+            return InstallResult.NeedsAction(
+                CoreText.Get("WingetSourceInstaller_WingetIsNotAvailableInstall"));
+        }
 
         context.Line($"winget install --id {app.PackageId} --exact --silent" + (source is null ? string.Empty : $" --source {source}"));
         var lastPercent = -1;
@@ -101,9 +115,25 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
         }
 
         var error = ExtractError(combined, result.ExitCode);
+        if (direct is not null && !IsCancelled(result.ExitCode))
+        {
+            context.Line(CoreText.Format("WingetDirect_WingetFailedTrying", error));
+            var fallback = await direct.InstallAsync(app, context, cancellationToken).ConfigureAwait(false);
+            if (fallback.Success)
+            {
+                return fallback;
+            }
+
+            error = CoreText.Format("WingetDirect_BothFailed", error, fallback.Error ?? fallback.Detail ?? string.Empty);
+        }
+
         context.Report(app, InstallStatus.Failed, error);
         return InstallResult.Fail(error, result.ExitCode);
     }
+
+    /// <summary>The person cancelled the installer (MSI 1602, UAC 1223, Ctrl+C in winget: 0x8A150005).</summary>
+    internal static bool IsCancelled(int exitCode) =>
+        exitCode is 1602 or 1223 || exitCode == unchecked((int)0x8A150005);
 
     private static string CleanLine(string text)
     {
