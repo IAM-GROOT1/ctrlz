@@ -106,7 +106,8 @@ public sealed partial class WingetDirectInstaller
             if (_github is not null && GitHubRepo(installer.Url) is { } repo)
             {
                 context.Line(CoreText.Format("WingetDirect_TryingGitHub", repo));
-                var viaGitHub = await _github.InstallAsync(GitHubCopy(app, repo, installer), context, cancellationToken).ConfigureAwait(false);
+                // A newer release than the manifest's: only with a SHA-256 GitHub or the release publishes.
+                var viaGitHub = await _github.InstallAsync(GitHubCopy(app, repo, installer), context, cancellationToken, requireHash: true).ConfigureAwait(false);
                 if (viaGitHub.Success || viaGitHub.Status == InstallStatus.RebootRequired)
                 {
                     return viaGitHub;
@@ -141,11 +142,10 @@ public sealed partial class WingetDirectInstaller
         var silent = installer.SilentSwitch ?? DefaultSwitches(type);
         var arguments = string.Join(' ', new[] { silent, installer.CustomSwitch }.Where(s => !string.IsNullOrWhiteSpace(s)));
         var copy = Copy(app);
-        // A saved custom switch still wins, then the manifest's. With neither, CTRL+Z's own
-        // installer detection chooses, as for any other downloaded installer.
-        copy.SilentArgs = !string.IsNullOrWhiteSpace(app.SilentArgs) ? app.SilentArgs
-            : arguments.Length > 0 ? arguments
-            : null;
+        // The manifest's switches only. A switch saved on a winget app was written for winget
+        // (it was never passed to an installer before), so it is not used here. With none,
+        // CTRL+Z's own installer detection chooses, as for any other downloaded installer.
+        copy.SilentArgs = arguments.Length > 0 ? arguments : null;
         return (copy, kind);
     }
 

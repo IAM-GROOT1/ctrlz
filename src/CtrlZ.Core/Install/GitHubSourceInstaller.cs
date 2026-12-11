@@ -29,7 +29,11 @@ public sealed class GitHubSourceInstaller : ISourceInstaller
 
     public bool CanHandle(AppSource source) => source == AppSource.GitHub;
 
-    public async Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken)
+    public Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken) =>
+        InstallAsync(app, context, cancellationToken, requireHash: false);
+
+    /// <param name="requireHash">Refuse an asset that has no SHA-256 to check it against.</param>
+    public async Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken, bool requireHash)
     {
         if (string.IsNullOrWhiteSpace(app.GitHubRepo))
         {
@@ -82,6 +86,11 @@ public sealed class GitHubSourceInstaller : ISourceInstaller
             }
             else if (string.IsNullOrWhiteSpace(expectedHash))
             {
+                if (requireHash)
+                {
+                    return InstallResult.NeedsAction(CoreText.Format("GitHubSourceInstaller_NoSHA256Refused", release.HtmlUrl));
+                }
+
                 context.Line(CoreText.Get("GitHubSourceInstaller_ThisReleasePublishesNoSHA"));
             }
 

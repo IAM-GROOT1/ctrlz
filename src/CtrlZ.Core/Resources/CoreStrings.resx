@@ -1491,4 +1491,7 @@
   <data name="WingetDirect_BothFailed" xml:space="preserve">
     <value>{0} The direct download did not work either: {1}</value>
   </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>The newest GitHub release publishes no SHA-256 for this file, so CTRL+Z did not install it. You can download it from {0}</value>
+  </data>
 </root>

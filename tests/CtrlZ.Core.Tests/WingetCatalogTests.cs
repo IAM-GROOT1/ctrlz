@@ -161,15 +161,73 @@ public class WingetCatalogTests
     }
 
     [Theory]
-    [InlineData(SignatureStatus.Unsigned, "Microsoft Corporation")]
-    [InlineData(SignatureStatus.Broken, "Microsoft Corporation")]
-    [InlineData(SignatureStatus.Valid, "Someone Else")]
-    public async Task A_catalog_file_not_signed_by_Microsoft_is_refused(SignatureStatus status, string publisher)
+    [InlineData(SignatureStatus.Unsigned, true)]
+    [InlineData(SignatureStatus.Broken, true)]
+    [InlineData(SignatureStatus.Untrusted, true)]
+    [InlineData(SignatureStatus.Valid, false)] // valid, but not Microsoft's root
+    public async Task A_catalog_file_not_signed_by_Microsoft_is_refused(SignatureStatus status, bool microsoftChain)
     {
         using var temp = new TestDirectory();
-        var feed = new FakeFeed(temp) { Signature = new SignatureCheck(status, publisher, 0) };
+        var feed = new FakeFeed(temp)
+        {
+            Signature = new SignatureCheck(status, "Microsoft Corporation", 0),
+            MicrosoftChain = microsoftChain
+        };
 
         await Assert.ThrowsAsync<WingetCatalogException>(() => feed.Catalog().FindAsync("Example.App", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task An_old_catalog_file_is_refused()
+    {
+        using var temp = new TestDirectory();
+        var old = DateTime.UtcNow - WingetCatalog.MaxCatalogAge - TimeSpan.FromDays(2);
+        var feed = new FakeFeed(temp, catalogVersion: $"{old.Year}.{old.Month}{old.Day:00}.1200.1");
+
+        var error = await Assert.ThrowsAsync<WingetCatalogException>(() => feed.Catalog().FindAsync("Example.App", CancellationToken.None));
+        Assert.Contains("too old", error.Message);
+    }
+
+    [Fact]
+    public async Task The_index_is_downloaded_once_and_reused()
+    {
+        using var temp = new TestDirectory();
+        var feed = new FakeFeed(temp);
+        var catalog = feed.Catalog();
+
+        await catalog.FindAsync("Example.App", CancellationToken.None);
+        await catalog.FindAsync("No.Such.App", CancellationToken.None);
+
+        Assert.Single(feed.Requested, url => url.EndsWith("source2.msix", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("2026.1211.2147.47", 2026, 12, 11)]
+    [InlineData("2027.105.900.1", 2027, 1, 5)]
+    [InlineData("2026.1311.1.1", 0, 0, 0)]
+    [InlineData("1.0.0.0", 0, 0, 0)]
+    [InlineData(null, 0, 0, 0)]
+    public void The_catalog_build_date_is_read_from_its_version(string? version, int year, int month, int day)
+    {
+        var expected = year == 0 ? (DateTime?)null : new DateTime(year, month, day, 0, 0, 0, DateTimeKind.Utc);
+
+        Assert.Equal(expected, WingetCatalog.BuildDate(version));
+    }
+
+    [Theory]
+    [InlineData("CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US", true)]
+    [InlineData("CN=Microsoft Corporation Fake, O=Microsoft Corporation", false)]
+    [InlineData("CN=Microsoft Corporation, O=Not Microsoft Corporation", false)]
+    [InlineData("CN=Microsoft Corporation", false)]
+    public void Only_Microsoft_Corporation_is_accepted_as_signer(string subject, bool expected)
+    {
+        Assert.Equal(expected, MicrosoftSignature.IsMicrosoftCorporation(new System.Security.Cryptography.X509Certificates.X500DistinguishedName(subject)));
+    }
+
+    [Fact]
+    public void A_version_that_looks_like_a_number_stays_text()
+    {
+        Assert.Equal("1.10", WingetManifest.Parse("PackageIdentifier: A.B\nPackageVersion: 1.10\n").Version);
     }
 
     [Fact]
@@ -218,7 +276,8 @@ public class WingetCatalogTests
             """;
 
         Assert.Equal(("manifests/e/Example/App/1.0.0/bbbb", "bb"), WingetCatalog.PickVersion(list, "1.0.0"));
-        Assert.Equal(("manifests/e/Example/App/2.0.0/aaaa", "aa"), WingetCatalog.PickVersion(list, "9.9"));
+        // A version the signed index does not name is never guessed.
+        Assert.Throws<WingetCatalogException>(() => WingetCatalog.PickVersion(list, "9.9"));
     }
 
     [Theory]
@@ -238,13 +297,13 @@ public class WingetCatalogTests
     }
 
     [Fact]
-    public void A_saved_custom_switch_still_wins()
+    public void A_switch_saved_for_winget_is_not_passed_to_the_installer()
     {
         var installer = new WingetInstaller("https://example.org/a.exe", "aa", "inno", "x64", null, null, "/VERYSILENT", null, null, null);
 
-        var (app, _) = WingetDirectInstaller.Plan(new AppEntry { Name = "App", SilentArgs = "/MINE" }, installer);
+        var (app, _) = WingetDirectInstaller.Plan(new AppEntry { Name = "App", SilentArgs = "--accept-package-agreements" }, installer);
 
-        Assert.Equal("/MINE", app.SilentArgs);
+        Assert.Equal("/VERYSILENT", app.SilentArgs);
     }
 
     [Theory]
@@ -282,15 +341,34 @@ public class WingetCatalogTests
     }
 
     [Theory]
-    [InlineData(1602, true)]
-    [InlineData(1223, true)]
-    [InlineData(unchecked((int)0x8A150005), true)]
-    [InlineData(unchecked((int)0x8A150014), false)] // no package found
-    [InlineData(unchecked((int)0x8A150011), false)] // hash mismatch in winget
-    [InlineData(1, false)]
-    public void Only_a_cancel_by_the_person_stops_the_direct_fallback(int exitCode, bool cancelled)
+    [InlineData(0x8A150008u, true)]  // download failed
+    [InlineData(0x8A150011u, true)]  // installer hash mismatch
+    [InlineData(0x8A150014u, true)]  // no package found
+    [InlineData(0x8A15000Fu, true)]  // source data missing
+    [InlineData(0x8A150001u, true)]  // internal error
+    [InlineData(0xC0000135u, true)]  // winget could not start (missing DLL)
+    [InlineData(0x8A150005u, false)] // Ctrl+C
+    [InlineData(0x8A15010Cu, false)] // cancelled by the person
+    [InlineData(0x800704C7u, false)] // UAC declined
+    [InlineData(0x8A15003Au, false)] // blocked by policy
+    [InlineData(0x8A15010Fu, false)] // install blocked by policy
+    [InlineData(0x8A150006u, false)] // the installer ran and failed
+    [InlineData(0x8A150109u, false)] // restart needed
+    [InlineData(0x8A15010Du, false)] // already installed
+    [InlineData(1602u, false)]
+    [InlineData(1u, false)]
+    public void The_direct_download_follows_only_failures_before_an_installer_ran(uint exitCode, bool expected)
     {
-        Assert.Equal(cancelled, WingetSourceInstaller.IsCancelled(exitCode));
+        Assert.Equal(expected, WingetSourceInstaller.ShouldInstallDirectly(unchecked((int)exitCode)));
+    }
+
+    [Theory]
+    [InlineData(0x8A150109u, true)]
+    [InlineData(0x8A15010Bu, true)]
+    [InlineData(0x8A15010Au, false)] // failed, restart and retry: not a success
+    public void Winget_restart_codes_count_as_installed(uint exitCode, bool expected)
+    {
+        Assert.Equal(expected, WingetSourceInstaller.IsRebootNeeded(unchecked((int)exitCode)));
     }
 
     /// <summary>A fake cdn.winget.microsoft.com with one package, Example.App 2.0.0.</summary>
@@ -299,15 +377,17 @@ public class WingetCatalogTests
         public const string ManifestPath = "manifests/e/Example/App/2.0.0/abcd";
         private readonly AppPaths _paths;
 
-        public FakeFeed(TestDirectory temp, string manifestPath = ManifestPath)
+        public FakeFeed(TestDirectory temp, string manifestPath = ManifestPath, string? catalogVersion = null)
         {
+            var now = DateTime.UtcNow;
+            catalogVersion ??= $"{now.Year}.{now.Month}{now.Day:00}.1200.1";
             _paths = new AppPaths(temp.PathOf("data"));
             _paths.EnsureCreated();
             var manifest = Encoding.UTF8.GetBytes(Manifest);
             var versions = Encoding.UTF8.GetBytes($"sV: 1.0\nvD:\n- v: 2.0.0\n  rP: {manifestPath}\n  s256H: {Hex(manifest)}\n");
             var hash = SHA256.HashData(versions);
             VersionsUrl = $"{WingetCatalog.BaseUrl}packages/Example.App/{Convert.ToHexString(hash)[..8].ToLowerInvariant()}/versionData.mszyml";
-            Files[WingetCatalog.BaseUrl + "source2.msix"] = Package(temp, hash);
+            Files[WingetCatalog.BaseUrl + "source2.msix"] = Package(temp, hash, catalogVersion);
             Files[VersionsUrl] = versions;
             Files[WingetCatalog.BaseUrl + manifestPath] = manifest;
         }
@@ -316,8 +396,9 @@ public class WingetCatalogTests
         public List<string> Requested { get; } = [];
         public string VersionsUrl { get; }
         public SignatureCheck Signature { get; init; } = new(SignatureStatus.Valid, "Microsoft Corporation", 0);
+        public bool MicrosoftChain { get; init; } = true;
 
-        public WingetCatalog Catalog() => new(_paths, this, TestFactory.Log, this);
+        public WingetCatalog Catalog() => new(_paths, this, TestFactory.Log, this, _ => MicrosoftChain);
 
         public Task<byte[]> GetBytesAsync(string url, CancellationToken cancellationToken)
         {
@@ -331,7 +412,7 @@ public class WingetCatalogTests
 
         private static string Hex(byte[] data) => Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant();
 
-        private static byte[] Package(TestDirectory temp, byte[] versionsHash)
+        private static byte[] Package(TestDirectory temp, byte[] versionsHash, string catalogVersion)
         {
             var db = temp.PathOf("index.db");
             using (var connection = new SqliteConnection($"Data Source={db};Pooling=False"))
@@ -351,6 +432,8 @@ public class WingetCatalogTests
             using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
             {
                 zip.CreateEntryFromFile(db, "Public/index.db");
+                using var manifest = new StreamWriter(zip.CreateEntry("AppxManifest.xml").Open());
+                manifest.Write($"<Package><Identity Name=\"Microsoft.Winget.Source\" Version=\"{catalogVersion}\" /></Package>");
             }
 
             return buffer.ToArray();

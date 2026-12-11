@@ -1507,4 +1507,7 @@
   <data name="WingetDirect_BothFailed" xml:space="preserve">
     <value>{0} لم ينجح التنزيل المباشر أيضًا: {1}</value>
   </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>لا ينشر أحدث إصدار على GitHub قيمة SHA-256 لهذا الملف، لذلك لم يثبّته CTRL+Z. يمكنك تنزيله من {0}</value>
+  </data>
 </root>

@@ -1480,4 +1480,7 @@
   <data name="WingetDirect_BothFailed" xml:space="preserve">
     <value>{0} Der direkte Download hat ebenfalls nicht funktioniert: {1}</value>
   </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>Die neueste GitHub-Version veröffentlicht für diese Datei keine SHA-256-Prüfsumme, daher hat CTRL+Z sie nicht installiert. Sie können sie hier herunterladen: {0}</value>
+  </data>
 </root>
