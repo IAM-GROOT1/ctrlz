@@ -131,6 +131,12 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        if (_viewModel is not null && !_viewModel.MayClose())
+        {
+            e.Cancel = true;
+            return;
+        }
+
         if (_viewModel is not null)
         {
             _viewModel.State.Settings.WindowWidth = ActualWidth;

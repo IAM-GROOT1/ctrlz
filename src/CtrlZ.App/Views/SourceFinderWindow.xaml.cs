@@ -80,6 +80,23 @@ public partial class SourceFinderWindow : Window
 
     private async Task SearchAsync()
     {
+        if (_busy)
+        {
+            return;
+        }
+
+        bool searchedGitHub;
+        do
+        {
+            // The tab was switched while the other search ran: its results do not belong here.
+            searchedGitHub = _gitHubMode;
+            await SearchOnceAsync();
+        }
+        while (searchedGitHub != _gitHubMode);
+    }
+
+    private async Task SearchOnceAsync()
+    {
         var query = SearchBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(query) || _busy)
         {

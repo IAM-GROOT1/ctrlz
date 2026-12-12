@@ -296,7 +296,7 @@ public sealed class CliRunner
             }
         });
         var report = (await _env.CreateDryRun()
-            .RunAsync(plan, profile.Apps.ToDictionary(app => app.Id), progress, cancellationToken)
+            .RunAsync(plan, profile.AppsById(), progress, cancellationToken)
             .ConfigureAwait(false)) with { Commands = commands };
 
         // Console output never carries notes, even with the export opt-in; only --json does.

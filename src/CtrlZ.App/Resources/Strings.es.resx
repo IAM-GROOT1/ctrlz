@@ -145,7 +145,7 @@
     <value>Las contraseñas y las cookies se excluyen de las copias de seguridad de los navegadores. Las descargas de instaladores se verifican cuando hay un hash disponible.</value>
   </data>
   <data name="AddApp_TheAppIsSavedIn" xml:space="preserve">
-    <value>La aplicación solo se guarda en el perfil. Los instaladores no se descargan hasta el momento de instalar.</value>
+    <value>Instálela ahora o añádala a Mis aplicaciones para instalarla más tarde.</value>
   </data>
   <data name="AddApp_Clear" xml:space="preserve">
     <value>Borrar</value>
@@ -468,9 +468,6 @@
   <data name="Catalog_Clear" xml:space="preserve">
     <value>Borrar</value>
   </data>
-  <data name="Catalog_AddSelected" xml:space="preserve">
-    <value>Añadir selección</value>
-  </data>
   <data name="CommandReview_ReviewCommands" xml:space="preserve">
     <value>Revisar comandos</value>
   </data>
@@ -565,7 +562,7 @@
     <value>Todavía no hay nada en cola</value>
   </data>
   <data name="Install_AddAppsToAProfile" xml:space="preserve">
-    <value>Primero añada aplicaciones a un perfil. La cola de instalación se crea a partir de las aplicaciones activadas de ese perfil.</value>
+    <value>Marque aplicaciones en el catálogo y pulse Instalar ahora. No hace falta un perfil. Las aplicaciones guardadas en Mis aplicaciones también aparecen aquí.</value>
   </data>
   <data name="Install_OpenMyApps" xml:space="preserve">
     <value>Abrir Mis aplicaciones</value>
@@ -1756,7 +1753,7 @@ Se guardó una copia de seguridad previa en:
     <value>No cargado</value>
   </data>
   <data name="Catalog_PickAppsFromTheCatalog" xml:space="preserve">
-    <value>Elija aplicaciones del catálogo y añádalas a su perfil.</value>
+    <value>Marque las aplicaciones que quiera y pulse Instalar ahora.</value>
   </data>
   <data name="Catalog_NothingSelected" xml:space="preserve">
     <value>Nada seleccionado</value>
@@ -3277,5 +3274,35 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   </data>
   <data name="SourceFinder_TabGitHub" xml:space="preserve">
     <value>GitHub</value>
+  </data>
+  <data name="Catalog_AddToMyAppsTooltip" xml:space="preserve">
+    <value>Guardarlas en su perfil para instalarlas más tarde o en otro equipo</value>
+  </data>
+  <data name="Welcome_JUSTWANTSOMEAPPS" xml:space="preserve">
+    <value>¿SOLO QUIERE ALGUNAS APLICACIONES?</value>
+  </data>
+  <data name="Welcome_TickAppsInTheCatalog" xml:space="preserve">
+    <value>Márquelas en el catálogo y pulse Instalar ahora. No hace falta un perfil.</value>
+  </data>
+  <data name="Welcome_PickApps" xml:space="preserve">
+    <value>Solo instalar aplicaciones</value>
+  </data>
+  <data name="Main_CloseWhileBusyTitle" xml:space="preserve">
+    <value>¿Cerrar CTRL+Z?</value>
+  </data>
+  <data name="Main_CloseWhileBusyMessage" xml:space="preserve">
+    <value>CTRL+Z sigue trabajando: {0}. Si lo cierra ahora, el trabajo se detiene a medias.</value>
+  </data>
+  <data name="Main_CloseAnyway" xml:space="preserve">
+    <value>Cerrar de todos modos</value>
+  </data>
+  <data name="Main_KeepOpen" xml:space="preserve">
+    <value>Mantener abierto</value>
+  </data>
+  <data name="Main_ChangesNotSaved" xml:space="preserve">
+    <value>No se pudo guardar el último cambio en el disco. La lista sigue abierta aquí: inténtelo de nuevo o expórtela. Motivo: {0}</value>
+  </data>
+  <data name="Browsers_Measuring" xml:space="preserve">
+    <value>Calculando el tamaño…</value>
   </data>
 </root>

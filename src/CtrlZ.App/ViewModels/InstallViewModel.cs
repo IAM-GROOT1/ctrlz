@@ -227,18 +227,21 @@ public sealed partial class InstallViewModel : PageViewModelBase
     /// They run as their own install session, with the same preview, administrator and command checks
     /// as any other run.
     /// </summary>
-    public async Task InstallNowAsync(IReadOnlyList<AppEntry> apps, string sessionName)
+    /// <param name="onStarted">Called once, when the install really starts.</param>
+    /// <returns>False when the user backed out before anything started; nothing is left to resume then.</returns>
+    public async Task<bool> InstallNowAsync(IReadOnlyList<AppEntry> apps, string sessionName, Action? onStarted = null)
     {
         ArgumentNullException.ThrowIfNull(apps);
         if (apps.Count == 0)
         {
-            return;
+            return false;
         }
 
         if (IsInstalling || _starting)
         {
+            // Stay on the Install page: it shows the run that is in the way.
             _dialogs.Info(Loc.Get("Install_AnotherCTRLZInstallIs"));
-            return;
+            return true;
         }
 
         if (!_activated)
@@ -251,7 +254,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
                 Loc.Get("Install_ReplaceUnfinishedMessage"),
                 Loc.Get("Install_InstallNow"), Loc.Get("Install_Cancel")))
         {
-            return;
+            return false;
         }
 
         var profile = new AppProfile
@@ -270,15 +273,23 @@ public sealed partial class InstallViewModel : PageViewModelBase
             !_dialogs.ShowInstallPreview(_services, profile))
         {
             DiscardUnstartedSession(previous);
-            return;
+            return false;
         }
 
         if (!await EnsureElevationAsync(state))
         {
-            return;
+            if (_relaunching)
+            {
+                // The elevated copy continues this session from disk.
+                return true;
+            }
+
+            DiscardUnstartedSession(previous);
+            return false;
         }
 
-        await RunStateAsync(state, retryFailed: false);
+        await RunStateAsync(state, retryFailed: false, onStarted: onStarted);
+        return true;
     }
 
     [RelayCommand]
@@ -431,6 +442,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
                 return Task.FromResult(false);
             }
 
+            _relaunching = true;
             Application.Current.Shutdown();
             return Task.FromResult(false);
         }
@@ -438,7 +450,10 @@ public sealed partial class InstallViewModel : PageViewModelBase
         return Task.FromResult(result.Outcome == DialogOutcome.Secondary);
     }
 
-    private async Task RunStateAsync(InstallState state, bool retryFailed, bool isAutoStart = false)
+    /// <summary>Set once an elevated copy of CTRL+Z has taken over and this one is closing.</summary>
+    private bool _relaunching;
+
+    private async Task RunStateAsync(InstallState state, bool retryFailed, bool isAutoStart = false, Action? onStarted = null)
     {
         if (_starting || IsInstalling)
         {
@@ -470,19 +485,20 @@ public sealed partial class InstallViewModel : PageViewModelBase
         IsInstalling = true;
         // Keeps the updater from prompting or applying while the queue is running.
         using var activity = _services.Activity.Begin(Loc.Get("Install_InstallingApps"));
-        _state = state;
-        HasResume = false;
-        HasReboot = false;
-        Summary = null;
-        StatusMessage = retryFailed ? Loc.Get("Install_RetryingFailedApps") : Loc.Get("Install_Installing");
-        Logs.Clear();
-        OnPropertyChanged(nameof(HasLogs));
-        BuildRowsFromState(state);
-        UpdateCounts();
-        LogPath = state.LogPath;
-
         try
         {
+            _state = state;
+            HasResume = false;
+            HasReboot = false;
+            Summary = null;
+            StatusMessage = retryFailed ? Loc.Get("Install_RetryingFailedApps") : Loc.Get("Install_Installing");
+            Logs.Clear();
+            OnPropertyChanged(nameof(HasLogs));
+            BuildRowsFromState(state);
+            UpdateCounts();
+            LogPath = state.LogPath;
+            onStarted?.Invoke();
+
             var sink = new UiInstallSink(this, Application.Current.Dispatcher);
             var finished = await _services.InstallEngine.RunAsync(state, sink, retryFailed, _cts.Token);
             _state = finished;

@@ -197,7 +197,8 @@ public sealed partial class PreviewViewModel : ObservableObject
                 (repo, token) => _services.GitHub.GetLatestAsync(repo, token),
                 (url, token) => _services.Downloads.HeadAsync(url, TimeSpan.FromSeconds(10), token));
 
-            var byId = _services.State.ActiveProfile.Apps.ToDictionary(app => app.Id);
+            // The apps of this run: "Install now" runs apps that are not in the open profile.
+            var byId = _profile.AppsById();
             var progress = new Progress<string>(message => StatusLine = message);
 
             _lastReport = (await runner.RunAsync(_plan, byId, progress, CancellationToken.None)) with { Commands = Commands };

@@ -334,17 +334,23 @@ public sealed partial class ScanViewModel : PageViewModelBase
         {
             Title = Loc.Get("Scan_ExportProfileTitle"),
             Filter = "CTRL+Z profile (*.json)|*.json",
-            FileName = $"{name}.json",
-            InitialDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "CTRL+Z Profiles")
+            FileName = MyAppsViewModel.SafeName(name) + ".json",
+            InitialDirectory = MyAppsViewModel.ProfileExportFolder()
         };
-        Directory.CreateDirectory(dialog.InitialDirectory);
         if (dialog.ShowDialog() == true)
         {
-            _services.State.ExportActive(dialog.FileName);
-            _dialogs.Info(
-                Loc.Format("Scan_SavedProfileWithApps", profile.Name, added, dialog.FileName) +
-                Loc.Get("Scan_KeepThisJSONWithYour"), Loc.Get("Scan_ProfileSaved"));
+            try
+            {
+                _services.State.ExportActive(dialog.FileName);
+                _dialogs.Info(
+                    Loc.Format("Scan_SavedProfileWithApps", profile.Name, added, dialog.FileName) +
+                    Loc.Get("Scan_KeepThisJSONWithYour"), Loc.Get("Scan_ProfileSaved"));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _services.Log.Write(LogLevel.Warning, "Could not export the new profile.", ex);
+                _dialogs.Error(Loc.Get("MyApps_CouldNotExportTheProfile") + ex.Message);
+            }
         }
         else
         {

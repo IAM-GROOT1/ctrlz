@@ -145,7 +145,7 @@
     <value>Passwörter und Cookies sind von Browser-Sicherungen ausgeschlossen. Heruntergeladene Installer werden geprüft, wenn eine Prüfsumme vorliegt.</value>
   </data>
   <data name="AddApp_TheAppIsSavedIn" xml:space="preserve">
-    <value>Die App wird nur im Profil gespeichert. Installer werden erst bei der Installation heruntergeladen.</value>
+    <value>Jetzt installieren oder zu „Meine Apps“ hinzufügen und später installieren.</value>
   </data>
   <data name="AddApp_Clear" xml:space="preserve">
     <value>Leeren</value>
@@ -468,9 +468,6 @@
   <data name="Catalog_Clear" xml:space="preserve">
     <value>Leeren</value>
   </data>
-  <data name="Catalog_AddSelected" xml:space="preserve">
-    <value>Auswahl hinzufügen</value>
-  </data>
   <data name="CommandReview_ReviewCommands" xml:space="preserve">
     <value>Befehle prüfen</value>
   </data>
@@ -565,7 +562,7 @@
     <value>Noch nichts in der Warteschlange</value>
   </data>
   <data name="Install_AddAppsToAProfile" xml:space="preserve">
-    <value>Fügen Sie zuerst Apps zu einem Profil hinzu. Die Warteschlange wird aus den aktivierten Apps dieses Profils erstellt.</value>
+    <value>Haken Sie Apps im Katalog an und klicken Sie auf „Jetzt installieren“. Ein Profil ist nicht nötig. Apps aus „Meine Apps“ erscheinen ebenfalls hier.</value>
   </data>
   <data name="Install_OpenMyApps" xml:space="preserve">
     <value>Meine Apps öffnen</value>
@@ -1756,7 +1753,7 @@ Eine Sicherheitskopie liegt hier:
     <value>Nicht geladen</value>
   </data>
   <data name="Catalog_PickAppsFromTheCatalog" xml:space="preserve">
-    <value>Wählen Sie Apps aus dem Katalog und fügen Sie sie Ihrem Profil hinzu.</value>
+    <value>Haken Sie die gewünschten Apps an und klicken Sie auf „Jetzt installieren“.</value>
   </data>
   <data name="Catalog_NothingSelected" xml:space="preserve">
     <value>Nichts ausgewählt</value>
@@ -3277,5 +3274,35 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   </data>
   <data name="SourceFinder_TabGitHub" xml:space="preserve">
     <value>GitHub</value>
+  </data>
+  <data name="Catalog_AddToMyAppsTooltip" xml:space="preserve">
+    <value>Im Profil speichern, um sie später oder auf einem anderen PC zu installieren</value>
+  </data>
+  <data name="Welcome_JUSTWANTSOMEAPPS" xml:space="preserve">
+    <value>NUR EIN PAAR APPS?</value>
+  </data>
+  <data name="Welcome_TickAppsInTheCatalog" xml:space="preserve">
+    <value>Haken Sie sie im Katalog an und klicken Sie auf „Jetzt installieren“. Kein Profil nötig.</value>
+  </data>
+  <data name="Welcome_PickApps" xml:space="preserve">
+    <value>Nur Apps installieren</value>
+  </data>
+  <data name="Main_CloseWhileBusyTitle" xml:space="preserve">
+    <value>CTRL+Z schließen?</value>
+  </data>
+  <data name="Main_CloseWhileBusyMessage" xml:space="preserve">
+    <value>CTRL+Z arbeitet noch: {0}. Wenn Sie es jetzt schließen, bricht der Vorgang mittendrin ab.</value>
+  </data>
+  <data name="Main_CloseAnyway" xml:space="preserve">
+    <value>Trotzdem schließen</value>
+  </data>
+  <data name="Main_KeepOpen" xml:space="preserve">
+    <value>Geöffnet lassen</value>
+  </data>
+  <data name="Main_ChangesNotSaved" xml:space="preserve">
+    <value>Ihre letzte Änderung konnte nicht gespeichert werden. Die Liste ist hier noch geöffnet; versuchen Sie es erneut oder exportieren Sie sie. Grund: {0}</value>
+  </data>
+  <data name="Browsers_Measuring" xml:space="preserve">
+    <value>Größe wird ermittelt…</value>
   </data>
 </root>

@@ -193,11 +193,6 @@ public sealed partial class CatalogViewModel : PageViewModelBase
             return;
         }
 
-        foreach (var item in selected)
-        {
-            item.IsSelected = false;
-        }
-
         await InstallNowAsync(selected);
     }
 
@@ -205,8 +200,15 @@ public sealed partial class CatalogViewModel : PageViewModelBase
     {
         var apps = items.Select(ToEntry).ToList();
         _services.Log.Write(LogLevel.Info, $"Catalog: installing {apps.Count} app(s) now without a profile.");
-        await _main.NavigateToAsync("install");
-        await _main.Install.InstallNowAsync(apps, Loc.Get("Catalog_InstallNowSessionName"));
+
+        // The ticks stay until the install really starts, so cancelling the preview loses nothing.
+        await _main.InstallNowAsync("catalog", apps, Loc.Get("Catalog_InstallNowSessionName"), () =>
+        {
+            foreach (var item in items)
+            {
+                item.IsSelected = false;
+            }
+        });
     }
 
     private static AppEntry ToEntry(CatalogItemViewModel item) => new()

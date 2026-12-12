@@ -304,11 +304,22 @@ public sealed partial class AddAppViewModel : PageViewModelBase
         };
         if (dialog.ShowDialog() == true)
         {
-            var candidates = Directory.EnumerateFiles(dialog.FolderName, "*.*", SearchOption.TopDirectoryOnly)
-                .Where(f => new[] { ".exe", ".msi", ".msix", ".appx", ".zip" }
-                    .Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
-                .Take(2)
-                .ToArray();
+            string[] candidates;
+            try
+            {
+                candidates = Directory.EnumerateFiles(dialog.FolderName, "*.*", SearchOption.TopDirectoryOnly)
+                    .Where(f => new[] { ".exe", ".msi", ".msix", ".appx", ".zip" }
+                        .Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+                    .Take(2)
+                    .ToArray();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A protected folder, or a drive that went away.
+                ShowError(ex.Message);
+                return;
+            }
+
             if (candidates.Length == 1)
             {
                 LocalPath = candidates[0];
@@ -443,38 +454,56 @@ public sealed partial class AddAppViewModel : PageViewModelBase
         }
     }
 
-    [RelayCommand]
-    private async Task AddAsync()
+    /// <summary>Checks the form and builds the app from it; null (with the reason shown) when something is wrong.</summary>
+    private AppEntry? TryBuildEntry()
     {
         ClearError();
         if (string.IsNullOrWhiteSpace(Name))
         {
             ShowError(Loc.Get("AddApp_GiveTheAppAName"));
-            return;
+            return null;
         }
 
         var argsError = SilentInstallerCatalog.ValidateCustomArguments(SilentArgs);
         if (argsError is not null)
         {
             ShowError(argsError);
-            return;
+            return null;
         }
 
         if (!string.IsNullOrWhiteSpace(Hash) &&
             (Hash.Trim().Length != 64 || !Hash.Trim().All(Uri.IsHexDigit)))
         {
             ShowError(Loc.Get("AddApp_SHA256MustBe64"));
-            return;
+            return null;
         }
 
-        AppEntry entry;
         try
         {
-            entry = BuildEntry();
+            return BuildEntry();
         }
         catch (Exception ex)
         {
             ShowError(ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>Installs the app right away, without adding it to a profile. The form stays until it starts.</summary>
+    [RelayCommand]
+    private async Task InstallNowAsync()
+    {
+        if (TryBuildEntry() is { } entry)
+        {
+            await _main.InstallNowAsync("add", [entry], entry.Name, ClearForm);
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddAsync()
+    {
+        if (TryBuildEntry() is not { } entry)
+        {
             return;
         }
 

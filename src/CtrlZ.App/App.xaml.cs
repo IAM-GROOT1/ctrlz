@@ -19,7 +19,10 @@ public partial class App : Application
     private AppServices? _services;
     private ThemeService? _theme;
     private MainViewModel? _main;
-    private bool _handlingFatal;
+    private readonly UiErrorGate _errors = new();
+
+    /// <summary>True while Windows is signing out or shutting down: closing must not ask anything.</summary>
+    internal static bool IsSessionEnding { get; private set; }
 
     /// <summary>
     /// Written to the update result file in English, so the log stays English; the dialog shows
@@ -79,6 +82,12 @@ public partial class App : Application
                 "CTRL+Z", MessageBoxButton.OK, MessageBoxImage.Error, MessageBoxResult.OK, AppLanguage.MessageBoxOptions);
             Shutdown(1);
         }
+    }
+
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        IsSessionEnding = true;
+        base.OnSessionEnding(e);
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -213,13 +222,22 @@ public partial class App : Application
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        _services?.Log.Write(LogLevel.Error, "Unhandled UI exception.", e.Exception);
-        if (_handlingFatal)
+        // First, and for every error: an unhandled one ends the app. A second error can arrive while
+        // the message below is open, because the window behind it keeps drawing.
+        e.Handled = true;
+
+        var action = _errors.Next(e.Exception, DateTimeOffset.UtcNow);
+        if (action == UiErrorAction.Ignore)
         {
             return;
         }
 
-        _handlingFatal = true;
+        _services?.Log.Write(LogLevel.Error, "Unhandled UI exception.", e.Exception);
+        if (action == UiErrorAction.LogOnly)
+        {
+            return;
+        }
+
         try
         {
             MessageBox.Show(
@@ -228,12 +246,14 @@ public partial class App : Application
                 (_services is null ? string.Empty : Loc.Format("App_Log", _services.Log.LogFilePath)),
                 "CTRL+Z", MessageBoxButton.OK, MessageBoxImage.Warning, MessageBoxResult.OK, AppLanguage.MessageBoxOptions);
         }
+        catch (Exception ex)
+        {
+            _services?.Log.Write(LogLevel.Error, "Could not show an error message.", ex);
+        }
         finally
         {
-            _handlingFatal = false;
+            _errors.Closed();
         }
-
-        e.Handled = true;
     }
 
     private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)

@@ -145,7 +145,7 @@
     <value>كلمات المرور وملفات تعريف الارتباط مستبعدة من نسخ المتصفحات الاحتياطية. يُتحقق من تنزيلات المثبّتات عند توفر بصمة.</value>
   </data>
   <data name="AddApp_TheAppIsSavedIn" xml:space="preserve">
-    <value>يُحفظ التطبيق في ملف التعريف فقط. لا تُنزَّل المثبّتات حتى وقت التثبيت.</value>
+    <value>ثبّته الآن، أو أضفه إلى «تطبيقاتي» لتثبيته لاحقًا.</value>
   </data>
   <data name="AddApp_Clear" xml:space="preserve">
     <value>مسح</value>
@@ -468,9 +468,6 @@
   <data name="Catalog_Clear" xml:space="preserve">
     <value>مسح</value>
   </data>
-  <data name="Catalog_AddSelected" xml:space="preserve">
-    <value>إضافة المحدد</value>
-  </data>
   <data name="CommandReview_ReviewCommands" xml:space="preserve">
     <value>مراجعة الأوامر</value>
   </data>
@@ -565,7 +562,7 @@
     <value>لا شيء في قائمة الانتظار بعد</value>
   </data>
   <data name="Install_AddAppsToAProfile" xml:space="preserve">
-    <value>أضف تطبيقات إلى ملف تعريف أولاً. تُبنى قائمة انتظار التثبيت من التطبيقات المفعّلة في ملف التعريف هذا.</value>
+    <value>حدد التطبيقات في الكتالوج ثم اضغط «تثبيت الآن». لا حاجة إلى ملف تعريف. تظهر هنا أيضًا التطبيقات المحفوظة في «تطبيقاتي».</value>
   </data>
   <data name="Install_OpenMyApps" xml:space="preserve">
     <value>فتح «تطبيقاتي»</value>
@@ -1756,7 +1753,7 @@
     <value>لم يُحمَّل</value>
   </data>
   <data name="Catalog_PickAppsFromTheCatalog" xml:space="preserve">
-    <value>اختر تطبيقات من الكتالوج وأضفها إلى ملف تعريفك.</value>
+    <value>حدد التطبيقات التي تريدها، ثم اضغط «تثبيت الآن».</value>
   </data>
   <data name="Catalog_NothingSelected" xml:space="preserve">
     <value>لم يُحدَّد شيء</value>
@@ -3394,5 +3391,35 @@
   </data>
   <data name="SourceFinder_TabGitHub" xml:space="preserve">
     <value>GitHub</value>
+  </data>
+  <data name="Catalog_AddToMyAppsTooltip" xml:space="preserve">
+    <value>حفظها في ملف تعريفك لتثبيتها لاحقًا أو على كمبيوتر آخر</value>
+  </data>
+  <data name="Welcome_JUSTWANTSOMEAPPS" xml:space="preserve">
+    <value>تريد بعض التطبيقات فقط؟</value>
+  </data>
+  <data name="Welcome_TickAppsInTheCatalog" xml:space="preserve">
+    <value>حددها في الكتالوج واضغط «تثبيت الآن». لا حاجة إلى ملف تعريف.</value>
+  </data>
+  <data name="Welcome_PickApps" xml:space="preserve">
+    <value>تثبيت تطبيقات فقط</value>
+  </data>
+  <data name="Main_CloseWhileBusyTitle" xml:space="preserve">
+    <value>إغلاق CTRL+Z؟</value>
+  </data>
+  <data name="Main_CloseWhileBusyMessage" xml:space="preserve">
+    <value>لا يزال CTRL+Z يعمل: {0}. إغلاقه الآن يوقف العمل في منتصفه.</value>
+  </data>
+  <data name="Main_CloseAnyway" xml:space="preserve">
+    <value>إغلاق على أي حال</value>
+  </data>
+  <data name="Main_KeepOpen" xml:space="preserve">
+    <value>إبقاؤه مفتوحًا</value>
+  </data>
+  <data name="Main_ChangesNotSaved" xml:space="preserve">
+    <value>تعذّر حفظ آخر تغيير على القرص. لا تزال القائمة مفتوحة هنا، فيمكنك المحاولة مجددًا أو تصديرها. السبب: {0}</value>
+  </data>
+  <data name="Browsers_Measuring" xml:space="preserve">
+    <value>جارٍ حساب الحجم…</value>
   </data>
 </root>
