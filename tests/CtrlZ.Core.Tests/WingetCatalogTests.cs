@@ -272,6 +272,27 @@ public class WingetCatalogTests
         Assert.Equal(expected, CtrlZ.Core.Services.GitHubReleaseService.SameDownload(release, Releases + known)?.Name);
     }
 
+    [Theory]
+    [InlineData("RubyInstallerTeam.Ruby.3.2", true)]
+    [InlineData("Microsoft.DotNet.SDK.9", true)]
+    [InlineData("EclipseAdoptium.Temurin.17.JDK", true)]
+    [InlineData("7zip.7zip", false)]
+    [InlineData("Notepad++.Notepad++", false)]
+    public void A_package_id_that_names_a_version_is_never_replaced_by_the_newest_release(string id, bool expected) =>
+        Assert.Equal(expected, CtrlZ.Core.Install.WingetDirectInstaller.NamesAVersion(id));
+
+    [Theory]
+    [InlineData(null, false, false)]
+    [InlineData("EnableAppInstaller", true, true)]
+    [InlineData("EnableWindowsPackageManagerCommandLineInterfaces", true, true)]
+    [InlineData("EnableDefaultSource", false, true)]
+    public void An_administrators_winget_policy_is_seen_even_without_winget(string? turnedOff, bool winget, bool catalog)
+    {
+        var cli = new CtrlZ.Core.Services.WingetCli(new CtrlZ.Core.Infrastructure.ProcessRunner(), TestFactory.Log) { ReadPolicy = name => name == turnedOff ? 0 : null };
+        Assert.Equal(winget, cli.IsBlockedByPolicy);
+        Assert.Equal(catalog, cli.IsCatalogBlockedByPolicy);
+    }
+
     [Fact]
     public void An_ARM64_PC_gets_the_ARM64_file()
     {
@@ -280,6 +301,7 @@ public class WingetCatalogTests
 
         Assert.True(Score("app-win-arm64.exe", Architecture.Arm64) > Score("app-win-x64.exe", Architecture.Arm64));
         Assert.True(Score("app-win-x64.exe", Architecture.X64) > 0);
+        Assert.True(Score("app-setup-windows-arm64.msi", Architecture.X64) < 0);
         Assert.True(Score("app-win-arm64.exe", Architecture.X64) < Score("app-win-x64.exe", Architecture.X64));
     }
 
@@ -290,6 +312,8 @@ public class WingetCatalogTests
         temp.Write("app/Tool.exe", "x");
         temp.Write("app/uninstall.exe", "x");
         Assert.Null(CtrlZ.Core.Install.FileInstallService.FindBundledInstaller(temp.PathOf("app")));
+        temp.Write("marked/AcmeTool_x64.exe", "MZ ... Inno Setup Setup Data");
+        Assert.NotNull(CtrlZ.Core.Install.FileInstallService.FindBundledInstaller(temp.PathOf("marked")));
         var setup = temp.Write("app/sub/Tool-Setup.exe", "x");
         Assert.Equal(setup, CtrlZ.Core.Install.FileInstallService.FindBundledInstaller(temp.PathOf("app")), ignoreCase: true);
     }

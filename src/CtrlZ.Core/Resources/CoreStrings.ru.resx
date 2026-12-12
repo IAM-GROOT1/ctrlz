@@ -1529,4 +1529,7 @@
   <data name="ReadinessScanner_Found" xml:space="preserve">
     <value>Найдено: {0}</value>
   </data>
+  <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
+    <value>Установщик этого приложения не работает от имени администратора. Запустите CTRL+Z без прав администратора и установите приложение снова.</value>
+  </data>
 </root>

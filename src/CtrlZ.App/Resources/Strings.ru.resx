@@ -3634,4 +3634,7 @@
   <data name="SourceFinder_SearchGitHub" xml:space="preserve">
     <value>Поиск на GitHub</value>
   </data>
+  <data name="Readiness_KeepReadable" xml:space="preserve">
+    <value>Файлы, зашифрованные Windows, которые в этой копии может прочитать любой: {0}. Храните диск в надёжном месте; после возврата они останутся незашифрованными.</value>
+  </data>
 </root>

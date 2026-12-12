@@ -68,7 +68,7 @@ var environment = new CliEnvironment
         wingetAvailable: token => winget.IsAvailableAsync(token),
         findInCatalog: wingetCatalog.FindAsync)
     {
-        WingetBlocked = () => winget.IsBlockedByPolicy
+        WingetBlocked = () => winget.IsCatalogBlockedByPolicy
     },
     ListUpdates = token => winget.ListUpgradesAsync(token),
     Upgrade = async (id, onLine, token) =>

@@ -271,6 +271,9 @@ public sealed partial class ReadinessViewModel
 
     private bool _isWatchingDrives;
 
+    /// <summary>The last place that was chosen, so it is chosen again when its drive comes back.</summary>
+    private string? _chosenBefore;
+
     public void ShowDrives(IReadOnlyList<CopyDrive> drives)
     {
         var rows = drives.Select(ToTarget).Concat(Targets.Where(row => row.IsPicked)).ToList();
@@ -278,7 +281,8 @@ public sealed partial class ReadinessViewModel
         // Only when something changed: rebuilding the list would take the keyboard focus away.
         if (!rows.Select(row => row.ToString()).SequenceEqual(Targets.Select(row => row.ToString())))
         {
-            var chosen = ChosenTarget?.Path;
+            _chosenBefore = ChosenTarget?.Path ?? _chosenBefore;
+            var chosen = _chosenBefore;
             Targets.Clear();
             foreach (var row in rows)
             {
@@ -406,6 +410,7 @@ public sealed partial class ReadinessViewModel
         }
 
         var folders = rows.Select(row => new FolderToCopy(row.Id, row.Label, row.Path)).ToList();
+        var copied = false;
         await RunAsync(rows, Loc.Get("Readiness_KeepCopyingActivity"), async token =>
         {
             var problem = await Task.Run(() => FolderCopier.ProblemWith(target.Path, folders, Environment.SystemDirectory), token);
@@ -456,9 +461,15 @@ public sealed partial class ReadinessViewModel
             }
 
             ShowReport(report, putBack: false);
-            await CheckAsync(showLoading: false);
+            copied = true;
             return true;
         });
+
+        // Only now, so the page does not still say "copying" while the list below is checked again.
+        if (copied)
+        {
+            await CheckAsync(showLoading: false);
+        }
     }
 
     private void Remember(FolderCopyReport report, DateTimeOffset started)
@@ -700,6 +711,11 @@ public sealed partial class ReadinessViewModel
         if (report.Encrypted > 0)
         {
             lines.Add(Loc.Format("Readiness_KeepEncrypted", report.Encrypted));
+        }
+
+        if (report.Readable > 0)
+        {
+            lines.Add(Loc.Format("Readiness_KeepReadable", report.Readable));
         }
 
         if (report.NoPlace.Count > 0)

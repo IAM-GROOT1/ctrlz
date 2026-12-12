@@ -381,13 +381,13 @@ public sealed class FileInstallService
         }
     }
 
-    /// <summary>An MSI, or a program whose name says it installs something; null when there is none.</summary>
+    /// <summary>An MSI, or a program whose name or contents say it is an installer; null when there is none.</summary>
     internal static string? FindBundledInstaller(string directory)
     {
         var files = Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).ToArray();
         return files
             .Where(path => path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ||
-                           (path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && IsInstallerName(Path.GetFileNameWithoutExtension(path))))
+                           (path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && IsInstaller(path)))
             .OrderByDescending(path =>
             {
                 var name = Path.GetFileNameWithoutExtension(path);
@@ -399,9 +399,13 @@ public sealed class FileInstallService
             .FirstOrDefault();
     }
 
-    private static bool IsInstallerName(string name) =>
-        !name.Contains("unins", StringComparison.OrdinalIgnoreCase) &&
-        (name.Contains("setup", StringComparison.OrdinalIgnoreCase) || name.Contains("install", StringComparison.OrdinalIgnoreCase));
+    private static bool IsInstaller(string path)
+    {
+        var name = Path.GetFileNameWithoutExtension(path);
+        return !name.Contains("unins", StringComparison.OrdinalIgnoreCase) &&
+            (name.Contains("setup", StringComparison.OrdinalIgnoreCase) || name.Contains("install", StringComparison.OrdinalIgnoreCase) ||
+             SilentInstallerCatalog.IsMarkedAsInstaller(path));
+    }
 
     private static string? FindPortableExecutable(string directory)
     {

@@ -34,6 +34,9 @@ public sealed class DryRunRunner
 
     /// <summary>Says whether winget is missing only because an administrator turned it off.</summary>
     public Func<bool> WingetBlocked { get; init; } = () => false;
+
+    /// <summary>Whether the install would run as administrator, which a few installers refuse.</summary>
+    public bool AsAdministrator { get; init; } = Environment.IsPrivilegedProcess;
     private readonly Func<string, CancellationToken, Task<WingetManifest?>>? _findInCatalog;
 
     /// <param name="wingetAvailable">Says whether winget works on this PC; null assumes it does.</param>
@@ -159,8 +162,8 @@ public sealed class DryRunRunner
             return Result(item, PlanCheckStatus.Failed, CoreText.Format("WingetDirect_NotInCatalog", packageId));
         }
 
-        return manifest.Choose() is null
-            ? Result(item, PlanCheckStatus.Failed, CoreText.Get("WingetDirect_NoUsableInstaller"))
+        return manifest.Choose(asAdministrator: AsAdministrator) is null
+            ? Result(item, PlanCheckStatus.Failed, WingetDirectInstaller.WhyNone(manifest))
             : Result(item, PlanCheckStatus.Ready,
                 CoreText.Format("DryRunRunner_CatalogResolvesVersion", manifest.PackageId, manifest.Version));
     }

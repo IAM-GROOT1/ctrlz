@@ -131,6 +131,14 @@ public static class SilentInstallerCatalog
         return InstallerType.Unknown;
     }
 
+    /// <summary>True when the file itself carries the mark of a common installer maker, whatever its name.</summary>
+    internal static bool IsMarkedAsInstaller(string path)
+    {
+        var signatures = ReadSignatures(path);
+        return new[] { "Inno Setup", "NullsoftInst", "Nullsoft.NSIS", "WixBundle", ".wixburn" }
+            .Any(mark => signatures.Contains(mark, StringComparison.OrdinalIgnoreCase));
+    }
+
     public static string RecommendedArguments(string path) => GetPreset(Detect(path)).Arguments;
 
     /// <summary>

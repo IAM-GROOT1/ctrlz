@@ -1543,4 +1543,7 @@
   <data name="ReadinessScanner_Found" xml:space="preserve">
     <value>تم العثور على: {0}</value>
   </data>
+  <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
+    <value>يرفض مثبّت هذا التطبيق العمل بصلاحيات المسؤول. شغّل CTRL+Z من دون صلاحيات المسؤول ثم ثبّته مرة أخرى.</value>
+  </data>
 </root>

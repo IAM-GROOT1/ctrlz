@@ -3673,4 +3673,7 @@
   <data name="SourceFinder_SearchGitHub" xml:space="preserve">
     <value>البحث في GitHub</value>
   </data>
+  <data name="Readiness_KeepReadable" xml:space="preserve">
+    <value>ملفات مشفّرة بواسطة Windows يستطيع أي شخص قراءتها في هذه النسخة: {0}. احتفظ بمحرك الأقراص في مكان آمن؛ وستبقى غير مشفّرة بعد إعادتها.</value>
+  </data>
 </root>

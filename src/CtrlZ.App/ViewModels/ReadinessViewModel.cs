@@ -227,7 +227,8 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
     {
         try
         {
-            return Environment.GetFolderPath(folder);
+            // Also when its drive is not connected: the page then says the folder was not found.
+            return Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
         }
         catch
         {

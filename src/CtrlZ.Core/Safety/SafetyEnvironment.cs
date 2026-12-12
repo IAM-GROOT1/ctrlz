@@ -49,7 +49,7 @@ public sealed record SafetyEnvironment
     private static string? DownloadsFolder()
     {
         var downloads = new Guid("374DE290-123F-4565-9164-39C4925E467B");
-        var result = SHGetKnownFolderPath(in downloads, 0, IntPtr.Zero, out var text);
+        var result = SHGetKnownFolderPath(in downloads, DontVerify, IntPtr.Zero, out var text);
         try
         {
             return result == 0 ? Marshal.PtrToStringUni(text) : null;
@@ -59,6 +59,9 @@ public sealed record SafetyEnvironment
             Marshal.FreeCoTaskMem(text);
         }
     }
+
+    /// <summary>Says where the folder belongs even when its drive is not connected.</summary>
+    private const uint DontVerify = 0x00004000;
 
     [DllImport("shell32.dll", ExactSpelling = true)]
     private static extern int SHGetKnownFolderPath(in Guid folder, uint flags, IntPtr token, out IntPtr path);

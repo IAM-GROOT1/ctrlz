@@ -51,7 +51,7 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
 
         if (!await _winget.IsAvailableAsync(cancellationToken).ConfigureAwait(false))
         {
-            if (_winget.IsBlockedByPolicy)
+            if (_winget.IsCatalogBlockedByPolicy)
             {
                 return InstallResult.NeedsAction(CoreText.Get("Winget_BlockedByPolicy"));
             }
@@ -124,7 +124,7 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
         }
 
         var error = ExtractError(combined, result.ExitCode);
-        if (direct is not null && ShouldInstallDirectly(result.ExitCode))
+        if (direct is not null && ShouldInstallDirectly(result.ExitCode) && !_winget.IsCatalogBlockedByPolicy)
         {
             context.Line(CoreText.Format("WingetDirect_WingetFailedTrying", error));
             var fallback = await direct.InstallAsync(app, context, cancellationToken).ConfigureAwait(false);

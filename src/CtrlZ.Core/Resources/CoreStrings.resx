@@ -1518,4 +1518,7 @@
   <data name="ReadinessScanner_Found" xml:space="preserve">
     <value>Found: {0}</value>
   </data>
+  <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
+    <value>This app’s installer refuses to run as administrator. Start CTRL+Z without administrator rights and install it again.</value>
+  </data>
 </root>

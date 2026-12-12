@@ -3556,4 +3556,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="SourceFinder_SearchGitHub" xml:space="preserve">
     <value>Buscar en GitHub</value>
   </data>
+  <data name="Readiness_KeepReadable" xml:space="preserve">
+    <value>Archivos cifrados por Windows que cualquiera puede leer en esta copia: {0}. Guarde la unidad en un lugar seguro; seguirán sin cifrar cuando los devuelva a su sitio.</value>
+  </data>
 </root>

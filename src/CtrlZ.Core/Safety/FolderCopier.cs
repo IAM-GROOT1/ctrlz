@@ -33,6 +33,9 @@ public sealed record FolderCopyResult(string Id, string Label, string Source, st
     /// <summary>Copied, but encrypted by Windows with a key that a reinstall erases.</summary>
     public int Encrypted { get; init; }
 
+    /// <summary>Encrypted by Windows on this PC, but a normal file anyone can read in the copy.</summary>
+    public int Readable { get; init; }
+
     /// <summary>Putting back: files left alone although the one in the copy has another size.</summary>
     public int Different { get; init; }
 
@@ -54,6 +57,7 @@ public sealed record FolderCopyReport(string Destination, IReadOnlyList<FolderCo
     public int TooLarge => Folders.Sum(folder => folder.TooLarge);
     public int Links => Folders.Sum(folder => folder.Links);
     public int Encrypted => Folders.Sum(folder => folder.Encrypted);
+    public int Readable => Folders.Sum(folder => folder.Readable);
     public int Different => Folders.Sum(folder => folder.Different);
 
     /// <summary>Putting back: the copy was stopped, broke off or missed files when it was made.</summary>
@@ -214,7 +218,8 @@ public sealed class FolderCopier
 
     /// <summary>True when the copy ran to its end and nothing in its folders was left out.</summary>
     public static bool IsWholeCopy(string copyFolder) =>
-        ReadManifest(copyFolder) is { Complete: true, Folders: { } folders } && folders.All(folder => folder is { LeftOut: 0 });
+        ReadManifest(copyFolder) is { Complete: true, Folders: { } folders } && folders.All(folder => folder is { LeftOut: 0 } &&
+            (folder.Files == 0 || (folder.Id is { } id && Directory.Exists(Path.Combine(copyFolder, Clean(id))))));
 
     private static Manifest? ReadManifest(string copyFolder)
     {
@@ -280,7 +285,7 @@ public sealed class FolderCopier
         CancellationToken cancellationToken)
     {
         long files = 0, bytes = 0;
-        int skipped = 0, failed = 0, onlineOnly = 0, tooLarge = 0, links = 0, encrypted = 0, different = 0;
+        int skipped = 0, failed = 0, onlineOnly = 0, tooLarge = 0, links = 0, encrypted = 0, readable = 0, different = 0;
         var notCopied = new List<string>();
         void Name(string path)
         {
@@ -402,11 +407,17 @@ public sealed class FolderCopier
                         RemovePart(part);
                         FileCopyWithProgress.Copy(entry.FullName, part, tally.Within, cancellationToken);
                         // On a USB drive the copy is a normal file; on an NTFS one it stays encrypted.
-                        var staysEncrypted = (attributes & FileAttributes.Encrypted) != 0 && (File.GetAttributes(part) & FileAttributes.Encrypted) != 0;
+                        var wasEncrypted = (attributes & FileAttributes.Encrypted) != 0;
+                        var staysEncrypted = wasEncrypted && (File.GetAttributes(part) & FileAttributes.Encrypted) != 0;
                         File.Move(part, destination);
                         copied = true;
                         files++;
                         bytes += length;
+                        if (wasEncrypted && !staysEncrypted && !overwriteNothingExisting)
+                        {
+                            readable++;
+                        }
+
                         if (staysEncrypted && !overwriteNothingExisting)
                         {
                             encrypted++;
@@ -434,7 +445,7 @@ public sealed class FolderCopier
             tally.Report();
             results.Add(new FolderCopyResult(folder.Id, folder.Label, source, target, files, bytes, skipped, onlineOnly)
             {
-                Failed = failed, TooLarge = tooLarge, Links = links, Encrypted = encrypted, Different = different, NotCopied = notCopied
+                Failed = failed, TooLarge = tooLarge, Links = links, Encrypted = encrypted, Readable = readable, Different = different, NotCopied = notCopied
             });
         }
     }

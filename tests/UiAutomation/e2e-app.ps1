@@ -20,6 +20,8 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient,
 Add-Type -Namespace Native -Name U -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int g, bool r);
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
 [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
 [DllImport("advapi32.dll", CharSet=CharSet.Unicode)] public static extern int RegSetValueEx(IntPtr k, string n, int r, int t, byte[] d, int c);
@@ -48,7 +50,31 @@ function Shot($name) {
         $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save((Join-Path $Out "$name.png")); $g.Dispose(); $bmp.Dispose()
     } catch { Note "  no screenshot: $($_.Exception.Message)" }
 }
-function Keys($keys) { $null = [Native.U]::SetForegroundWindow($p.MainWindowHandle); Start-Sleep -Milliseconds 400; [System.Windows.Forms.SendKeys]::SendWait($keys) }
+function FrontProcess { $id = [uint32]0; $null = [Native.U]::GetWindowThreadProcessId([Native.U]::GetForegroundWindow(), [ref]$id); Get-Process -Id $id -ErrorAction SilentlyContinue }
+# Windows' own first-sign-in page, its Start menu and the runner's WSL prompt can cover the app and
+# swallow the keys. The runner is thrown away afterwards, so they are closed.
+$covers = 'WWAHost|CloudExperienceHost|UserOOBEBroker|SearchHost|StartMenuExperienceHost|^wsl'
+function To-Front {
+    foreach ($try in 1..10) {
+        $null = [Native.U]::SetForegroundWindow($p.MainWindowHandle); Start-Sleep -Milliseconds 400
+        $front = FrontProcess
+        if ($front -and $front.Id -eq $p.Id) { return $true }
+        Note "  in front of the app: $($front.ProcessName) '$(Front)'"
+        Get-Process | Where-Object ProcessName -match $covers | Stop-Process -Force -ErrorAction SilentlyContinue
+        $null = [Native.U]::ShowWindow($p.MainWindowHandle, 6); $null = [Native.U]::ShowWindow($p.MainWindowHandle, 9); Start-Sleep 1
+    }
+    return $false
+}
+function Keys($keys) { if (-not (To-Front)) { Check $false 'the app can be brought to the front' }; [System.Windows.Forms.SendKeys]::SendWait($keys) }
+# Presses the go-ahead button of the uninstaller that is open, without needing the keyboard.
+function Answer-Uninstaller {
+    foreach ($window in $uia::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) {
+        $name = (Get-Process -Id $window.Current.ProcessId -ErrorAction SilentlyContinue).ProcessName
+        if ($name -notmatch '^(_?unins|Un_|Au_|msiexec|uninstall)') { continue }
+        $button = All $window $types::Button | Where-Object { $_.Current.IsEnabled -and ($_.Current.Name -replace '&') -match '^(Yes|Uninstall|Next( >)?|OK|Close|Finish|Remove)$' -and $_.Current.AutomationId -notin 'Close' } | Select-Object -First 1
+        if ($button) { try { $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); return "$name '$($window.Current.Name)': $($button.Current.Name)" } catch { } }
+    }
+}
 
 $data = Join-Path $env:RUNNER_TEMP 'e2e-data'
 $env:CTRLZ_DATA_DIR = $data
@@ -68,6 +94,7 @@ $pages = [ordered]@{ scan = '^1'; apps = '^2'; install = '^3'; add = '^4'; catal
 function Visit($label, $shots) {
     foreach ($page in $pages.Keys) {
         Keys $pages[$page]; Start-Sleep 3
+        $now = Texts $win; Check ($now -ne $script:before) "$label $page is another page than the one before"; $script:before = $now
         $dialog = Dialog; if ($dialog) { Check $false "$label $page shows no message: $(Texts $dialog)"; Shot "$label-$page-message"; [System.Windows.Forms.SendKeys]::SendWait('{ESC}') }
         $missing = Texts $win | Select-String '\[[A-Za-z]+_[A-Za-z0-9_]+\]'
         Check (-not $missing) "$label $page has no missing text"
@@ -81,6 +108,7 @@ function Listed($like) {
 $uninstallKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
 
 try {
+    $null = New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE' -Force; Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE' DisablePrivacyExperience 1 -Type DWord
     Note "== Broken registry names (issue #92)"
     $key = New-Item "$uninstallKey\CtrlzBroken" -Force
     $text = [System.Text.Encoding]::Unicode.GetBytes('Marvel Rivals') + [byte[]](0, 0, 0, 0) + [byte[]](0xB5, 0xDB, 0xEF, 0x9C, 0x41, 0xD8)
@@ -139,6 +167,7 @@ try {
         $null = Wait-For { (Texts $win) -match 'Some files were not copied|Finished, but|Your folders are copied|broke off' } 120; $texts = Texts $win; Shot 'copy-done'
         Note "  result: $($texts.Substring([Math]::Max(0, $texts.IndexOf('Copied '))))".Substring(0, 400)
         Check ($texts -match 'over 4 GB[^|]*: 1') 'the file that is too large is named'
+        Check ((-not $encrypted) -or $texts -match 'readable by anyone') 'the page says encrypted files are readable in the copy'
         Check ($texts -match 'Links to other places[^|]*: 1') 'the link is named'
         $copy = Get-ChildItem 'U:\' -Directory -Filter 'CTRL+Z folders*' | Select-Object -First 1
         Check ((Get-Content "$($copy.FullName)\Desktop\e2e note.txt" -ErrorAction SilentlyContinue) -eq 'keep me') 'the note is in the copy'
@@ -170,6 +199,9 @@ try {
     $text = (& $Cli dry-run $blocked) + (& $Cli install $blocked --yes) | Out-String; Set-Content (Join-Path $Out 'blocked.txt') $text
     Check ($text -match 'administrator turned winget off') 'the policy is respected and named'
     Check ($text -notmatch 'downloads the installer itself') 'the policy is not worked around'
+    Remove-ItemProperty $policy EnableAppInstaller; Set-ItemProperty $policy EnableDefaultSource 0 -Type DWord
+    $text = & $Cli install $blocked --yes | Out-String; Add-Content (Join-Path $Out 'blocked.txt') $text
+    Check ($text -notmatch 'downloads the installer itself' -and -not (Test-Path (Join-Path $data 'cache\winget'))) 'turning off only the public list is respected too'
     Remove-Item $policy -Recurse -Force
 
     Note "== Install real apps"
@@ -193,11 +225,9 @@ try {
         $texts = Texts $win
         if ($texts -match 'Uninstalled: \d+ of \d+\.[^|]*') { Note "  result: $($Matches[0])"; break }
         $step = if ($texts -match '\d+ of \d+ \S+ Waiting for [^|]*') { $Matches[0] } else { '' }
-        $front = Front
-        if ($step -and $front -notmatch '^CTRL\+Z') {
-            if ("$step$front" -ne $last) { Note "  $step || $front"; $last = "$step$front"; Shot "uninstall-$(($step -split ' ')[0])" }
-            [System.Windows.Forms.SendKeys]::SendWait($(if ($front -match 'CPU-Z|Installer') { '%y' } else { '{ENTER}' })); Start-Sleep 1
-            if ($front -match 'CPU-Z') { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') }
+        if ($step) {
+            if ($step -ne $last) { Note "  $step"; $last = $step; Shot "uninstall-$(($step -split ' ')[0])" }
+            $answer = Answer-Uninstaller; if ($answer) { Note "    pressed $answer" }
         }
         Start-Sleep 2
     }

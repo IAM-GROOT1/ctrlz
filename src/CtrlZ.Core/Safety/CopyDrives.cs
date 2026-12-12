@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 iam-groot1
 
+using System.Net;
+using System.Net.NetworkInformation;
+
 namespace CtrlZ.Core.Safety;
 
 /// <summary>Whether reinstalling Windows could also erase a place.</summary>
@@ -102,7 +105,22 @@ public static class CopyDrives
     private static bool IsThisComputer(string host) =>
         host is "." or "::1" || host.StartsWith("127.", StringComparison.Ordinal) ||
         host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
-        host.Split('.')[0].Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase);
+        host.Split('.')[0].Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase) ||
+        (IPAddress.TryParse(host, out var address) && IsOwnAddress(address));
+
+    private static bool IsOwnAddress(IPAddress address)
+    {
+        try
+        {
+            return NetworkInterface.GetAllNetworkInterfaces()
+                .SelectMany(network => network.GetIPProperties().UnicastAddresses)
+                .Any(own => own.Address.Equals(address));
+        }
+        catch (NetworkInformationException)
+        {
+            return false;
+        }
+    }
 
     private static bool SameRoot(string? one, string? other) =>
         string.Equals(one?.TrimEnd('\\'), other?.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);

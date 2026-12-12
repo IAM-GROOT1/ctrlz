@@ -1505,4 +1505,7 @@
   <data name="ReadinessScanner_Found" xml:space="preserve">
     <value>Encontrado: {0}</value>
   </data>
+  <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
+    <value>El instalador de esta aplicación no se puede ejecutar como administrador. Inicie CTRL+Z sin permisos de administrador y vuelva a instalarla.</value>
+  </data>
 </root>

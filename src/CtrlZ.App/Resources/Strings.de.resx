@@ -3556,4 +3556,7 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="SourceFinder_SearchGitHub" xml:space="preserve">
     <value>GitHub durchsuchen</value>
   </data>
+  <data name="Readiness_KeepReadable" xml:space="preserve">
+    <value>Von Windows verschlüsselte Dateien, die in dieser Kopie für jeden lesbar sind: {0}. Bewahren Sie das Laufwerk sicher auf; nach dem Zurückkopieren bleiben sie unverschlüsselt.</value>
+  </data>
 </root>

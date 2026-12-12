@@ -3558,4 +3558,7 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="SourceFinder_SearchGitHub" xml:space="preserve">
     <value>Search GitHub</value>
   </data>
+  <data name="Readiness_KeepReadable" xml:space="preserve">
+    <value>Files encrypted by Windows that are readable by anyone in this copy: {0}. Keep the drive safe; they stay unencrypted when you put them back.</value>
+  </data>
 </root>

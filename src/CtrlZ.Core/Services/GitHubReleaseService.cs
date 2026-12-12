@@ -406,7 +406,7 @@ public sealed partial class GitHubReleaseService
             name.Contains("aarch64", StringComparison.Ordinal))
         {
             // Ahead of the x64 file on an ARM64 PC, and never chosen on another one.
-            score += osArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? 10 : -60;
+            score += osArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? 10 : -1000;
         }
 
         if (name.Contains("windows", StringComparison.Ordinal) ||

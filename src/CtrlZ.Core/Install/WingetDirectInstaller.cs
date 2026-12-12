@@ -73,7 +73,7 @@ public sealed partial class WingetDirectInstaller
         var installer = manifest.Choose(asAdministrator: context.IsElevated);
         if (installer is null)
         {
-            return InstallResult.NeedsAction(WebsiteHint(app, manifest, CoreText.Get("WingetDirect_NoUsableInstaller")));
+            return InstallResult.NeedsAction(WebsiteHint(app, manifest, WhyNone(manifest)));
         }
 
         context.Line(CoreText.Format("WingetDirect_Using", manifest.PackageId, manifest.Version, installer.Type, installer.Architecture ?? "neutral", installer.Url));
@@ -103,7 +103,7 @@ public sealed partial class WingetDirectInstaller
         catch (Exception ex)
         {
             _log.Write(LogLevel.Warning, $"Direct download for {app.PackageId} failed: {ex.Message}");
-            if (_github is not null && GitHubRepo(installer.Url) is { } repo)
+            if (_github is not null && !NamesAVersion(app.PackageId) && GitHubRepo(installer.Url) is { } repo)
             {
                 context.Line(CoreText.Format("WingetDirect_TryingGitHub", repo));
                 // A newer release than the manifest's: only with a SHA-256 GitHub or the release publishes.
@@ -127,6 +127,17 @@ public sealed partial class WingetDirectInstaller
             ? await _files.InstallFromArchiveAsync(plan.App, download.Path, installer.NestedFile, context, cancellationToken).ConfigureAwait(false)
             : await _files.InstallAsync(plan.App, download.Path, plan.Kind, context, cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// True for an id such as Python.Python.3.12 or EclipseAdoptium.Temurin.17.JDK. The person chose
+    /// that version, so the newest release on GitHub is not a replacement for it.
+    /// </summary>
+    internal static bool NamesAVersion(string packageId) =>
+        packageId.Split('.').Any(part => part.Length > 0 && part.All(char.IsAsciiDigit));
+
+    /// <summary>The message for a manifest without an installer to use: "not as administrator", or none at all.</summary>
+    internal static string WhyNone(WingetManifest manifest) =>
+        manifest.Choose() is null ? CoreText.Get("WingetDirect_NoUsableInstaller") : CoreText.Get("WingetDirect_NotAsAdministrator");
 
     /// <summary>The app as FileInstallService should run it: the manifest's switches, or the usual ones for its type.</summary>
     internal static (AppEntry App, GitHubAssetKind Kind) Plan(AppEntry app, WingetInstaller installer)
