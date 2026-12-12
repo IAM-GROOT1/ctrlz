@@ -2,6 +2,8 @@ name: e2e-arm64
 
 # End-to-end checks for the x64 and ARM64 builds, run by hand.
 #   mode=build: builds the exact release set from this commit and tests it before a release.
+#   mode=app:   clicks through every page of this commit's build, installs and removes real apps.
+#               mode=build does this too.
 #   mode=live:  downloads a published release and tests what users actually get.
 # Each runs on a real ARM64 machine and on an x64 machine, so the two kinds are checked against
 # each other: ARM64 files are native, x64 files are x64, an install never ends up mixed, and the
@@ -15,7 +17,7 @@ on:
         required: true
         default: build
         type: choice
-        options: [build, live]
+        options: [build, app, live]
       version:
         description: Version to build as, or the published version to test (e.g. 1.6.0)
         required: true
@@ -25,7 +27,50 @@ permissions:
   contents: read
 
 jobs:
+  app:
+    if: inputs.mode != 'live'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-11-arm, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Click through the app
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $arm = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64'
+          $suffix = if ($arm) { '-arm64' } else { '' }
+          ./build/publish.ps1 -Version $env:VERSION -SkipTests -Runtime $(if ($arm) { 'win-arm64' } else { 'win-x64' })
+          $old = "$env:RUNNER_TEMP/previous"
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern "CTRL+Z-Portable-*$suffix.exe" --dir $old
+          $oldExe = Get-ChildItem $old -Filter *.exe | Where-Object { ($_.Name -like '*-arm64.exe') -eq $arm } | Select-Object -First 1
+          ./tests/UiAutomation/e2e-app.ps1 -Exe (Resolve-Path "./artifacts/CTRL+Z-Portable-$env:VERSION$suffix.exe") -Cli (Resolve-Path "./artifacts/ctrlz-$env:VERSION$suffix.exe") -Out "$env:RUNNER_TEMP/e2e-app" -OldExe $oldExe.FullName
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-app-${{ matrix.os }}
+          path: ${{ runner.temp }}/e2e-app
+          retention-days: 7
+
   e2e:
+    if: inputs.mode != 'app'
     strategy:
       fail-fast: false
       matrix:
