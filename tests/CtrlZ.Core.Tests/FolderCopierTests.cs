@@ -70,6 +70,7 @@ public class FolderCopierTests
         Assert.Equal("b", File.ReadAllText(temp.PathOf("new", "Desktop", "sub", "b.txt")));
         Assert.Equal(1, report.Files);
         Assert.Equal(1, report.Skipped);
+        Assert.Equal(0, report.Failed);
     }
 
     [Fact]
@@ -240,7 +241,17 @@ public class FolderCopierTests
         var report = Copier().Copy([new FolderToCopy("Desktop", "Desktop", temp.PathOf("pc", "Desktop"))], temp.PathOf("usb"), "PC");
 
         Assert.Equal(1, report.Files);
-        Assert.Equal(1, report.Skipped);
+        Assert.Equal(1, report.Failed);
+        Assert.Equal(locked, Assert.Single(Assert.Single(report.Folders).NotCopied));
+    }
+
+    [Fact]
+    public void The_Windows_drive_is_never_offered_for_a_copy()
+    {
+        var windows = Environment.SystemDirectory;
+        Assert.DoesNotContain(CopyDrives.Find(windows), drive => CopyDrives.IsOnWindowsDrive(drive.Root, windows));
+        Assert.True(CopyDrives.IsOnWindowsDrive(windows, windows));
+        Assert.False(CopyDrives.IsOnWindowsDrive(@"Q:\Photos", windows));
     }
 
     [Fact]

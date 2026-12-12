@@ -723,11 +723,8 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
-    <value>Nothing here is uploaded, and no file is changed.</value>
-  </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
-    <value>What this does not cover: CTRL+Z cannot see files inside password-protected backup apps, cloud-only files that are not downloaded, or data held only by an online account. It also does not back up anything itself on this page — use the Browsers page and your own external copies for that.</value>
+    <value>Not covered: files inside password-protected backup apps, cloud files that are not downloaded, data held only by an online account, and folders you made yourself outside the ones listed.</value>
   </data>
   <data name="Scan_IncludeApp" xml:space="preserve">
     <value>Include app</value>
@@ -2334,29 +2331,17 @@ Not matched ({0}), add these by hand if you need them:
   <data name="ReadinessRow_LooksFine" xml:space="preserve">
     <value>Looks fine</value>
   </data>
-  <data name="Readiness_ReadyToWipe" xml:space="preserve">
-    <value>Ready to wipe?</value>
-  </data>
   <data name="Readiness_WhatACleanInstallWould" xml:space="preserve">
-    <value>What a clean install would remove. Runs locally: no network, no telemetry.</value>
+    <value>Keep your files before you reinstall Windows, and put them back afterwards. Everything stays on your own drives.</value>
   </data>
   <data name="Readiness_RunACheckToSee" xml:space="preserve">
     <value>Run a check to see what would be lost.</value>
-  </data>
-  <data name="Readiness_NotCheckedYet" xml:space="preserve">
-    <value>Not checked yet</value>
-  </data>
-  <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
-    <value>{0} fine · {1} to check · {2} needing action</value>
   </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>Scanning…</value>
   </data>
   <data name="Readiness_Scanning2" xml:space="preserve">
     <value>Scanning {0} ({1}/{2})…</value>
-  </data>
-  <data name="Readiness_CheckComplete" xml:space="preserve">
-    <value>Check complete.</value>
   </data>
   <data name="Readiness_CheckCancelled" xml:space="preserve">
     <value>Check cancelled.</value>
@@ -2368,9 +2353,6 @@ Not matched ({0}), add these by hand if you need them:
     <value>The check could not finish.
 
 </value>
-  </data>
-  <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
-    <value>Ready to wipe — all {0} items look fine</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>Desktop</value>
@@ -2386,9 +2368,6 @@ Not matched ({0}), add these by hand if you need them:
   </data>
   <data name="Readiness_Music" xml:space="preserve">
     <value>Music</value>
-  </data>
-  <data name="Readiness_Drive" xml:space="preserve">
-    <value>Drive {0}</value>
   </data>
   <data name="ScanItem_WingetExact" xml:space="preserve">
     <value>winget · exact</value>
@@ -2901,12 +2880,6 @@ Save it only if you wrote it and understand exactly what it does.</value>
   <data name="Preview_AppsInRun_Other" xml:space="preserve">
     <value>{0} apps in this run · </value>
   </data>
-  <data name="Readiness_NeedAttention_One" xml:space="preserve">
-    <value>{0} item needs your attention</value>
-  </data>
-  <data name="Readiness_NeedAttention_Other" xml:space="preserve">
-    <value>{0} items need your attention</value>
-  </data>
   <data name="Readiness_Downloads" xml:space="preserve">
     <value>Downloads</value>
   </data>
@@ -2942,9 +2915,6 @@ Save it only if you wrote it and understand exactly what it does.</value>
   </data>
   <data name="App_UpdateRolledBack" xml:space="preserve">
     <value>The new version did not finish starting last time, so CTRL+Z went back to the previous version.</value>
-  </data>
-  <data name="Readiness_NoScanSummary" xml:space="preserve">
-    <value>A check sizes your folders and looks for material CTRL+Z cannot back up. It never changes a file.</value>
   </data>
   <data name="MyApps_ImportListHint" xml:space="preserve">
     <value>
@@ -3071,7 +3041,7 @@ Version {0} will not be offered again; a newer release will be offered as usual.
     <value>Keep your files</value>
   </data>
   <data name="Readiness_KeepIntro" xml:space="preserve">
-    <value>Copy these folders to a USB drive or another disk before you reinstall Windows. Nothing on this PC is changed or deleted. After the reinstall, use Put back.</value>
+    <value>Reinstalling Windows erases these folders. Copying changes and deletes nothing on this PC.</value>
   </data>
   <data name="Readiness_KeepNothingTicked" xml:space="preserve">
     <value>Tick at least one folder to copy.</value>
@@ -3091,20 +3061,14 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
     <value>The copy needs {0}, but that drive has only {1} free. Free up space or choose another drive.</value>
   </data>
-  <data name="Readiness_KeepConfirm" xml:space="preserve">
-    <value>Copy {0} ({1}) to a new folder in {2}? Nothing on this PC is changed or deleted. Files that are only in OneDrive or another cloud are skipped, because they are safe there already.</value>
-  </data>
   <data name="Readiness_KeepCopy" xml:space="preserve">
     <value>Copy</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
     <value>Copying {0}…</value>
   </data>
-  <data name="Readiness_KeepCancelled" xml:space="preserve">
-    <value>Copy cancelled.</value>
-  </data>
   <data name="Readiness_KeepFailed" xml:space="preserve">
-    <value>The copy could not finish: </value>
+    <value>The copy broke off. Not everything is copied.</value>
   </data>
   <data name="Readiness_KeepPickCopy" xml:space="preserve">
     <value>Choose the CTRL+Z folder copy to put back</value>
@@ -3131,10 +3095,10 @@ Version {0} will not be offered again; a newer release will be offered as usual.
     <value>Copied {0} files ({1}) to {2}.</value>
   </data>
   <data name="Readiness_KeepPutBackDone" xml:space="preserve">
-    <value>Put back {0} files ({1}) from {2}.</value>
+    <value>Put back {0} files ({1}).</value>
   </data>
   <data name="Readiness_KeepSkipped" xml:space="preserve">
-    <value>{0} files could not be read and were skipped.</value>
+    <value>Files that could not be copied: {0}. Close the programs using them and copy again.</value>
   </data>
   <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
     <value>{0} files were already on this PC and were kept as they were.</value>
@@ -3142,14 +3106,8 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
     <value>{0} online-only cloud files were skipped; they stay in the cloud.</value>
   </data>
-  <data name="Readiness_KeepCopyTo" xml:space="preserve">
-    <value>Copy to…</value>
-  </data>
-  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
-    <value>Copy the ticked folders to a USB drive or another disk</value>
-  </data>
   <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
-    <value>Put back…</value>
+    <value>Already reinstalled? Put your files back…</value>
   </data>
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>After reinstalling Windows: copy a CTRL+Z folder copy back into this PC</value>
@@ -3324,9 +3282,6 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Readiness_LoadingTitle" xml:space="preserve">
     <value>Looking through your folders</value>
   </data>
-  <data name="Readiness_KeepDetail" xml:space="preserve">
-    <value>{0}% · {1} of {2} · files: {3}</value>
-  </data>
   <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
     <value>less than a minute left</value>
   </data>
@@ -3335,5 +3290,110 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   </data>
   <data name="Readiness_KeepHoursLeft" xml:space="preserve">
     <value>about {0} h left</value>
+  </data>
+  <data name="Readiness_StepChoose" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="Readiness_StepWhere" xml:space="preserve">
+    <value>Where to</value>
+  </data>
+  <data name="Readiness_StepCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Readiness_KeepWhat" xml:space="preserve">
+    <value>What do you want to keep?</value>
+  </data>
+  <data name="Readiness_KeepNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Readiness_KeepGoBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Readiness_KeepFolders_One" xml:space="preserve">
+    <value>{0} folder ticked</value>
+  </data>
+  <data name="Readiness_KeepFolders_Other" xml:space="preserve">
+    <value>{0} folders ticked</value>
+  </data>
+  <data name="Readiness_KeepCopied" xml:space="preserve">
+    <value>Copied, unchanged since</value>
+  </data>
+  <data name="Readiness_KeepChanged" xml:space="preserve">
+    <value>Changed since your copy</value>
+  </data>
+  <data name="Readiness_KeepNotErased" xml:space="preserve">
+    <value>On {0}, not erased with Windows</value>
+  </data>
+  <data name="Readiness_KeepWhere" xml:space="preserve">
+    <value>Where should the copy go?</value>
+  </data>
+  <data name="Readiness_KeepWhereHint" xml:space="preserve">
+    <value>The Windows drive is not listed, because it gets erased. Files that are only in OneDrive or another cloud are left out; they are safe there.</value>
+  </data>
+  <data name="Readiness_KeepPlugIn" xml:space="preserve">
+    <value>No other drive found. Plug in a USB drive; it shows up here by itself.</value>
+  </data>
+  <data name="Readiness_KeepUsbDrive" xml:space="preserve">
+    <value>USB drive</value>
+  </data>
+  <data name="Readiness_KeepOtherDrive" xml:space="preserve">
+    <value>Disk</value>
+  </data>
+  <data name="Readiness_KeepFree" xml:space="preserve">
+    <value>{0} free of {1}</value>
+  </data>
+  <data name="Readiness_KeepOtherPlace" xml:space="preserve">
+    <value>Choose another folder or a network drive…</value>
+  </data>
+  <data name="Readiness_KeepNoPlace" xml:space="preserve">
+    <value>Choose where the copy should go first.</value>
+  </data>
+  <data name="Readiness_KeepPlaceGone" xml:space="preserve">
+    <value>That drive or folder is not there any more. Plug it in again or choose another one.</value>
+  </data>
+  <data name="Readiness_KeepCopySize" xml:space="preserve">
+    <value>Copy {0}</value>
+  </data>
+  <data name="Readiness_KeepPercent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="Readiness_KeepAmount" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Readiness_KeepFilesDone" xml:space="preserve">
+    <value>Files: {0}</value>
+  </data>
+  <data name="Readiness_KeepStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Readiness_KeepOpenCopy" xml:space="preserve">
+    <value>Open the copy</value>
+  </data>
+  <data name="Readiness_KeepStartOver" xml:space="preserve">
+    <value>Back to your folders</value>
+  </data>
+  <data name="Readiness_KeepSafeTitle" xml:space="preserve">
+    <value>Your folders are copied</value>
+  </data>
+  <data name="Readiness_KeepBackTitle" xml:space="preserve">
+    <value>Your files are back</value>
+  </data>
+  <data name="Readiness_KeepSomeLeft" xml:space="preserve">
+    <value>Some files were not copied</value>
+  </data>
+  <data name="Readiness_KeepCopyingActivity" xml:space="preserve">
+    <value>Copying folders</value>
+  </data>
+  <data name="Readiness_KeepPuttingBackActivity" xml:space="preserve">
+    <value>Putting files back</value>
+  </data>
+  <data name="Readiness_OthersTitle" xml:space="preserve">
+    <value>Also erased, but not a folder</value>
+  </data>
+  <data name="Readiness_OthersHint" xml:space="preserve">
+    <value>Click a line to see what to do. Other drives are not erased unless you format them.</value>
+  </data>
+  <data name="Readiness_OpenBrowsers" xml:space="preserve">
+    <value>Back up on the Browsers page</value>
   </data>
 </root>

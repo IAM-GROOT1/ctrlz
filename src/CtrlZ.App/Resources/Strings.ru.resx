@@ -723,11 +723,8 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>Отмена</value>
   </data>
-  <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
-    <value>Здесь ничего не отправляется в сеть и ни один файл не изменяется.</value>
-  </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
-    <value>Что здесь не учитывается: CTRL+Z не видит файлы внутри программ резервного копирования, защищённых паролем, файлы, которые хранятся только в облаке и не скачаны, и данные, которые есть только в онлайн-аккаунте. Кроме того, на этой странице ничего не копируется — для этого используйте страницу «Браузеры» и собственные внешние копии.</value>
+    <value>Не учитывается: файлы внутри защищённых паролем программ резервного копирования, нескачанные облачные файлы, данные, которые есть только в онлайн-аккаунте, и папки, созданные вами вне перечисленных.</value>
   </data>
   <data name="Scan_IncludeApp" xml:space="preserve">
     <value>Включить приложение</value>
@@ -2332,29 +2329,17 @@
   <data name="ReadinessRow_LooksFine" xml:space="preserve">
     <value>Всё в порядке</value>
   </data>
-  <data name="Readiness_ReadyToWipe" xml:space="preserve">
-    <value>Готовы к очистке?</value>
-  </data>
   <data name="Readiness_WhatACleanInstallWould" xml:space="preserve">
-    <value>Что удалит чистая установка. Работает локально: без сети и без телеметрии.</value>
+    <value>Сохраните файлы перед переустановкой Windows и верните их после неё. Всё остаётся на ваших собственных дисках.</value>
   </data>
   <data name="Readiness_RunACheckToSee" xml:space="preserve">
     <value>Запустите проверку, чтобы узнать, что будет потеряно.</value>
-  </data>
-  <data name="Readiness_NotCheckedYet" xml:space="preserve">
-    <value>Ещё не проверено</value>
-  </data>
-  <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
-    <value>В порядке: {0} · проверить: {1} · нужно действие: {2}</value>
   </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>Сканирование…</value>
   </data>
   <data name="Readiness_Scanning2" xml:space="preserve">
     <value>Сканирование: {0} ({1}/{2})…</value>
-  </data>
-  <data name="Readiness_CheckComplete" xml:space="preserve">
-    <value>Проверка завершена.</value>
   </data>
   <data name="Readiness_CheckCancelled" xml:space="preserve">
     <value>Проверка отменена.</value>
@@ -2366,9 +2351,6 @@
     <value>Не удалось завершить проверку.
 
 </value>
-  </data>
-  <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
-    <value>Готово к очистке — все пункты в порядке ({0})</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>Рабочий стол</value>
@@ -2384,9 +2366,6 @@
   </data>
   <data name="Readiness_Music" xml:space="preserve">
     <value>Музыка</value>
-  </data>
-  <data name="Readiness_Drive" xml:space="preserve">
-    <value>Диск {0}</value>
   </data>
   <data name="ScanItem_WingetExact" xml:space="preserve">
     <value>winget · точно</value>
@@ -2959,12 +2938,6 @@
   <data name="Preview_AppsInRun_Other" xml:space="preserve">
     <value>Приложений в этом запуске: {0} · </value>
   </data>
-  <data name="Readiness_NeedAttention_One" xml:space="preserve">
-    <value>Требуют вашего внимания: {0}</value>
-  </data>
-  <data name="Readiness_NeedAttention_Other" xml:space="preserve">
-    <value>Требуют вашего внимания: {0}</value>
-  </data>
   <data name="Readiness_Downloads" xml:space="preserve">
     <value>Загрузки</value>
   </data>
@@ -3000,9 +2973,6 @@
   </data>
   <data name="App_UpdateRolledBack" xml:space="preserve">
     <value>В прошлый раз новая версия не запустилась до конца, поэтому CTRL+Z вернулся к предыдущей версии.</value>
-  </data>
-  <data name="Readiness_NoScanSummary" xml:space="preserve">
-    <value>Проверка измеряет ваши папки и ищет то, что CTRL+Z не может скопировать. Она никогда не изменяет файлы.</value>
   </data>
   <data name="MyApps_ImportListHint" xml:space="preserve">
     <value>
@@ -3147,7 +3117,7 @@
     <value>Сохраните свои файлы</value>
   </data>
   <data name="Readiness_KeepIntro" xml:space="preserve">
-    <value>Скопируйте эти папки на USB-накопитель или другой диск перед переустановкой Windows. На этом компьютере ничего не меняется и не удаляется. После переустановки используйте «Вернуть».</value>
+    <value>При переустановке Windows эти папки стираются. Копирование ничего не меняет и не удаляет на этом компьютере.</value>
   </data>
   <data name="Readiness_KeepNothingTicked" xml:space="preserve">
     <value>Отметьте хотя бы одну папку для копирования.</value>
@@ -3167,20 +3137,14 @@
   <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
     <value>Для копии нужно {0}, но на этом диске свободно только {1}. Освободите место или выберите другой диск.</value>
   </data>
-  <data name="Readiness_KeepConfirm" xml:space="preserve">
-    <value>Скопировать {0} ({1}) в новую папку в {2}? На этом компьютере ничего не меняется и не удаляется. Файлы, которые есть только в OneDrive или другом облаке, пропускаются: они уже там в сохранности.</value>
-  </data>
   <data name="Readiness_KeepCopy" xml:space="preserve">
     <value>Копировать</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
     <value>Копирование: {0}…</value>
   </data>
-  <data name="Readiness_KeepCancelled" xml:space="preserve">
-    <value>Копирование отменено.</value>
-  </data>
   <data name="Readiness_KeepFailed" xml:space="preserve">
-    <value>Не удалось завершить копирование: </value>
+    <value>Копирование прервалось. Скопировано не всё.</value>
   </data>
   <data name="Readiness_KeepPickCopy" xml:space="preserve">
     <value>Выберите копию папок CTRL+Z, которую нужно вернуть</value>
@@ -3207,10 +3171,10 @@
     <value>Скопировано файлов: {0} ({1}) в {2}.</value>
   </data>
   <data name="Readiness_KeepPutBackDone" xml:space="preserve">
-    <value>Возвращено файлов: {0} ({1}) из {2}.</value>
+    <value>Возвращено файлов: {0} ({1}).</value>
   </data>
   <data name="Readiness_KeepSkipped" xml:space="preserve">
-    <value>Пропущено файлов, которые не удалось прочитать: {0}.</value>
+    <value>Не удалось скопировать файлов: {0}. Закройте программы, которые их используют, и скопируйте снова.</value>
   </data>
   <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
     <value>Файлов уже было на этом компьютере и оставлено как есть: {0}.</value>
@@ -3218,14 +3182,8 @@
   <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
     <value>Пропущено файлов, которые есть только в облаке: {0}; они остаются в облаке.</value>
   </data>
-  <data name="Readiness_KeepCopyTo" xml:space="preserve">
-    <value>Копировать в…</value>
-  </data>
-  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
-    <value>Скопировать отмеченные папки на USB-накопитель или другой диск</value>
-  </data>
   <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
-    <value>Вернуть…</value>
+    <value>Уже переустановили? Вернуть файлы…</value>
   </data>
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>После переустановки Windows: скопировать копию папок CTRL+Z обратно на этот компьютер</value>
@@ -3400,9 +3358,6 @@
   <data name="Readiness_LoadingTitle" xml:space="preserve">
     <value>Просматриваем ваши папки</value>
   </data>
-  <data name="Readiness_KeepDetail" xml:space="preserve">
-    <value>{0} % · {1} из {2} · файлов: {3}</value>
-  </data>
   <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
     <value>осталось меньше минуты</value>
   </data>
@@ -3411,5 +3366,110 @@
   </data>
   <data name="Readiness_KeepHoursLeft" xml:space="preserve">
     <value>осталось примерно {0} ч</value>
+  </data>
+  <data name="Readiness_StepChoose" xml:space="preserve">
+    <value>Выбор</value>
+  </data>
+  <data name="Readiness_StepWhere" xml:space="preserve">
+    <value>Куда</value>
+  </data>
+  <data name="Readiness_StepCopy" xml:space="preserve">
+    <value>Копирование</value>
+  </data>
+  <data name="Readiness_KeepWhat" xml:space="preserve">
+    <value>Что вы хотите сохранить?</value>
+  </data>
+  <data name="Readiness_KeepNext" xml:space="preserve">
+    <value>Далее</value>
+  </data>
+  <data name="Readiness_KeepGoBack" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Readiness_KeepFolders_One" xml:space="preserve">
+    <value>Отмечено папок: {0}</value>
+  </data>
+  <data name="Readiness_KeepFolders_Other" xml:space="preserve">
+    <value>Отмечено папок: {0}</value>
+  </data>
+  <data name="Readiness_KeepCopied" xml:space="preserve">
+    <value>Скопировано, без изменений</value>
+  </data>
+  <data name="Readiness_KeepChanged" xml:space="preserve">
+    <value>Изменено после копирования</value>
+  </data>
+  <data name="Readiness_KeepNotErased" xml:space="preserve">
+    <value>На {0}, не стирается вместе с Windows</value>
+  </data>
+  <data name="Readiness_KeepWhere" xml:space="preserve">
+    <value>Куда сохранить копию?</value>
+  </data>
+  <data name="Readiness_KeepWhereHint" xml:space="preserve">
+    <value>Диска с Windows здесь нет, потому что он стирается. Файлы, которые есть только в OneDrive или другом облаке, не копируются: там они в безопасности.</value>
+  </data>
+  <data name="Readiness_KeepPlugIn" xml:space="preserve">
+    <value>Других дисков не найдено. Подключите USB-накопитель — он появится здесь сам.</value>
+  </data>
+  <data name="Readiness_KeepUsbDrive" xml:space="preserve">
+    <value>USB-накопитель</value>
+  </data>
+  <data name="Readiness_KeepOtherDrive" xml:space="preserve">
+    <value>Диск</value>
+  </data>
+  <data name="Readiness_KeepFree" xml:space="preserve">
+    <value>Свободно {0} из {1}</value>
+  </data>
+  <data name="Readiness_KeepOtherPlace" xml:space="preserve">
+    <value>Выбрать другую папку или сетевой диск…</value>
+  </data>
+  <data name="Readiness_KeepNoPlace" xml:space="preserve">
+    <value>Сначала выберите, куда сохранить копию.</value>
+  </data>
+  <data name="Readiness_KeepPlaceGone" xml:space="preserve">
+    <value>Этого диска или папки больше нет. Подключите его снова или выберите другое место.</value>
+  </data>
+  <data name="Readiness_KeepCopySize" xml:space="preserve">
+    <value>Копировать {0}</value>
+  </data>
+  <data name="Readiness_KeepPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Readiness_KeepAmount" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
+  <data name="Readiness_KeepFilesDone" xml:space="preserve">
+    <value>Файлов: {0}</value>
+  </data>
+  <data name="Readiness_KeepStop" xml:space="preserve">
+    <value>Остановить</value>
+  </data>
+  <data name="Readiness_KeepOpenCopy" xml:space="preserve">
+    <value>Открыть копию</value>
+  </data>
+  <data name="Readiness_KeepStartOver" xml:space="preserve">
+    <value>Назад к папкам</value>
+  </data>
+  <data name="Readiness_KeepSafeTitle" xml:space="preserve">
+    <value>Ваши папки скопированы</value>
+  </data>
+  <data name="Readiness_KeepBackTitle" xml:space="preserve">
+    <value>Ваши файлы на месте</value>
+  </data>
+  <data name="Readiness_KeepSomeLeft" xml:space="preserve">
+    <value>Некоторые файлы не скопированы</value>
+  </data>
+  <data name="Readiness_KeepCopyingActivity" xml:space="preserve">
+    <value>Копирование папок</value>
+  </data>
+  <data name="Readiness_KeepPuttingBackActivity" xml:space="preserve">
+    <value>Возврат файлов</value>
+  </data>
+  <data name="Readiness_OthersTitle" xml:space="preserve">
+    <value>Тоже стирается, но это не папки</value>
+  </data>
+  <data name="Readiness_OthersHint" xml:space="preserve">
+    <value>Нажмите строку, чтобы увидеть, что делать. Другие диски не стираются, если вы их не форматируете.</value>
+  </data>
+  <data name="Readiness_OpenBrowsers" xml:space="preserve">
+    <value>Сохранить на странице «Браузеры»</value>
   </data>
 </root>

@@ -723,11 +723,8 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
-  <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
-    <value>Hier wird nichts hochgeladen und keine Datei geändert.</value>
-  </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
-    <value>Was hier nicht abgedeckt ist: CTRL+Z sieht keine Dateien in passwortgeschützten Sicherungsprogrammen, keine nur in der Cloud liegenden, nicht heruntergeladenen Dateien und keine Daten, die nur ein Online-Konto speichert. Auf dieser Seite wird außerdem nichts gesichert – nutzen Sie dafür die Seite „Browser“ und Ihre eigenen externen Kopien.</value>
+    <value>Nicht abgedeckt: Dateien in passwortgeschützten Sicherungsprogrammen, nicht heruntergeladene Cloud-Dateien, Daten, die nur ein Online-Konto speichert, und Ordner, die Sie außerhalb der aufgeführten angelegt haben.</value>
   </data>
   <data name="Scan_IncludeApp" xml:space="preserve">
     <value>App einbeziehen</value>
@@ -2332,29 +2329,17 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
   <data name="ReadinessRow_LooksFine" xml:space="preserve">
     <value>Sieht gut aus</value>
   </data>
-  <data name="Readiness_ReadyToWipe" xml:space="preserve">
-    <value>Bereit zum Löschen?</value>
-  </data>
   <data name="Readiness_WhatACleanInstallWould" xml:space="preserve">
-    <value>Was eine saubere Neuinstallation entfernen würde. Läuft lokal: kein Netzwerk, keine Telemetrie.</value>
+    <value>Sichern Sie Ihre Dateien vor der Neuinstallation von Windows und spielen Sie sie danach zurück. Alles bleibt auf Ihren eigenen Laufwerken.</value>
   </data>
   <data name="Readiness_RunACheckToSee" xml:space="preserve">
     <value>Starten Sie eine Prüfung, um zu sehen, was verloren ginge.</value>
-  </data>
-  <data name="Readiness_NotCheckedYet" xml:space="preserve">
-    <value>Noch nicht geprüft</value>
-  </data>
-  <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
-    <value>{0} in Ordnung · {1} zu prüfen · {2} mit Handlungsbedarf</value>
   </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>Wird geprüft…</value>
   </data>
   <data name="Readiness_Scanning2" xml:space="preserve">
     <value>{0} wird geprüft ({1}/{2})…</value>
-  </data>
-  <data name="Readiness_CheckComplete" xml:space="preserve">
-    <value>Prüfung abgeschlossen.</value>
   </data>
   <data name="Readiness_CheckCancelled" xml:space="preserve">
     <value>Prüfung abgebrochen.</value>
@@ -2366,9 +2351,6 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
     <value>Die Prüfung konnte nicht abgeschlossen werden.
 
 </value>
-  </data>
-  <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
-    <value>Bereit zum Löschen – alle {0} Punkte sehen gut aus</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>Desktop</value>
@@ -2384,9 +2366,6 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
   </data>
   <data name="Readiness_Music" xml:space="preserve">
     <value>Musik</value>
-  </data>
-  <data name="Readiness_Drive" xml:space="preserve">
-    <value>Laufwerk {0}</value>
   </data>
   <data name="ScanItem_WingetExact" xml:space="preserve">
     <value>winget · genau</value>
@@ -2899,12 +2878,6 @@ Speichern Sie ihn nur, wenn Sie ihn selbst geschrieben haben und genau verstehen
   <data name="Preview_AppsInRun_Other" xml:space="preserve">
     <value>{0} Apps in diesem Durchgang · </value>
   </data>
-  <data name="Readiness_NeedAttention_One" xml:space="preserve">
-    <value>{0} Punkt braucht Ihre Aufmerksamkeit</value>
-  </data>
-  <data name="Readiness_NeedAttention_Other" xml:space="preserve">
-    <value>{0} Punkte brauchen Ihre Aufmerksamkeit</value>
-  </data>
   <data name="Readiness_Downloads" xml:space="preserve">
     <value>Downloads</value>
   </data>
@@ -2940,9 +2913,6 @@ Speichern Sie ihn nur, wenn Sie ihn selbst geschrieben haben und genau verstehen
   </data>
   <data name="App_UpdateRolledBack" xml:space="preserve">
     <value>Die neue Version wurde beim letzten Mal nicht vollständig gestartet, daher ist CTRL+Z zur vorherigen Version zurückgekehrt.</value>
-  </data>
-  <data name="Readiness_NoScanSummary" xml:space="preserve">
-    <value>Eine Prüfung ermittelt die Größe Ihrer Ordner und sucht nach Daten, die CTRL+Z nicht sichern kann. Sie ändert nie eine Datei.</value>
   </data>
   <data name="MyApps_ImportListHint" xml:space="preserve">
     <value>
@@ -3069,7 +3039,7 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
     <value>Dateien behalten</value>
   </data>
   <data name="Readiness_KeepIntro" xml:space="preserve">
-    <value>Kopieren Sie diese Ordner vor der Neuinstallation von Windows auf einen USB-Stick oder einen anderen Datenträger. Auf diesem PC wird nichts geändert oder gelöscht. Verwenden Sie nach der Neuinstallation „Zurückspielen“.</value>
+    <value>Eine Neuinstallation von Windows löscht diese Ordner. Beim Kopieren wird auf diesem PC nichts geändert oder gelöscht.</value>
   </data>
   <data name="Readiness_KeepNothingTicked" xml:space="preserve">
     <value>Markieren Sie mindestens einen Ordner zum Kopieren.</value>
@@ -3089,20 +3059,14 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
     <value>Die Kopie braucht {0}, auf diesem Laufwerk sind aber nur {1} frei. Schaffen Sie Platz oder wählen Sie ein anderes Laufwerk.</value>
   </data>
-  <data name="Readiness_KeepConfirm" xml:space="preserve">
-    <value>{0} ({1}) in einen neuen Ordner in {2} kopieren? Auf diesem PC wird nichts geändert oder gelöscht. Dateien, die nur in OneDrive oder einer anderen Cloud liegen, werden übersprungen, weil sie dort schon sicher sind.</value>
-  </data>
   <data name="Readiness_KeepCopy" xml:space="preserve">
     <value>Kopieren</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
     <value>{0} wird kopiert…</value>
   </data>
-  <data name="Readiness_KeepCancelled" xml:space="preserve">
-    <value>Kopieren abgebrochen.</value>
-  </data>
   <data name="Readiness_KeepFailed" xml:space="preserve">
-    <value>Die Kopie konnte nicht abgeschlossen werden: </value>
+    <value>Das Kopieren wurde abgebrochen. Es ist nicht alles kopiert.</value>
   </data>
   <data name="Readiness_KeepPickCopy" xml:space="preserve">
     <value>Wählen Sie die CTRL+Z-Ordnerkopie, die zurückgespielt werden soll</value>
@@ -3129,10 +3093,10 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
     <value>{0} Dateien ({1}) nach {2} kopiert.</value>
   </data>
   <data name="Readiness_KeepPutBackDone" xml:space="preserve">
-    <value>{0} Dateien ({1}) aus {2} zurückgespielt.</value>
+    <value>{0} Dateien ({1}) zurückgespielt.</value>
   </data>
   <data name="Readiness_KeepSkipped" xml:space="preserve">
-    <value>{0} Dateien konnten nicht gelesen werden und wurden übersprungen.</value>
+    <value>Dateien, die nicht kopiert werden konnten: {0}. Schließen Sie die Programme, die sie verwenden, und kopieren Sie erneut.</value>
   </data>
   <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
     <value>{0} Dateien waren schon auf diesem PC und blieben unverändert.</value>
@@ -3140,14 +3104,8 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
     <value>{0} reine Cloud-Dateien wurden übersprungen; sie bleiben in der Cloud.</value>
   </data>
-  <data name="Readiness_KeepCopyTo" xml:space="preserve">
-    <value>Kopieren nach…</value>
-  </data>
-  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
-    <value>Die markierten Ordner auf einen USB-Stick oder einen anderen Datenträger kopieren</value>
-  </data>
   <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
-    <value>Zurückspielen…</value>
+    <value>Schon neu installiert? Dateien zurückspielen…</value>
   </data>
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>Nach der Neuinstallation von Windows: eine CTRL+Z-Ordnerkopie auf diesen PC zurückkopieren</value>
@@ -3322,9 +3280,6 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Readiness_LoadingTitle" xml:space="preserve">
     <value>Ihre Ordner werden durchgesehen</value>
   </data>
-  <data name="Readiness_KeepDetail" xml:space="preserve">
-    <value>{0} % · {1} von {2} · Dateien: {3}</value>
-  </data>
   <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
     <value>weniger als eine Minute</value>
   </data>
@@ -3333,5 +3288,110 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   </data>
   <data name="Readiness_KeepHoursLeft" xml:space="preserve">
     <value>noch etwa {0} Std.</value>
+  </data>
+  <data name="Readiness_StepChoose" xml:space="preserve">
+    <value>Auswählen</value>
+  </data>
+  <data name="Readiness_StepWhere" xml:space="preserve">
+    <value>Wohin</value>
+  </data>
+  <data name="Readiness_StepCopy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Readiness_KeepWhat" xml:space="preserve">
+    <value>Was möchten Sie behalten?</value>
+  </data>
+  <data name="Readiness_KeepNext" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="Readiness_KeepGoBack" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Readiness_KeepFolders_One" xml:space="preserve">
+    <value>{0} Ordner ausgewählt</value>
+  </data>
+  <data name="Readiness_KeepFolders_Other" xml:space="preserve">
+    <value>{0} Ordner ausgewählt</value>
+  </data>
+  <data name="Readiness_KeepCopied" xml:space="preserve">
+    <value>Kopiert, seitdem unverändert</value>
+  </data>
+  <data name="Readiness_KeepChanged" xml:space="preserve">
+    <value>Seit Ihrer Kopie geändert</value>
+  </data>
+  <data name="Readiness_KeepNotErased" xml:space="preserve">
+    <value>Auf {0}, wird nicht mit Windows gelöscht</value>
+  </data>
+  <data name="Readiness_KeepWhere" xml:space="preserve">
+    <value>Wohin soll die Kopie?</value>
+  </data>
+  <data name="Readiness_KeepWhereHint" xml:space="preserve">
+    <value>Das Windows-Laufwerk fehlt hier, weil es gelöscht wird. Dateien, die nur in OneDrive oder einer anderen Cloud liegen, werden ausgelassen; dort sind sie sicher.</value>
+  </data>
+  <data name="Readiness_KeepPlugIn" xml:space="preserve">
+    <value>Kein anderes Laufwerk gefunden. Schließen Sie ein USB-Laufwerk an; es erscheint hier von selbst.</value>
+  </data>
+  <data name="Readiness_KeepUsbDrive" xml:space="preserve">
+    <value>USB-Laufwerk</value>
+  </data>
+  <data name="Readiness_KeepOtherDrive" xml:space="preserve">
+    <value>Datenträger</value>
+  </data>
+  <data name="Readiness_KeepFree" xml:space="preserve">
+    <value>{0} von {1} frei</value>
+  </data>
+  <data name="Readiness_KeepOtherPlace" xml:space="preserve">
+    <value>Anderen Ordner oder Netzlaufwerk wählen…</value>
+  </data>
+  <data name="Readiness_KeepNoPlace" xml:space="preserve">
+    <value>Wählen Sie zuerst, wohin kopiert werden soll.</value>
+  </data>
+  <data name="Readiness_KeepPlaceGone" xml:space="preserve">
+    <value>Dieses Laufwerk oder dieser Ordner ist nicht mehr da. Schließen Sie es wieder an oder wählen Sie ein anderes Ziel.</value>
+  </data>
+  <data name="Readiness_KeepCopySize" xml:space="preserve">
+    <value>{0} kopieren</value>
+  </data>
+  <data name="Readiness_KeepPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Readiness_KeepAmount" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="Readiness_KeepFilesDone" xml:space="preserve">
+    <value>Dateien: {0}</value>
+  </data>
+  <data name="Readiness_KeepStop" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="Readiness_KeepOpenCopy" xml:space="preserve">
+    <value>Kopie öffnen</value>
+  </data>
+  <data name="Readiness_KeepStartOver" xml:space="preserve">
+    <value>Zurück zu Ihren Ordnern</value>
+  </data>
+  <data name="Readiness_KeepSafeTitle" xml:space="preserve">
+    <value>Ihre Ordner sind kopiert</value>
+  </data>
+  <data name="Readiness_KeepBackTitle" xml:space="preserve">
+    <value>Ihre Dateien sind zurück</value>
+  </data>
+  <data name="Readiness_KeepSomeLeft" xml:space="preserve">
+    <value>Einige Dateien wurden nicht kopiert</value>
+  </data>
+  <data name="Readiness_KeepCopyingActivity" xml:space="preserve">
+    <value>Ordner werden kopiert</value>
+  </data>
+  <data name="Readiness_KeepPuttingBackActivity" xml:space="preserve">
+    <value>Dateien werden zurückgespielt</value>
+  </data>
+  <data name="Readiness_OthersTitle" xml:space="preserve">
+    <value>Wird auch gelöscht, ist aber kein Ordner</value>
+  </data>
+  <data name="Readiness_OthersHint" xml:space="preserve">
+    <value>Klicken Sie auf eine Zeile, um zu sehen, was zu tun ist. Andere Laufwerke werden nur gelöscht, wenn Sie sie formatieren.</value>
+  </data>
+  <data name="Readiness_OpenBrowsers" xml:space="preserve">
+    <value>Auf der Seite „Browser“ sichern</value>
   </data>
 </root>

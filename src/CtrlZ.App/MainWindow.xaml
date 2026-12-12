@@ -244,7 +244,7 @@
                 <TextBlock Text="{Binding CurrentPage.Subtitle}" Style="{StaticResource Text.PageSubtitle}"
                            MaxWidth="820" HorizontalAlignment="Left" />
             </StackPanel>
-            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}"
+            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" FocusVisualStyle="{x:Null}"
                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </Grid>
     </Grid>

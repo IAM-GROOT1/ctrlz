@@ -723,11 +723,8 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
-    <value>Aquí no se sube nada y no se cambia ningún archivo.</value>
-  </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
-    <value>Lo que esto no cubre: CTRL+Z no puede ver archivos dentro de aplicaciones de copia de seguridad protegidas con contraseña, archivos solo en la nube que no están descargados ni datos guardados solo en una cuenta en línea. Además, esta página no hace ninguna copia de seguridad por sí misma: use la página Navegadores y sus propias copias externas para ello.</value>
+    <value>No incluye: archivos dentro de aplicaciones de copia protegidas con contraseña, archivos en la nube sin descargar, datos guardados solo en una cuenta en línea ni carpetas que haya creado fuera de las indicadas.</value>
   </data>
   <data name="Scan_IncludeApp" xml:space="preserve">
     <value>Incluir aplicación</value>
@@ -2332,29 +2329,17 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
   <data name="ReadinessRow_LooksFine" xml:space="preserve">
     <value>Parece correcto</value>
   </data>
-  <data name="Readiness_ReadyToWipe" xml:space="preserve">
-    <value>¿Listo para borrar?</value>
-  </data>
   <data name="Readiness_WhatACleanInstallWould" xml:space="preserve">
-    <value>Lo que eliminaría una instalación limpia. Se ejecuta en local: sin red y sin telemetría.</value>
+    <value>Conserve sus archivos antes de reinstalar Windows y recupérelos después. Todo se queda en sus propias unidades.</value>
   </data>
   <data name="Readiness_RunACheckToSee" xml:space="preserve">
     <value>Ejecute una comprobación para ver qué se perdería.</value>
-  </data>
-  <data name="Readiness_NotCheckedYet" xml:space="preserve">
-    <value>Todavía sin comprobar</value>
-  </data>
-  <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
-    <value>{0} correctos · {1} por comprobar · {2} requieren acción</value>
   </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>Analizando…</value>
   </data>
   <data name="Readiness_Scanning2" xml:space="preserve">
     <value>Analizando {0} ({1}/{2})…</value>
-  </data>
-  <data name="Readiness_CheckComplete" xml:space="preserve">
-    <value>Comprobación completada.</value>
   </data>
   <data name="Readiness_CheckCancelled" xml:space="preserve">
     <value>Comprobación cancelada.</value>
@@ -2366,9 +2351,6 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>No se pudo terminar la comprobación.
 
 </value>
-  </data>
-  <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
-    <value>Listo para borrar: los {0} elementos parecen correctos</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>Escritorio</value>
@@ -2384,9 +2366,6 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
   </data>
   <data name="Readiness_Music" xml:space="preserve">
     <value>Música</value>
-  </data>
-  <data name="Readiness_Drive" xml:space="preserve">
-    <value>Unidad {0}</value>
   </data>
   <data name="ScanItem_WingetExact" xml:space="preserve">
     <value>winget · exacta</value>
@@ -2899,12 +2878,6 @@ Guárdelo solo si lo escribió usted y entiende exactamente lo que hace.</value>
   <data name="Preview_AppsInRun_Other" xml:space="preserve">
     <value>{0} aplicaciones en esta ejecución · </value>
   </data>
-  <data name="Readiness_NeedAttention_One" xml:space="preserve">
-    <value>{0} elemento requiere su atención</value>
-  </data>
-  <data name="Readiness_NeedAttention_Other" xml:space="preserve">
-    <value>{0} elementos requieren su atención</value>
-  </data>
   <data name="Readiness_Downloads" xml:space="preserve">
     <value>Descargas</value>
   </data>
@@ -2940,9 +2913,6 @@ Guárdelo solo si lo escribió usted y entiende exactamente lo que hace.</value>
   </data>
   <data name="App_UpdateRolledBack" xml:space="preserve">
     <value>La versión nueva no terminó de iniciarse la última vez, así que CTRL+Z volvió a la versión anterior.</value>
-  </data>
-  <data name="Readiness_NoScanSummary" xml:space="preserve">
-    <value>Una comprobación mide sus carpetas y busca material del que CTRL+Z no puede hacer copia de seguridad. Nunca cambia un archivo.</value>
   </data>
   <data name="MyApps_ImportListHint" xml:space="preserve">
     <value>
@@ -3069,7 +3039,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Conserve sus archivos</value>
   </data>
   <data name="Readiness_KeepIntro" xml:space="preserve">
-    <value>Copie estas carpetas a una unidad USB u otro disco antes de reinstalar Windows. No se cambia ni se elimina nada en este equipo. Después de reinstalar, use Restaurar.</value>
+    <value>Al reinstalar Windows se borran estas carpetas. Copiar no cambia ni elimina nada en este equipo.</value>
   </data>
   <data name="Readiness_KeepNothingTicked" xml:space="preserve">
     <value>Marque al menos una carpeta para copiar.</value>
@@ -3089,20 +3059,14 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
     <value>La copia necesita {0}, pero esa unidad solo tiene {1} libres. Libere espacio o elija otra unidad.</value>
   </data>
-  <data name="Readiness_KeepConfirm" xml:space="preserve">
-    <value>¿Copiar {0} ({1}) en una carpeta nueva en {2}? No se cambia ni se elimina nada en este equipo. Los archivos que solo están en OneDrive u otra nube se omiten, porque ya están a salvo allí.</value>
-  </data>
   <data name="Readiness_KeepCopy" xml:space="preserve">
     <value>Copiar</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
     <value>Copiando {0}…</value>
   </data>
-  <data name="Readiness_KeepCancelled" xml:space="preserve">
-    <value>Copia cancelada.</value>
-  </data>
   <data name="Readiness_KeepFailed" xml:space="preserve">
-    <value>No se pudo terminar la copia: </value>
+    <value>La copia se interrumpió. No todo está copiado.</value>
   </data>
   <data name="Readiness_KeepPickCopy" xml:space="preserve">
     <value>Elija la copia de carpetas de CTRL+Z que desea restaurar</value>
@@ -3129,10 +3093,10 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Se copiaron {0} archivos ({1}) en {2}.</value>
   </data>
   <data name="Readiness_KeepPutBackDone" xml:space="preserve">
-    <value>Se restauraron {0} archivos ({1}) desde {2}.</value>
+    <value>Se devolvieron {0} archivos ({1}).</value>
   </data>
   <data name="Readiness_KeepSkipped" xml:space="preserve">
-    <value>Se omitieron {0} archivos que no se pudieron leer.</value>
+    <value>Archivos que no se pudieron copiar: {0}. Cierre los programas que los usan y vuelva a copiar.</value>
   </data>
   <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
     <value>{0} archivos ya estaban en este equipo y se conservaron tal cual.</value>
@@ -3140,14 +3104,8 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
     <value>Se omitieron {0} archivos que solo están en la nube; siguen en la nube.</value>
   </data>
-  <data name="Readiness_KeepCopyTo" xml:space="preserve">
-    <value>Copiar en…</value>
-  </data>
-  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
-    <value>Copie las carpetas marcadas a una unidad USB u otro disco</value>
-  </data>
   <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
-    <value>Restaurar…</value>
+    <value>¿Ya reinstaló Windows? Recupere sus archivos…</value>
   </data>
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>Después de reinstalar Windows: copie una copia de carpetas de CTRL+Z de vuelta a este equipo</value>
@@ -3322,9 +3280,6 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Readiness_LoadingTitle" xml:space="preserve">
     <value>Revisando sus carpetas</value>
   </data>
-  <data name="Readiness_KeepDetail" xml:space="preserve">
-    <value>{0} % · {1} de {2} · archivos: {3}</value>
-  </data>
   <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
     <value>queda menos de un minuto</value>
   </data>
@@ -3333,5 +3288,110 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   </data>
   <data name="Readiness_KeepHoursLeft" xml:space="preserve">
     <value>quedan unas {0} h</value>
+  </data>
+  <data name="Readiness_StepChoose" xml:space="preserve">
+    <value>Elegir</value>
+  </data>
+  <data name="Readiness_StepWhere" xml:space="preserve">
+    <value>Destino</value>
+  </data>
+  <data name="Readiness_StepCopy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="Readiness_KeepWhat" xml:space="preserve">
+    <value>¿Qué desea conservar?</value>
+  </data>
+  <data name="Readiness_KeepNext" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="Readiness_KeepGoBack" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="Readiness_KeepFolders_One" xml:space="preserve">
+    <value>{0} carpeta marcada</value>
+  </data>
+  <data name="Readiness_KeepFolders_Other" xml:space="preserve">
+    <value>{0} carpetas marcadas</value>
+  </data>
+  <data name="Readiness_KeepCopied" xml:space="preserve">
+    <value>Copiada, sin cambios desde entonces</value>
+  </data>
+  <data name="Readiness_KeepChanged" xml:space="preserve">
+    <value>Cambió desde su copia</value>
+  </data>
+  <data name="Readiness_KeepNotErased" xml:space="preserve">
+    <value>En {0}, no se borra con Windows</value>
+  </data>
+  <data name="Readiness_KeepWhere" xml:space="preserve">
+    <value>¿Dónde quiere guardar la copia?</value>
+  </data>
+  <data name="Readiness_KeepWhereHint" xml:space="preserve">
+    <value>La unidad de Windows no aparece porque se borra. Los archivos que solo están en OneDrive u otra nube no se copian; allí están a salvo.</value>
+  </data>
+  <data name="Readiness_KeepPlugIn" xml:space="preserve">
+    <value>No se encontró otra unidad. Conecte una unidad USB; aparecerá aquí sola.</value>
+  </data>
+  <data name="Readiness_KeepUsbDrive" xml:space="preserve">
+    <value>Unidad USB</value>
+  </data>
+  <data name="Readiness_KeepOtherDrive" xml:space="preserve">
+    <value>Disco</value>
+  </data>
+  <data name="Readiness_KeepFree" xml:space="preserve">
+    <value>{0} libres de {1}</value>
+  </data>
+  <data name="Readiness_KeepOtherPlace" xml:space="preserve">
+    <value>Elegir otra carpeta o una unidad de red…</value>
+  </data>
+  <data name="Readiness_KeepNoPlace" xml:space="preserve">
+    <value>Elija primero dónde guardar la copia.</value>
+  </data>
+  <data name="Readiness_KeepPlaceGone" xml:space="preserve">
+    <value>Esa unidad o carpeta ya no está disponible. Vuelva a conectarla o elija otra.</value>
+  </data>
+  <data name="Readiness_KeepCopySize" xml:space="preserve">
+    <value>Copiar {0}</value>
+  </data>
+  <data name="Readiness_KeepPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Readiness_KeepAmount" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Readiness_KeepFilesDone" xml:space="preserve">
+    <value>Archivos: {0}</value>
+  </data>
+  <data name="Readiness_KeepStop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="Readiness_KeepOpenCopy" xml:space="preserve">
+    <value>Abrir la copia</value>
+  </data>
+  <data name="Readiness_KeepStartOver" xml:space="preserve">
+    <value>Volver a sus carpetas</value>
+  </data>
+  <data name="Readiness_KeepSafeTitle" xml:space="preserve">
+    <value>Sus carpetas están copiadas</value>
+  </data>
+  <data name="Readiness_KeepBackTitle" xml:space="preserve">
+    <value>Sus archivos están de vuelta</value>
+  </data>
+  <data name="Readiness_KeepSomeLeft" xml:space="preserve">
+    <value>Algunos archivos no se copiaron</value>
+  </data>
+  <data name="Readiness_KeepCopyingActivity" xml:space="preserve">
+    <value>Copiando carpetas</value>
+  </data>
+  <data name="Readiness_KeepPuttingBackActivity" xml:space="preserve">
+    <value>Recuperando archivos</value>
+  </data>
+  <data name="Readiness_OthersTitle" xml:space="preserve">
+    <value>También se borra, pero no es una carpeta</value>
+  </data>
+  <data name="Readiness_OthersHint" xml:space="preserve">
+    <value>Haga clic en una línea para ver qué hacer. Las demás unidades no se borran a menos que las formatee.</value>
+  </data>
+  <data name="Readiness_OpenBrowsers" xml:space="preserve">
+    <value>Hacer copia en la página Navegadores</value>
   </data>
 </root>

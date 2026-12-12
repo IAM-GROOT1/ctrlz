@@ -311,25 +311,28 @@ Fifteen Windows tweaks with **Undo**, light and dark themes, keyboard shortcuts,
 
 Three checks help make sure a clean install does not lose anything.
 
-- **Ready to wipe?** looks for things you may need to save first.
+- **Ready to wipe** copies your folders to another drive and lists what else to save first.
 - **Profile drift** compares your saved profile with the apps installed now.
 - **Install preview** shows what an install will do. Its **Dry run** checks every source without installing anything.
 
 <details>
 <summary>How each check works</summary>
 
-**Ready to wipe?** (Workspace → Ready to wipe) is a read-only report with a pass / warning / fail
-verdict. It sizes Desktop, Documents, Downloads, Pictures, Videos and Music (plus any other fixed
-drive), finds game launchers and the folders saves usually live in, notes developer material such
-as `~/.ssh`, `.gitconfig`, `.env` files and WSL distributions, checks how old each browser backup
-is, and lists the reminders only you can tick off — password-manager export, licence keys,
-deactivating software, saving Wi-Fi passwords and recovery keys. Items you mark **handled** or
-**ignore** are remembered on this PC.
+**Ready to wipe** (Workspace → Ready to wipe) copies the folders a clean install erases, in three
+steps: choose the folders (Desktop, Documents, Downloads, Pictures, Videos and Music, with their
+sizes), choose another drive, and copy. It shows the progress per folder, names files that could
+not be copied, and can be stopped at any time. After the reinstall, the same page puts the files
+back; a file that is already there is never replaced. Cloud files that are not downloaded are left
+out and counted.
 
-It never modifies, moves or deletes a file, makes **no network requests**, and writes only counts
-and sizes to the log — never the names of files in your personal folders. Large folders are walked
-with depth, file-count and time limits, junctions are skipped so a loop cannot hang the scan, and
-the check runs in the background with progress and a Cancel button.
+Below the steps it lists what else goes: game launchers and their save folders, developer material
+such as `~/.ssh`, `.gitconfig`, `.env` files and WSL distributions, how old each browser backup is,
+and reminders such as password-manager export, licence keys, Wi-Fi passwords and recovery keys.
+
+It never changes or deletes your originals, makes **no network requests** (unless you pick a network
+drive for the copy), and writes only counts and sizes to the log — never the names of files in your
+personal folders. The check runs in the background, skips junctions so a loop cannot hang it, and
+has a Cancel button.
 
 **Profile drift** (My Apps → Check drift) compares the saved profile with what is actually
 installed and groups the difference into Missing, Extra and Outdated. Apps are matched by winget

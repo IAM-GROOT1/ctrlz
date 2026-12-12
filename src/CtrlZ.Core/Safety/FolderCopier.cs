@@ -16,7 +16,17 @@ public sealed record FolderToCopy(string Id, string Label, string Source);
 public sealed record FolderCopyProgress(string Id, string Label, long Files, long Bytes, long FolderBytes);
 
 /// <summary>What one copy did, per folder.</summary>
-public sealed record FolderCopyResult(string Id, string Label, string Source, string Target, long Files, long Bytes, int Skipped, int OnlineOnly);
+public sealed record FolderCopyResult(string Id, string Label, string Source, string Target, long Files, long Bytes, int Skipped, int OnlineOnly)
+{
+    /// <summary>
+    /// How many of <see cref="Skipped"/> could not be copied. The rest, only when putting back, were
+    /// left alone because they are already there.
+    /// </summary>
+    public int Failed { get; init; }
+
+    /// <summary>The first files and folders that could not be copied, so the user can look at them.</summary>
+    public IReadOnlyList<string> NotCopied { get; init; } = [];
+}
 
 /// <summary>A finished copy or put-back.</summary>
 public sealed record FolderCopyReport(string Destination, IReadOnlyList<FolderCopyResult> Folders, bool Cancelled)
@@ -24,6 +34,7 @@ public sealed record FolderCopyReport(string Destination, IReadOnlyList<FolderCo
     public long Files => Folders.Sum(folder => folder.Files);
     public long Bytes => Folders.Sum(folder => folder.Bytes);
     public int Skipped => Folders.Sum(folder => folder.Skipped);
+    public int Failed => Folders.Sum(folder => folder.Failed);
     public int OnlineOnly => Folders.Sum(folder => folder.OnlineOnly);
 }
 
@@ -43,6 +54,7 @@ public sealed class FolderCopier
                                                   (FileAttributes)0x00040000 /* RECALL_ON_OPEN */ |
                                                   FileAttributes.Offline;
 
+    private const int MostNotCopiedListed = 50;
     private const int DiskFull = 112;
     private const int HandleDiskFull = 39;
 
@@ -219,7 +231,18 @@ public sealed class FolderCopier
         CancellationToken cancellationToken)
     {
         long files = 0, bytes = 0;
-        int skipped = 0, onlineOnly = 0;
+        int skipped = 0, failed = 0, onlineOnly = 0;
+        var notCopied = new List<string>();
+        void Skip(string path)
+        {
+            skipped++;
+            failed++;
+            if (notCopied.Count < MostNotCopiedListed)
+            {
+                notCopied.Add(path);
+            }
+        }
+
         var pending = new Stack<(string From, string To)>();
         pending.Push((source, target));
         tally.Start(folder);
@@ -239,7 +262,7 @@ public sealed class FolderCopier
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    skipped++;
+                    Skip(from);
                     continue;
                 }
 
@@ -294,7 +317,7 @@ public sealed class FolderCopier
                             throw;
                         }
 
-                        skipped++;
+                        Skip(entry.FullName);
                     }
 
                     tally.FileDone(length, copied);
@@ -304,7 +327,7 @@ public sealed class FolderCopier
         finally
         {
             tally.Report();
-            results.Add(new FolderCopyResult(folder.Id, folder.Label, source, target, files, bytes, skipped, onlineOnly));
+            results.Add(new FolderCopyResult(folder.Id, folder.Label, source, target, files, bytes, skipped, onlineOnly) { Failed = failed, NotCopied = notCopied });
         }
     }
 
