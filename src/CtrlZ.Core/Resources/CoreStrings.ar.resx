@@ -1346,7 +1346,7 @@
     <value>الاسم نفسه.</value>
   </data>
   <data name="Source_NotMatched" xml:space="preserve">
-    <value>غير مطابق</value>
+    <value>بلا مصدر</value>
   </data>
   <data name="UpdateApply_DownloadMissing" xml:space="preserve">
     <value>التحديث المنزَّل مفقود. لم يتغيّر أي شيء.</value>
@@ -1509,5 +1509,8 @@
   </data>
   <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
     <value>لا ينشر أحدث إصدار على GitHub قيمة SHA-256 لهذا الملف، لذلك لم يثبّته CTRL+Z. يمكنك تنزيله من {0}</value>
+  </data>
+  <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
+    <value>مشروع GitHub من رابط التطبيق نفسه: github.com/{0}</value>
   </data>
 </root>

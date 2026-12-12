@@ -1330,7 +1330,7 @@
     <value>Same name.</value>
   </data>
   <data name="Source_NotMatched" xml:space="preserve">
-    <value>Not matched</value>
+    <value>No source</value>
   </data>
   <data name="UpdateApply_DownloadMissing" xml:space="preserve">
     <value>The downloaded update is missing. Nothing was changed.</value>
@@ -1493,5 +1493,8 @@
   </data>
   <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
     <value>The newest GitHub release publishes no SHA-256 for this file, so CTRL+Z did not install it. You can download it from {0}</value>
+  </data>
+  <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
+    <value>GitHub project from the app's own link: github.com/{0}</value>
   </data>
 </root>

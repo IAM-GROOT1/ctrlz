@@ -48,6 +48,23 @@ public sealed partial class GitHubReleaseService
         _log = log;
     }
 
+    /// <summary>Headers for GitHub's REST API; adds GITHUB_TOKEN when the user set one.</summary>
+    internal static Dictionary<string, string> ApiHeaders()
+    {
+        var headers = new Dictionary<string, string>
+        {
+            ["Accept"] = "application/vnd.github+json",
+            ["X-GitHub-Api-Version"] = "2022-11-28"
+        };
+        var token = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            headers["Authorization"] = "Bearer " + token.Trim();
+        }
+
+        return headers;
+    }
+
     public static bool TryParseRepository(string? input, out string repository, out string error)
     {
         repository = string.Empty;
@@ -117,16 +134,7 @@ public sealed partial class GitHubReleaseService
         }
 
         var url = $"https://api.github.com/repos/{normalized}/releases/latest";
-        var headers = new Dictionary<string, string>
-        {
-            ["Accept"] = "application/vnd.github+json",
-            ["X-GitHub-Api-Version"] = "2022-11-28"
-        };
-        var token = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
-        if (!string.IsNullOrWhiteSpace(token))
-        {
-            headers["Authorization"] = "Bearer " + token.Trim();
-        }
+        var headers = ApiHeaders();
 
         string json;
         try

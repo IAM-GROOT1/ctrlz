@@ -751,10 +751,10 @@
     <value>تضمين التطبيق</value>
   </data>
   <data name="Scan_Fix" xml:space="preserve">
-    <value>إصلاح</value>
+    <value>البحث عن مصدر</value>
   </data>
   <data name="Scan_AssignAWingetPackageId" xml:space="preserve">
-    <value>تعيين معرّف حزمة winget يدويًا</value>
+    <value>اختر مصدر التثبيت: winget أو GitHub أو موقعه أو يدويًا</value>
   </data>
   <data name="Scan_ScanThisPC" xml:space="preserve">
     <value>فحص هذا الكمبيوتر</value>
@@ -778,16 +778,16 @@
     <value>التصفية حسب حالة المطابقة</value>
   </data>
   <data name="Scan_ShowAllAppsOnlyMatched" xml:space="preserve">
-    <value>إظهار كل التطبيقات، أو المطابقة فقط، أو غير المطابقة فقط</value>
+    <value>عرض كل التطبيقات، أو التي لها مصدر تثبيت فقط، أو التي بلا مصدر فقط</value>
   </data>
   <data name="Scan_Total" xml:space="preserve">
     <value> إجمالاً</value>
   </data>
   <data name="Scan_Matched" xml:space="preserve">
-    <value> مطابق</value>
+    <value> بمصدر</value>
   </data>
   <data name="Scan_Unmatched" xml:space="preserve">
-    <value> غير مطابق</value>
+    <value> بلا مصدر</value>
   </data>
   <data name="Scan_ReadingInstalledPrograms" xml:space="preserve">
     <value>جارٍ قراءة البرامج المثبّتة</value>
@@ -811,7 +811,7 @@
     <value>المصدر</value>
   </data>
   <data name="Scan_WINGETMATCH" xml:space="preserve">
-    <value>مطابقة winget</value>
+    <value>مصدر التثبيت</value>
   </data>
   <data name="Scan_NoProgramsMatchTheseFilters" xml:space="preserve">
     <value>لا توجد برامج تطابق عوامل التصفية هذه.</value>
@@ -823,10 +823,10 @@
     <value>تحديد كل تطبيق ظاهر ضمن عامل تصفية المطابقة الحالي</value>
   </data>
   <data name="Scan_SelectMatched" xml:space="preserve">
-    <value>تحديد المطابقة</value>
+    <value>تحديد ما له مصدر</value>
   </data>
   <data name="Scan_SelectMatchedAppsVisibleUnder" xml:space="preserve">
-    <value>تحديد التطبيقات المطابقة الظاهرة ضمن عوامل التصفية الحالية</value>
+    <value>تحديد التطبيقات التي لها مصدر تثبيت والظاهرة بالمرشحات الحالية</value>
   </data>
   <data name="Scan_Clear" xml:space="preserve">
     <value>مسح</value>
@@ -1041,14 +1041,8 @@
   <data name="Welcome_StartWithAScan" xml:space="preserve">
     <value>ابدأ بالفحص</value>
   </data>
-  <data name="WingetMatch_MatchToWinget" xml:space="preserve">
-    <value>مطابقة مع winget</value>
-  </data>
   <data name="WingetMatch_Close" xml:space="preserve">
     <value>إغلاق</value>
-  </data>
-  <data name="WingetMatch_FindTheWingetPackageFor" xml:space="preserve">
-    <value>ابحث عن حزمة winget لهذا التطبيق المثبّت.</value>
   </data>
   <data name="WingetMatch_SearchWinget" xml:space="preserve">
     <value>البحث في winget</value>
@@ -1064,9 +1058,6 @@
   </data>
   <data name="WingetMatch_Cancel" xml:space="preserve">
     <value>إلغاء</value>
-  </data>
-  <data name="WingetMatch_UseThisId" xml:space="preserve">
-    <value>استخدام هذا المعرّف</value>
   </data>
   <data name="Browsers_BackUpName" xml:space="preserve">
     <value>نسخ {0} احتياطيًا</value>
@@ -2440,7 +2431,7 @@
     <value>winget · يدوي</value>
   </data>
   <data name="ScanItem_Unmatched" xml:space="preserve">
-    <value>غير مطابق</value>
+    <value>بلا مصدر</value>
   </data>
   <data name="ScanItem_Other" xml:space="preserve">
     <value>أخرى</value>
@@ -2461,10 +2452,10 @@
     <value>كل التطبيقات</value>
   </data>
   <data name="Scan_Matched2" xml:space="preserve">
-    <value>مطابق</value>
+    <value>بمصدر</value>
   </data>
   <data name="Scan_Unmatched2" xml:space="preserve">
-    <value>غير مطابق</value>
+    <value>بلا مصدر</value>
   </data>
   <data name="Scan_ReadyScanToFindInstalled" xml:space="preserve">
     <value>جاهز. افحص للعثور على البرامج المثبّتة.</value>
@@ -2479,7 +2470,7 @@
     <value>تم الفحص {0:HH:mm}</value>
   </data>
   <data name="Scan_FoundProgramsMatchedUnmatched" xml:space="preserve">
-    <value>عُثر على {0} برنامج · {1} مطابق · {2} غير مطابق</value>
+    <value>عُثر على {0} برنامج · {1} بمصدر · {2} بلا مصدر</value>
   </data>
   <data name="Scan_ScanCancelled" xml:space="preserve">
     <value>أُلغي الفحص.</value>
@@ -2496,10 +2487,10 @@
     <value>حدّد التطبيقات التي تريد إضافتها أولاً.</value>
   </data>
   <data name="Scan_UseFixOnThoseRows" xml:space="preserve">
-    <value>استخدم «إصلاح» على تلك الصفوف، أو ألغِ تحديدها، ثم أضف الباقي.</value>
+    <value>استخدم «البحث عن مصدر» على تلك الصفوف، أو ألغِ تحديدها، ثم أضف الباقي.</value>
   </data>
   <data name="Scan_UnmatchedApps" xml:space="preserve">
-    <value>تطبيقات غير مطابقة</value>
+    <value>تطبيقات بلا مصدر</value>
   </data>
   <data name="Scan_NoNewAppsAddedAlready" xml:space="preserve">
     <value>لم تُضف تطبيقات جديدة ({0} موجودة بالفعل في ملف التعريف).</value>
@@ -2508,7 +2499,7 @@
     <value> · {0} موجودة بالفعل.</value>
   </data>
   <data name="Scan_TickAtLeastOneMatched" xml:space="preserve">
-    <value>حدّد تطبيقًا مطابقًا واحدًا على الأقل قبل حفظ ملف التعريف.</value>
+    <value>حدّد تطبيقًا واحدًا على الأقل له مصدر قبل حفظ ملف التعريف.</value>
   </data>
   <data name="Scan_SaveProfile" xml:space="preserve">
     <value>حفظ ملف التعريف</value>
@@ -3038,10 +3029,10 @@
     <value>التنزيلات</value>
   </data>
   <data name="Scan_SelectedNoMatch_One" xml:space="preserve">
-    <value>تطبيقات محددة بلا مطابقة في winget: {0}. </value>
+    <value>تطبيقات محددة بلا مصدر تثبيت: {0}. </value>
   </data>
   <data name="Scan_SelectedNoMatch_Other" xml:space="preserve">
-    <value>تطبيقات محددة بلا مطابقة في winget: {0}. </value>
+    <value>تطبيقات محددة بلا مصدر تثبيت: {0}. </value>
   </data>
   <data name="Scan_AddedApps_One" xml:space="preserve">
     <value>أُضيفت تطبيقات إلى {1}: {0}</value>
@@ -3331,5 +3322,77 @@
   </data>
   <data name="Install_InstallNow" xml:space="preserve">
     <value>تثبيت الآن</value>
+  </data>
+  <data name="ScanItem_GitHubProject" xml:space="preserve">
+    <value>مشروع GitHub</value>
+  </data>
+  <data name="ScanItem_GitHubChosen" xml:space="preserve">
+    <value>اخترته أنت: github.com/{0}</value>
+  </data>
+  <data name="Scan_NoSourceHint" xml:space="preserve">
+    <value>تطبيقات بلا مصدر تثبيت: {0}. استخدم «البحث عن مصدر» في كل صف للبحث في winget أو GitHub، أو فتح موقع التطبيق، أو إضافته يدويًا.</value>
+  </data>
+  <data name="SourceFinder_Title" xml:space="preserve">
+    <value>البحث عن مصدر</value>
+  </data>
+  <data name="SourceFinder_WhereFrom" xml:space="preserve">
+    <value>من أين يجب أن يثبّت CTRL+Z هذا التطبيق؟</value>
+  </data>
+  <data name="SourceFinder_SearchingGitHub" xml:space="preserve">
+    <value>جارٍ البحث في GitHub…</value>
+  </data>
+  <data name="SourceFinder_GitHubResults" xml:space="preserve">
+    <value>مشاريع GitHub التي عُثر عليها: {0}. اختر المشروع الذي يمثل هذا التطبيق.</value>
+  </data>
+  <data name="SourceFinder_NoGitHubResults" xml:space="preserve">
+    <value>لا توجد مشاريع GitHub بهذا الاسم. جرّب اسمًا أقصر، أو الصق github.com/owner/project أدناه.</value>
+  </data>
+  <data name="SourceFinder_GitHubLimit" xml:space="preserve">
+    <value>تم بلوغ حد البحث في GitHub. انتظر دقيقة ثم أعد المحاولة.</value>
+  </data>
+  <data name="SourceFinder_WingetMissing" xml:space="preserve">
+    <value>winget غير متاح على هذا الكمبيوتر. ابحث في GitHub بدلاً من ذلك، أو أضف التطبيق يدويًا.</value>
+  </data>
+  <data name="SourceFinder_GitHubProject" xml:space="preserve">
+    <value>مشروع GitHub</value>
+  </data>
+  <data name="SourceFinder_EnterGitHubProject" xml:space="preserve">
+    <value>اختر نتيجة أو الصق github.com/owner/project.</value>
+  </data>
+  <data name="SourceFinder_CheckingRelease" xml:space="preserve">
+    <value>جارٍ التحقق من أحدث إصدار للمشروع…</value>
+  </data>
+  <data name="SourceFinder_NoWindowsDownload" xml:space="preserve">
+    <value>لا يحتوي أحدث إصدار لهذا المشروع على تنزيل لنظام Windows، لذا لا يستطيع CTRL+Z التثبيت منه.</value>
+  </data>
+  <data name="SourceFinder_NoReleases" xml:space="preserve">
+    <value>تعذّرت قراءة إصدارات هذا المشروع: {0}</value>
+  </data>
+  <data name="SourceFinder_UseThis" xml:space="preserve">
+    <value>استخدام هذا المصدر</value>
+  </data>
+  <data name="SourceFinder_OpenWebsite" xml:space="preserve">
+    <value>فتح الموقع</value>
+  </data>
+  <data name="SourceFinder_OpenWebsiteTip" xml:space="preserve">
+    <value>فتح صفحة التطبيق للعثور على التنزيل</value>
+  </data>
+  <data name="SourceFinder_AddByHand" xml:space="preserve">
+    <value>إضافة يدويًا…</value>
+  </data>
+  <data name="SourceFinder_AddByHandTip" xml:space="preserve">
+    <value>فتح «إضافة تطبيق» مع تعبئة بيانات هذا التطبيق: رابط تنزيل أو مشروع GitHub أو ملف على هذا الكمبيوتر</value>
+  </data>
+  <data name="AddApp_PrefilledFromScan" xml:space="preserve">
+    <value>حدّد مصدر تنزيل {0}، ثم أضفه.</value>
+  </data>
+  <data name="AddApp_WebsiteNote" xml:space="preserve">
+    <value>الموقع: {0}</value>
+  </data>
+  <data name="SourceFinder_TabWinget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="SourceFinder_TabGitHub" xml:space="preserve">
+    <value>GitHub</value>
   </data>
 </root>

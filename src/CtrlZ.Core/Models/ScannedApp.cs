@@ -28,7 +28,22 @@ public sealed class ScannedApp
 
     public string Id { get; set; } = Guid.NewGuid().ToString("n");
 
+    /// <summary>Links the app's installer left in the registry (URLInfoAbout, HelpLink, URLUpdateInfo).</summary>
+    public List<string> Links { get; set; } = new();
+
+    /// <summary>A GitHub release source (owner/project) when winget has no match.</summary>
+    public string? GitHubRepo { get; set; }
+
     public bool IsMatched => !string.IsNullOrWhiteSpace(MatchedWingetId);
+
+    /// <summary>True when CTRL+Z knows where to install this app from: a winget id or a GitHub project.</summary>
+    public bool HasSource => IsMatched || !string.IsNullOrWhiteSpace(GitHubRepo);
+
+    /// <summary>True when the source is a GitHub project (winget has no match).</summary>
+    public bool UsesGitHub => !IsMatched && !IsStoreApp && !string.IsNullOrWhiteSpace(GitHubRepo);
+
+    /// <summary>The app's own web page from the registry, for finding a download by hand.</summary>
+    public string? Website => Links.FirstOrDefault();
 
     /// <summary>
     /// Where the app would be installed from. A program found only in the registry has no source
@@ -36,6 +51,8 @@ public sealed class ScannedApp
     /// </summary>
     public string SourceLabel => IsStoreApp
         ? CoreText.Get("Source_Store")
+        : UsesGitHub
+            ? AppSource.GitHub.Display()
         : Source == AppSource.Winget && !IsMatched && string.IsNullOrWhiteSpace(PackageId)
             ? CoreText.Get("Source_NotMatched")
             : Source.Display();
@@ -45,9 +62,10 @@ public sealed class ScannedApp
         Name = Name,
         Publisher = Publisher,
         Version = Version,
-        Source = IsStoreApp ? AppSource.MicrosoftStore : Source,
+        Source = IsStoreApp ? AppSource.MicrosoftStore : UsesGitHub ? AppSource.GitHub : Source,
         Category = Category,
-        PackageId = MatchedWingetId ?? PackageId,
+        PackageId = UsesGitHub ? null : MatchedWingetId ?? PackageId,
+        GitHubRepo = UsesGitHub ? GitHubRepo : null,
         InstallLocation = InstallLocation,
         IconPath = IconPath,
         Notes = Notes ?? (MatchKind == WingetMatchKind.Weak ? "winget match needs review" : null)

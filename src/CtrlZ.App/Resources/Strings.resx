@@ -751,10 +751,10 @@
     <value>Include app</value>
   </data>
   <data name="Scan_Fix" xml:space="preserve">
-    <value>Fix</value>
+    <value>Find source</value>
   </data>
   <data name="Scan_AssignAWingetPackageId" xml:space="preserve">
-    <value>Assign a winget package id manually</value>
+    <value>Choose where to install it from: winget, GitHub, its website, or by hand</value>
   </data>
   <data name="Scan_ScanThisPC" xml:space="preserve">
     <value>Scan this PC</value>
@@ -778,16 +778,16 @@
     <value>Filter by match status</value>
   </data>
   <data name="Scan_ShowAllAppsOnlyMatched" xml:space="preserve">
-    <value>Show all apps, only matched apps, or only unmatched apps</value>
+    <value>Show all apps, only apps with an install source, or only apps without one</value>
   </data>
   <data name="Scan_Total" xml:space="preserve">
     <value> total</value>
   </data>
   <data name="Scan_Matched" xml:space="preserve">
-    <value> matched</value>
+    <value> with a source</value>
   </data>
   <data name="Scan_Unmatched" xml:space="preserve">
-    <value> unmatched</value>
+    <value> without a source</value>
   </data>
   <data name="Scan_ReadingInstalledPrograms" xml:space="preserve">
     <value>Reading installed programs</value>
@@ -811,7 +811,7 @@
     <value>SOURCE</value>
   </data>
   <data name="Scan_WINGETMATCH" xml:space="preserve">
-    <value>WINGET MATCH</value>
+    <value>INSTALL SOURCE</value>
   </data>
   <data name="Scan_NoProgramsMatchTheseFilters" xml:space="preserve">
     <value>No programs match these filters.</value>
@@ -823,10 +823,10 @@
     <value>Select every app visible under the current match filter</value>
   </data>
   <data name="Scan_SelectMatched" xml:space="preserve">
-    <value>Select matched</value>
+    <value>Select with a source</value>
   </data>
   <data name="Scan_SelectMatchedAppsVisibleUnder" xml:space="preserve">
-    <value>Select matched apps visible under the current filters</value>
+    <value>Select the apps with an install source visible under the current filters</value>
   </data>
   <data name="Scan_Clear" xml:space="preserve">
     <value>Clear</value>
@@ -1041,14 +1041,8 @@
   <data name="Welcome_StartWithAScan" xml:space="preserve">
     <value>Start with a scan</value>
   </data>
-  <data name="WingetMatch_MatchToWinget" xml:space="preserve">
-    <value>Match to winget</value>
-  </data>
   <data name="WingetMatch_Close" xml:space="preserve">
     <value>Close</value>
-  </data>
-  <data name="WingetMatch_FindTheWingetPackageFor" xml:space="preserve">
-    <value>Find the winget package for this installed app.</value>
   </data>
   <data name="WingetMatch_SearchWinget" xml:space="preserve">
     <value>Search winget</value>
@@ -1064,9 +1058,6 @@
   </data>
   <data name="WingetMatch_Cancel" xml:space="preserve">
     <value>Cancel</value>
-  </data>
-  <data name="WingetMatch_UseThisId" xml:space="preserve">
-    <value>Use this id</value>
   </data>
   <data name="Browsers_BackUpName" xml:space="preserve">
     <value>Back up {0}</value>
@@ -2442,7 +2433,7 @@ Not matched ({0}), add these by hand if you need them:
     <value>winget · manual</value>
   </data>
   <data name="ScanItem_Unmatched" xml:space="preserve">
-    <value>Unmatched</value>
+    <value>No source</value>
   </data>
   <data name="ScanItem_Other" xml:space="preserve">
     <value>Other</value>
@@ -2463,10 +2454,10 @@ Not matched ({0}), add these by hand if you need them:
     <value>All apps</value>
   </data>
   <data name="Scan_Matched2" xml:space="preserve">
-    <value>Matched</value>
+    <value>Has a source</value>
   </data>
   <data name="Scan_Unmatched2" xml:space="preserve">
-    <value>Unmatched</value>
+    <value>No source</value>
   </data>
   <data name="Scan_ReadyScanToFindInstalled" xml:space="preserve">
     <value>Ready. Scan to find installed programs.</value>
@@ -2481,7 +2472,7 @@ Not matched ({0}), add these by hand if you need them:
     <value>Scanned {0:HH:mm}</value>
   </data>
   <data name="Scan_FoundProgramsMatchedUnmatched" xml:space="preserve">
-    <value>Found {0} programs · {1} matched · {2} unmatched</value>
+    <value>Found {0} programs · {1} with a source · {2} without</value>
   </data>
   <data name="Scan_ScanCancelled" xml:space="preserve">
     <value>Scan cancelled.</value>
@@ -2498,10 +2489,10 @@ Not matched ({0}), add these by hand if you need them:
     <value>Tick the apps you want to add first.</value>
   </data>
   <data name="Scan_UseFixOnThoseRows" xml:space="preserve">
-    <value>Use Fix on those rows, or untick them, then add the rest.</value>
+    <value>Use Find source on those rows, or untick them, then add the rest.</value>
   </data>
   <data name="Scan_UnmatchedApps" xml:space="preserve">
-    <value>Unmatched apps</value>
+    <value>Apps without a source</value>
   </data>
   <data name="Scan_NoNewAppsAddedAlready" xml:space="preserve">
     <value>No new apps added ({0} already in the profile).</value>
@@ -2510,7 +2501,7 @@ Not matched ({0}), add these by hand if you need them:
     <value> · {0} already present.</value>
   </data>
   <data name="Scan_TickAtLeastOneMatched" xml:space="preserve">
-    <value>Tick at least one matched app before saving a profile.</value>
+    <value>Tick at least one app with a source before saving a profile.</value>
   </data>
   <data name="Scan_SaveProfile" xml:space="preserve">
     <value>Save profile</value>
@@ -2950,10 +2941,10 @@ Save it only if you wrote it and understand exactly what it does.</value>
     <value>Downloads</value>
   </data>
   <data name="Scan_SelectedNoMatch_One" xml:space="preserve">
-    <value>{0} selected app has no winget match. </value>
+    <value>{0} selected app has no install source. </value>
   </data>
   <data name="Scan_SelectedNoMatch_Other" xml:space="preserve">
-    <value>{0} selected apps have no winget match. </value>
+    <value>{0} selected apps have no install source. </value>
   </data>
   <data name="Scan_AddedApps_One" xml:space="preserve">
     <value>Added {0} app to {1}</value>
@@ -3216,5 +3207,77 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   </data>
   <data name="Install_InstallNow" xml:space="preserve">
     <value>Install now</value>
+  </data>
+  <data name="ScanItem_GitHubProject" xml:space="preserve">
+    <value>GitHub project</value>
+  </data>
+  <data name="ScanItem_GitHubChosen" xml:space="preserve">
+    <value>Chosen by you: github.com/{0}</value>
+  </data>
+  <data name="Scan_NoSourceHint" xml:space="preserve">
+    <value>Apps without an install source: {0}. Use Find source on each row to search winget or GitHub, open the app's website, or add it by hand.</value>
+  </data>
+  <data name="SourceFinder_Title" xml:space="preserve">
+    <value>Find a source</value>
+  </data>
+  <data name="SourceFinder_WhereFrom" xml:space="preserve">
+    <value>Where should CTRL+Z install this app from?</value>
+  </data>
+  <data name="SourceFinder_SearchingGitHub" xml:space="preserve">
+    <value>Searching GitHub…</value>
+  </data>
+  <data name="SourceFinder_GitHubResults" xml:space="preserve">
+    <value>GitHub projects found: {0}. Pick the one that is this app.</value>
+  </data>
+  <data name="SourceFinder_NoGitHubResults" xml:space="preserve">
+    <value>No GitHub projects with that name. Try a shorter name, or paste github.com/owner/project below.</value>
+  </data>
+  <data name="SourceFinder_GitHubLimit" xml:space="preserve">
+    <value>GitHub's search limit was reached. Wait a minute and try again.</value>
+  </data>
+  <data name="SourceFinder_WingetMissing" xml:space="preserve">
+    <value>winget is not available on this PC. Search GitHub instead, or add the app by hand.</value>
+  </data>
+  <data name="SourceFinder_GitHubProject" xml:space="preserve">
+    <value>GitHub project</value>
+  </data>
+  <data name="SourceFinder_EnterGitHubProject" xml:space="preserve">
+    <value>Pick a result or paste github.com/owner/project.</value>
+  </data>
+  <data name="SourceFinder_CheckingRelease" xml:space="preserve">
+    <value>Checking the project's latest release…</value>
+  </data>
+  <data name="SourceFinder_NoWindowsDownload" xml:space="preserve">
+    <value>This project's latest release has no Windows download, so CTRL+Z cannot install it from there.</value>
+  </data>
+  <data name="SourceFinder_NoReleases" xml:space="preserve">
+    <value>Could not read this project's releases: {0}</value>
+  </data>
+  <data name="SourceFinder_UseThis" xml:space="preserve">
+    <value>Use this source</value>
+  </data>
+  <data name="SourceFinder_OpenWebsite" xml:space="preserve">
+    <value>Open website</value>
+  </data>
+  <data name="SourceFinder_OpenWebsiteTip" xml:space="preserve">
+    <value>Open the app's own page to find its download</value>
+  </data>
+  <data name="SourceFinder_AddByHand" xml:space="preserve">
+    <value>Add by hand…</value>
+  </data>
+  <data name="SourceFinder_AddByHandTip" xml:space="preserve">
+    <value>Open Add App with this app's details filled in: a download link, a GitHub project or a file on this PC</value>
+  </data>
+  <data name="AddApp_PrefilledFromScan" xml:space="preserve">
+    <value>Fill in where to download {0} from, then add it.</value>
+  </data>
+  <data name="AddApp_WebsiteNote" xml:space="preserve">
+    <value>Website: {0}</value>
+  </data>
+  <data name="SourceFinder_TabWinget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="SourceFinder_TabGitHub" xml:space="preserve">
+    <value>GitHub</value>
   </data>
 </root>
