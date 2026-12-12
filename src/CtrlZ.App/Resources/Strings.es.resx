@@ -2392,7 +2392,7 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>Analizar este equipo</value>
   </data>
   <data name="Scan_FindInstalledProgramsAndMatch" xml:space="preserve">
-    <value>Encuentre los programas instalados y asócielos con winget para poder reconstruir esta configuración más adelante.</value>
+    <value>Encuentre los programas instalados, asócielos con winget para reconstruir esta configuración más adelante o desinstale lo que no necesite.</value>
   </data>
   <data name="Scan_AllCategories" xml:space="preserve">
     <value>Todas las categorías</value>
@@ -3393,5 +3393,65 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   </data>
   <data name="Readiness_OpenBrowsers" xml:space="preserve">
     <value>Hacer copia en la página Navegadores</value>
+  </data>
+  <data name="Scan_Uninstall" xml:space="preserve">
+    <value>Desinstalar</value>
+  </data>
+  <data name="Scan_UninstallName" xml:space="preserve">
+    <value>Desinstalar {0}</value>
+  </data>
+  <data name="Scan_UninstallTitle" xml:space="preserve">
+    <value>¿Desinstalar {0}?</value>
+  </data>
+  <data name="Scan_UninstallConfirm" xml:space="preserve">
+    <value>Esto abre el desinstalador propio de {0} en su propia ventana. Puede hacerle preguntas. CTRL+Z no puede deshacerlo, pero sus perfiles guardados no cambian, así que puede volver a instalar la aplicación desde allí.</value>
+  </data>
+  <data name="Scan_UninstallConfirmStore" xml:space="preserve">
+    <value>Windows quita {0} y su configuración de su cuenta. CTRL+Z no puede deshacerlo, pero puede volver a instalar la aplicación desde Microsoft Store.</value>
+  </data>
+  <data name="Scan_UninstallStarts" xml:space="preserve">
+    <value>Inicia: {0}</value>
+  </data>
+  <data name="Scan_UninstallNoProgram" xml:space="preserve">
+    <value>Falta el desinstalador de esta aplicación, por lo que CTRL+Z no puede quitarla. Quizás la Configuración de Windows sí pueda.</value>
+  </data>
+  <data name="Scan_UninstallOpenSettings" xml:space="preserve">
+    <value>Abrir Configuración de Windows</value>
+  </data>
+  <data name="Scan_UninstallBusy" xml:space="preserve">
+    <value>CTRL+Z está instalando aplicaciones ahora mismo. Desinstale esta cuando termine.</value>
+  </data>
+  <data name="Scan_UninstallActivity" xml:space="preserve">
+    <value>Desinstalando {0}</value>
+  </data>
+  <data name="Scan_UninstallWaiting" xml:space="preserve">
+    <value>Esperando al desinstalador de {0}. Complételo en su propia ventana.</value>
+  </data>
+  <data name="Scan_UninstallStopWaiting" xml:space="preserve">
+    <value>Dejar de esperar</value>
+  </data>
+  <data name="Scan_UninstallDismiss" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="Scan_UninstallDone" xml:space="preserve">
+    <value>{0} se desinstaló.</value>
+  </data>
+  <data name="Scan_UninstallRestart" xml:space="preserve">
+    <value>{0} se desinstaló. Reinicie Windows para terminar.</value>
+  </data>
+  <data name="Scan_UninstallAlreadyGone" xml:space="preserve">
+    <value>{0} ya estaba desinstalada, así que ya no está en la lista.</value>
+  </data>
+  <data name="Scan_UninstallRefused" xml:space="preserve">
+    <value>{0} no se desinstaló porque Windows no recibió su permiso.</value>
+  </data>
+  <data name="Scan_UninstallStopped" xml:space="preserve">
+    <value>CTRL+Z dejó de esperar a {0}. Su desinstalador no se tocó; vuelva a analizar cuando termine.</value>
+  </data>
+  <data name="Scan_UninstallStillThere" xml:space="preserve">
+    <value>{0} sigue instalada. Su desinstalador se canceló o no pudo terminar. Si aún está trabajando, vuelva a analizar más tarde.</value>
+  </data>
+  <data name="Scan_UninstallFailed" xml:space="preserve">
+    <value>No se pudo desinstalar {0}.</value>
   </data>
 </root>

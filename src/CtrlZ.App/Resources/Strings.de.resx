@@ -2392,7 +2392,7 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
     <value>Diesen PC scannen</value>
   </data>
   <data name="Scan_FindInstalledProgramsAndMatch" xml:space="preserve">
-    <value>Installierte Programme finden und winget zuordnen, damit Sie diese Einrichtung später wiederherstellen können.</value>
+    <value>Installierte Programme finden, winget zuordnen, um diese Einrichtung später wiederherzustellen, oder nicht mehr Benötigtes deinstallieren.</value>
   </data>
   <data name="Scan_AllCategories" xml:space="preserve">
     <value>Alle Kategorien</value>
@@ -3393,5 +3393,65 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   </data>
   <data name="Readiness_OpenBrowsers" xml:space="preserve">
     <value>Auf der Seite „Browser“ sichern</value>
+  </data>
+  <data name="Scan_Uninstall" xml:space="preserve">
+    <value>Deinstallieren</value>
+  </data>
+  <data name="Scan_UninstallName" xml:space="preserve">
+    <value>{0} deinstallieren</value>
+  </data>
+  <data name="Scan_UninstallTitle" xml:space="preserve">
+    <value>{0} deinstallieren?</value>
+  </data>
+  <data name="Scan_UninstallConfirm" xml:space="preserve">
+    <value>Damit wird das eigene Deinstallationsprogramm von {0} in einem eigenen Fenster geöffnet. Es kann Ihnen Fragen stellen. CTRL+Z kann das nicht rückgängig machen, aber Ihre gespeicherten Profile bleiben unverändert, sodass Sie die App von dort wieder installieren können.</value>
+  </data>
+  <data name="Scan_UninstallConfirmStore" xml:space="preserve">
+    <value>Windows entfernt {0} und die zugehörigen Einstellungen aus Ihrem Konto. CTRL+Z kann das nicht rückgängig machen, aber Sie können die App aus dem Microsoft Store wieder installieren.</value>
+  </data>
+  <data name="Scan_UninstallStarts" xml:space="preserve">
+    <value>Startet: {0}</value>
+  </data>
+  <data name="Scan_UninstallNoProgram" xml:space="preserve">
+    <value>Das Deinstallationsprogramm dieser App fehlt, daher kann CTRL+Z sie nicht entfernen. Die Windows-Einstellungen können es eventuell noch.</value>
+  </data>
+  <data name="Scan_UninstallOpenSettings" xml:space="preserve">
+    <value>Windows-Einstellungen öffnen</value>
+  </data>
+  <data name="Scan_UninstallBusy" xml:space="preserve">
+    <value>CTRL+Z installiert gerade Apps. Deinstallieren Sie diese App, wenn das abgeschlossen ist.</value>
+  </data>
+  <data name="Scan_UninstallActivity" xml:space="preserve">
+    <value>{0} wird deinstalliert</value>
+  </data>
+  <data name="Scan_UninstallWaiting" xml:space="preserve">
+    <value>Warten auf das Deinstallationsprogramm von {0}. Schließen Sie es in seinem eigenen Fenster ab.</value>
+  </data>
+  <data name="Scan_UninstallStopWaiting" xml:space="preserve">
+    <value>Nicht mehr warten</value>
+  </data>
+  <data name="Scan_UninstallDismiss" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Scan_UninstallDone" xml:space="preserve">
+    <value>{0} wurde deinstalliert.</value>
+  </data>
+  <data name="Scan_UninstallRestart" xml:space="preserve">
+    <value>{0} wurde deinstalliert. Starten Sie Windows neu, um den Vorgang abzuschließen.</value>
+  </data>
+  <data name="Scan_UninstallAlreadyGone" xml:space="preserve">
+    <value>{0} war bereits deinstalliert und steht jetzt nicht mehr in der Liste.</value>
+  </data>
+  <data name="Scan_UninstallRefused" xml:space="preserve">
+    <value>{0} wurde nicht deinstalliert, weil Windows Ihre Erlaubnis nicht erhalten hat.</value>
+  </data>
+  <data name="Scan_UninstallStopped" xml:space="preserve">
+    <value>CTRL+Z wartet nicht mehr auf {0}. Das Deinstallationsprogramm läuft unverändert weiter; scannen Sie erneut, wenn es fertig ist.</value>
+  </data>
+  <data name="Scan_UninstallStillThere" xml:space="preserve">
+    <value>{0} ist noch installiert. Das Deinstallationsprogramm wurde abgebrochen oder konnte nicht abschließen. Falls es noch arbeitet, scannen Sie später erneut.</value>
+  </data>
+  <data name="Scan_UninstallFailed" xml:space="preserve">
+    <value>{0} konnte nicht deinstalliert werden.</value>
   </data>
 </root>

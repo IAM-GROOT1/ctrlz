@@ -156,6 +156,9 @@ the fresh install) and opens the right page. Open it again with **Settings → W
 - Searchable, filterable lists; filter by **All apps / Matched / Unmatched**, filter by category,
   group by category or source, and multi-select. **Select all** selects every app visible under the
   active filter; **Select matched** is the matched-only shortcut.
+- **Uninstall** an app from the Scan page. CTRL+Z asks first and then starts the app's own
+  uninstaller in its own window: no silent removal, and Windows still asks for permission when it
+  is needed. The app leaves the list once Windows no longer has it, and your profiles do not change.
 - Save **multiple portable profiles** (`Work PC`, `Gaming PC`, …) as human-readable JSON;
   import/export them anywhere. **Export** says what needs attention on the other PC (local
   installers to copy along, post-install commands that stay blocked until reviewed there) and

@@ -16,6 +16,9 @@ public sealed class ScannedApp
     public string? PackageId { get; set; }
     public string? InstallLocation { get; set; }
     public string? UninstallString { get; set; }
+
+    /// <summary>True when the app told Windows not to offer an uninstall.</summary>
+    public bool NoRemove { get; set; }
     public string? IconPath { get; set; }
     public string? RegistryKey { get; set; }
     public bool IsStoreApp { get; set; }

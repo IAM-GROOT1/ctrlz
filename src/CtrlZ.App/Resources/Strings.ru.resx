@@ -2392,7 +2392,7 @@
     <value>Сканировать этот компьютер</value>
   </data>
   <data name="Scan_FindInstalledProgramsAndMatch" xml:space="preserve">
-    <value>Найдите установленные программы и сопоставьте их с winget, чтобы потом восстановить эту конфигурацию.</value>
+    <value>Найдите установленные программы, сопоставьте их с winget, чтобы потом восстановить эту конфигурацию, или удалите ненужное.</value>
   </data>
   <data name="Scan_AllCategories" xml:space="preserve">
     <value>Все категории</value>
@@ -3471,5 +3471,65 @@
   </data>
   <data name="Readiness_OpenBrowsers" xml:space="preserve">
     <value>Сохранить на странице «Браузеры»</value>
+  </data>
+  <data name="Scan_Uninstall" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Scan_UninstallName" xml:space="preserve">
+    <value>Удалить {0}</value>
+  </data>
+  <data name="Scan_UninstallTitle" xml:space="preserve">
+    <value>Удалить {0}?</value>
+  </data>
+  <data name="Scan_UninstallConfirm" xml:space="preserve">
+    <value>Откроется собственная программа удаления {0} в отдельном окне. Она может задать вопросы. CTRL+Z не сможет это отменить, но сохранённые профили не меняются, и приложение можно установить оттуда снова.</value>
+  </data>
+  <data name="Scan_UninstallConfirmStore" xml:space="preserve">
+    <value>Windows удалит {0} и настройки приложения из вашей учётной записи. CTRL+Z не сможет это отменить, но приложение можно снова установить из Microsoft Store.</value>
+  </data>
+  <data name="Scan_UninstallStarts" xml:space="preserve">
+    <value>Запускается: {0}</value>
+  </data>
+  <data name="Scan_UninstallNoProgram" xml:space="preserve">
+    <value>Программа удаления этого приложения отсутствует, поэтому CTRL+Z не может его удалить. Возможно, это получится в параметрах Windows.</value>
+  </data>
+  <data name="Scan_UninstallOpenSettings" xml:space="preserve">
+    <value>Открыть параметры Windows</value>
+  </data>
+  <data name="Scan_UninstallBusy" xml:space="preserve">
+    <value>CTRL+Z сейчас устанавливает приложения. Удалите это приложение, когда установка закончится.</value>
+  </data>
+  <data name="Scan_UninstallActivity" xml:space="preserve">
+    <value>Удаление {0}</value>
+  </data>
+  <data name="Scan_UninstallWaiting" xml:space="preserve">
+    <value>Ожидание программы удаления {0}. Завершите её в отдельном окне.</value>
+  </data>
+  <data name="Scan_UninstallStopWaiting" xml:space="preserve">
+    <value>Не ждать</value>
+  </data>
+  <data name="Scan_UninstallDismiss" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Scan_UninstallDone" xml:space="preserve">
+    <value>{0}: удалено.</value>
+  </data>
+  <data name="Scan_UninstallRestart" xml:space="preserve">
+    <value>{0}: удалено. Перезагрузите Windows, чтобы завершить.</value>
+  </data>
+  <data name="Scan_UninstallAlreadyGone" xml:space="preserve">
+    <value>{0}: уже было удалено и теперь убрано из списка.</value>
+  </data>
+  <data name="Scan_UninstallRefused" xml:space="preserve">
+    <value>{0}: не удалено, потому что Windows не получила ваше разрешение.</value>
+  </data>
+  <data name="Scan_UninstallStopped" xml:space="preserve">
+    <value>CTRL+Z больше не ждёт {0}. Программу удаления никто не трогал; просканируйте снова, когда она закончит.</value>
+  </data>
+  <data name="Scan_UninstallStillThere" xml:space="preserve">
+    <value>{0}: всё ещё установлено. Удаление было отменено или не завершилось. Если оно ещё идёт, просканируйте позже.</value>
+  </data>
+  <data name="Scan_UninstallFailed" xml:space="preserve">
+    <value>Не удалось удалить {0}.</value>
   </data>
 </root>

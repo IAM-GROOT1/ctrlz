@@ -2394,7 +2394,7 @@ Not matched ({0}), add these by hand if you need them:
     <value>Scan this PC</value>
   </data>
   <data name="Scan_FindInstalledProgramsAndMatch" xml:space="preserve">
-    <value>Find installed programs and match them to winget so you can rebuild this setup later.</value>
+    <value>Find installed programs, match them to winget so you can rebuild this setup later, or uninstall what you don't need.</value>
   </data>
   <data name="Scan_AllCategories" xml:space="preserve">
     <value>All categories</value>
@@ -3395,5 +3395,65 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   </data>
   <data name="Readiness_OpenBrowsers" xml:space="preserve">
     <value>Back up on the Browsers page</value>
+  </data>
+  <data name="Scan_Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="Scan_UninstallName" xml:space="preserve">
+    <value>Uninstall {0}</value>
+  </data>
+  <data name="Scan_UninstallTitle" xml:space="preserve">
+    <value>Uninstall {0}?</value>
+  </data>
+  <data name="Scan_UninstallConfirm" xml:space="preserve">
+    <value>This opens {0}'s own uninstaller in its own window. It may ask you questions. CTRL+Z cannot undo it, but your saved profiles do not change, so you can install the app again from there.</value>
+  </data>
+  <data name="Scan_UninstallConfirmStore" xml:space="preserve">
+    <value>Windows removes {0} and its settings from your account. CTRL+Z cannot undo it, but you can install the app again from the Microsoft Store.</value>
+  </data>
+  <data name="Scan_UninstallStarts" xml:space="preserve">
+    <value>Starts: {0}</value>
+  </data>
+  <data name="Scan_UninstallNoProgram" xml:space="preserve">
+    <value>This app's uninstaller is missing, so CTRL+Z cannot remove it. Windows Settings may still be able to.</value>
+  </data>
+  <data name="Scan_UninstallOpenSettings" xml:space="preserve">
+    <value>Open Windows Settings</value>
+  </data>
+  <data name="Scan_UninstallBusy" xml:space="preserve">
+    <value>CTRL+Z is installing apps right now. Uninstall this one when that is done.</value>
+  </data>
+  <data name="Scan_UninstallActivity" xml:space="preserve">
+    <value>Uninstalling {0}</value>
+  </data>
+  <data name="Scan_UninstallWaiting" xml:space="preserve">
+    <value>Waiting for {0}'s uninstaller. Finish it in its own window.</value>
+  </data>
+  <data name="Scan_UninstallStopWaiting" xml:space="preserve">
+    <value>Stop waiting</value>
+  </data>
+  <data name="Scan_UninstallDismiss" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Scan_UninstallDone" xml:space="preserve">
+    <value>{0} is uninstalled.</value>
+  </data>
+  <data name="Scan_UninstallRestart" xml:space="preserve">
+    <value>{0} is uninstalled. Restart Windows to finish.</value>
+  </data>
+  <data name="Scan_UninstallAlreadyGone" xml:space="preserve">
+    <value>{0} was already uninstalled, so it is off the list now.</value>
+  </data>
+  <data name="Scan_UninstallRefused" xml:space="preserve">
+    <value>{0} was not uninstalled, because Windows did not get your permission.</value>
+  </data>
+  <data name="Scan_UninstallStopped" xml:space="preserve">
+    <value>CTRL+Z stopped waiting for {0}. Its uninstaller was left alone; scan again when it is done.</value>
+  </data>
+  <data name="Scan_UninstallStillThere" xml:space="preserve">
+    <value>{0} is still installed. Its uninstaller was cancelled or could not finish. If it is still working, scan again later.</value>
+  </data>
+  <data name="Scan_UninstallFailed" xml:space="preserve">
+    <value>{0} could not be uninstalled.</value>
   </data>
 </root>
