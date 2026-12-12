@@ -3449,9 +3449,6 @@
   <data name="Main_SupportOpensKofi" xml:space="preserve">
     <value>يفتح ko-fi.com في متصفحك</value>
   </data>
-  <data name="Settings_SupportTheProject" xml:space="preserve">
-    <value>ادعم المشروع</value>
-  </data>
   <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
     <value>CTRL+Z مجاني ومفتوح المصدر. إذا وفّر عليك الوقت، يمكنك أن تدعوني إلى فنجان قهوة.</value>
   </data>
@@ -3459,5 +3456,11 @@
     <value>تعذّر فتح صفحة الدعم.
 
 </value>
+  </data>
+  <data name="Settings_SUPPORT" xml:space="preserve">
+    <value>ادعم CTRL+Z</value>
+  </data>
+  <data name="Settings_SupportOnKofi" xml:space="preserve">
+    <value>ادعمني على Ko-fi</value>
   </data>
 </root>

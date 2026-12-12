@@ -3334,9 +3334,6 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Main_SupportOpensKofi" xml:space="preserve">
     <value>Opens ko-fi.com in your browser</value>
   </data>
-  <data name="Settings_SupportTheProject" xml:space="preserve">
-    <value>Support the project</value>
-  </data>
   <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
     <value>CTRL+Z is free and open source. If it saved you time, you can buy me a coffee.</value>
   </data>
@@ -3344,5 +3341,11 @@ Version {0} will not be offered again; a newer release will be offered as usual.
     <value>Could not open the support page.
 
 </value>
+  </data>
+  <data name="Settings_SUPPORT" xml:space="preserve">
+    <value>SUPPORT CTRL+Z</value>
+  </data>
+  <data name="Settings_SupportOnKofi" xml:space="preserve">
+    <value>Support me on Ko-fi</value>
   </data>
 </root>

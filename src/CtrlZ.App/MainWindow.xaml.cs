@@ -7,7 +7,6 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
-using System.Windows.Media.Animation;
 using CtrlZ.App.ViewModels;
 
 namespace CtrlZ.App;
@@ -64,19 +63,7 @@ public partial class MainWindow : Window
     {
         if (e.PropertyName == nameof(MainViewModel.CurrentPage))
         {
-            // Respect "Animation effects" being off in Windows settings: switch pages without a fade.
-            if (!SystemParameters.ClientAreaAnimation)
-            {
-                PageHost.BeginAnimation(OpacityProperty, null);
-                PageHost.Opacity = 1;
-                return;
-            }
-
-            var animation = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
-            {
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-            };
-            PageHost.BeginAnimation(OpacityProperty, animation);
+            Controls.Motion.PlayEnter(PageArea);
         }
     }
 

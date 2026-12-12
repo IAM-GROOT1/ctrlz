@@ -47,6 +47,10 @@
     <sys:String x:Key="Icon.PC">&#xE7F4;</sys:String>
     <sys:String x:Key="Icon.Zip">&#xE8B5;</sys:String>
     <sys:String x:Key="Icon.Alert">&#xE814;</sys:String>
+    <sys:String x:Key="Icon.Rename">&#xE8AC;</sys:String>
+    <!-- Not the glyphs Windows calls Import and Export: those look like the Tab key. -->
+    <sys:String x:Key="Icon.Import">&#xED25;</sys:String>
+    <sys:String x:Key="Icon.Export">&#xE72D;</sys:String>
     <sys:String x:Key="Icon.Heart">&#xEB52;</sys:String>
 
     <Style x:Key="Icon.Glyph" TargetType="TextBlock">

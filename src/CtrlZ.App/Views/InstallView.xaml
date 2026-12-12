@@ -171,7 +171,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ProgressBar Value="{Binding OverallProgress}" Maximum="100" VerticalAlignment="Center" />
+                    <ProgressBar controls:Motion.Value="{Binding OverallProgress}" Maximum="100" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{Binding CountsText}" Style="{StaticResource Text.Caption}"
                                Margin="12,0,0,0" VerticalAlignment="Center" />
                 </Grid>

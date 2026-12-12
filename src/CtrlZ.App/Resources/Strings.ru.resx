@@ -3410,9 +3410,6 @@
   <data name="Main_SupportOpensKofi" xml:space="preserve">
     <value>Откроет ko-fi.com в браузере</value>
   </data>
-  <data name="Settings_SupportTheProject" xml:space="preserve">
-    <value>Поддержать проект</value>
-  </data>
   <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
     <value>CTRL+Z — бесплатная программа с открытым исходным кодом. Если она сэкономила вам время, можете угостить меня кофе.</value>
   </data>
@@ -3420,5 +3417,11 @@
     <value>Не удалось открыть страницу поддержки.
 
 </value>
+  </data>
+  <data name="Settings_SUPPORT" xml:space="preserve">
+    <value>ПОДДЕРЖАТЬ CTRL+Z</value>
+  </data>
+  <data name="Settings_SupportOnKofi" xml:space="preserve">
+    <value>Поддержать на Ko-fi</value>
   </data>
 </root>

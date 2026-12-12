@@ -3332,9 +3332,6 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Main_SupportOpensKofi" xml:space="preserve">
     <value>Abre ko-fi.com en el navegador</value>
   </data>
-  <data name="Settings_SupportTheProject" xml:space="preserve">
-    <value>Apoyar el proyecto</value>
-  </data>
   <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
     <value>CTRL+Z es gratuito y de código abierto. Si le ha ahorrado tiempo, puede invitarme a un café.</value>
   </data>
@@ -3342,5 +3339,11 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>No se pudo abrir la página de apoyo.
 
 </value>
+  </data>
+  <data name="Settings_SUPPORT" xml:space="preserve">
+    <value>APOYAR CTRL+Z</value>
+  </data>
+  <data name="Settings_SupportOnKofi" xml:space="preserve">
+    <value>Apoyar en Ko-fi</value>
   </data>
 </root>

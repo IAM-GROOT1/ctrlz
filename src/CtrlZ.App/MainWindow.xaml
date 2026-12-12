@@ -8,6 +8,7 @@
         xmlns:l="clr-namespace:CtrlZ.App.Localization"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:vm="clr-namespace:CtrlZ.App.ViewModels"
+        xmlns:controls="clr-namespace:CtrlZ.App.Controls"
         Title="CTRL+Z"
         Icon="Assets/ctrlz.ico"
         Width="1180"
@@ -55,24 +56,31 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="NavBorder" Background="{TemplateBinding Background}" CornerRadius="6"
-                                Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-                            <Grid>
-                                <Border x:Name="AccentBar" Width="2" Height="17" CornerRadius="1"
-                                        Background="{DynamicResource Brush.Accent}" HorizontalAlignment="Left"
-                                        Margin="-11,0,0,0" Visibility="Collapsed" />
-                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"
-                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
-                            </Grid>
-                        </Border>
+                        <Grid x:Name="NavRoot">
+                            <Border x:Name="Hover" Background="{DynamicResource Brush.SurfaceHover}" CornerRadius="6" Opacity="0" />
+                            <Border x:Name="Chosen" Background="{DynamicResource Brush.Selected}" CornerRadius="6" Opacity="0" />
+                            <Border x:Name="NavBorder" Background="{TemplateBinding Background}" CornerRadius="6"
+                                    Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                                <Grid>
+                                    <Border x:Name="AccentBar" Width="2" Height="17" CornerRadius="1"
+                                            Background="{DynamicResource Brush.Accent}" HorizontalAlignment="Left"
+                                            Margin="-11,0,0,0" Opacity="0" />
+                                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+                                <Setter TargetName="Hover" Property="controls:Motion.Shown" Value="True" />
                                 <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
                             </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="NavRoot" Property="controls:Motion.Pressed" Value="True" />
+                            </Trigger>
                             <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                <Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource Brush.Selected}" />
-                                <Setter TargetName="AccentBar" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Chosen" Property="controls:Motion.Shown" Value="True" />
+                                <Setter TargetName="AccentBar" Property="controls:Motion.Shown" Value="True" />
                                 <Setter Property="Foreground" Value="{DynamicResource Brush.SelectedText}" />
                             </DataTrigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
@@ -226,7 +234,7 @@
         </Grid>
 
         <!-- page -->
-        <Grid Grid.Row="1" Grid.Column="1" Margin="28,18,28,20">
+        <Grid x:Name="PageArea" Grid.Row="1" Grid.Column="1" Margin="28,18,28,20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -236,7 +244,7 @@
                 <TextBlock Text="{Binding CurrentPage.Subtitle}" Style="{StaticResource Text.PageSubtitle}"
                            MaxWidth="820" HorizontalAlignment="Left" />
             </StackPanel>
-            <ContentControl x:Name="PageHost" Grid.Row="1" Content="{Binding CurrentPage}"
+            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}"
                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </Grid>
     </Grid>
