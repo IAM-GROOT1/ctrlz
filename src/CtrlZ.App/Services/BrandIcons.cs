@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows.Media;
+using CtrlZ.Core.Services;
 
 namespace CtrlZ.App.Services;
 
@@ -87,8 +88,21 @@ public static partial class BrandIcons
             return string.Empty;
         }
 
+        // Names can come from other programs (registry, imported profiles). Broken UTF-16 makes
+        // Normalize throw, so it is replaced first; an icon lookup must never close the app (#92).
+        text = RegistryText.ReplaceLoneSurrogates(text);
+        string folded;
+        try
+        {
+            folded = text.Normalize(NormalizationForm.FormKD);
+        }
+        catch (ArgumentException)
+        {
+            folded = text;
+        }
+
         var builder = new StringBuilder(text.Length);
-        foreach (var c in text.Normalize(NormalizationForm.FormKD).ToLowerInvariant())
+        foreach (var c in folded.ToLowerInvariant())
         {
             if (c is >= 'a' and <= 'z' or >= '0' and <= '9' or '+')
             {
