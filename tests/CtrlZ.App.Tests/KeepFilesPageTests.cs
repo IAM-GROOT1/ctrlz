@@ -11,6 +11,7 @@ using Xunit;
 namespace CtrlZ.App.Tests;
 
 /// <summary>The three steps of the Ready to wipe page.</summary>
+[Collection(nameof(DataFolderCollection))]
 public class KeepFilesPageTests
 {
     private const long Gb = 1024L * 1024 * 1024;

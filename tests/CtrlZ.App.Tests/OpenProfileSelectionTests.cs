@@ -12,6 +12,7 @@ namespace CtrlZ.App.Tests;
 /// The Profile box in My Apps must name the profile whose apps are listed. It once kept the
 /// previous one after a new profile was made, so Delete would have removed the wrong profile.
 /// </summary>
+[Collection(nameof(DataFolderCollection))]
 public class OpenProfileSelectionTests
 {
     [Fact]
