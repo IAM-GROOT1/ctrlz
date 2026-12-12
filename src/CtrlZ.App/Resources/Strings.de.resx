@@ -3191,4 +3191,28 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>Nach der Neuinstallation von Windows: eine CTRL+Z-Ordnerkopie auf diesen PC zurückkopieren</value>
   </data>
+  <data name="Catalog_Install" xml:space="preserve">
+    <value>Installieren</value>
+  </data>
+  <data name="Catalog_InstallNameNow" xml:space="preserve">
+    <value>{0} jetzt installieren</value>
+  </data>
+  <data name="Catalog_InstallNowTooltip" xml:space="preserve">
+    <value>Jetzt installieren, ohne es einem Profil hinzuzufügen</value>
+  </data>
+  <data name="Catalog_InstallSelectedNow" xml:space="preserve">
+    <value>Jetzt installieren</value>
+  </data>
+  <data name="Catalog_InstallNowSessionName" xml:space="preserve">
+    <value>Aus dem Katalog installiert</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedTitle" xml:space="preserve">
+    <value>Unfertige Installation ersetzen?</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
+    <value>Eine frühere Installation ist nicht abgeschlossen. Stattdessen jetzt diese Apps installieren? Die unfertige Warteschlange wird ersetzt; ihre Apps bleiben in Ihrem Profil.</value>
+  </data>
+  <data name="Install_InstallNow" xml:space="preserve">
+    <value>Jetzt installieren</value>
+  </data>
 </root>

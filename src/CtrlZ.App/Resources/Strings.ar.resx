@@ -3308,4 +3308,28 @@
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>بعد إعادة تثبيت Windows: انسخ نسخة مجلدات CTRL+Z إلى هذا الكمبيوتر</value>
   </data>
+  <data name="Catalog_Install" xml:space="preserve">
+    <value>تثبيت</value>
+  </data>
+  <data name="Catalog_InstallNameNow" xml:space="preserve">
+    <value>تثبيت {0} الآن</value>
+  </data>
+  <data name="Catalog_InstallNowTooltip" xml:space="preserve">
+    <value>تثبيته الآن دون إضافته إلى ملف تعريف</value>
+  </data>
+  <data name="Catalog_InstallSelectedNow" xml:space="preserve">
+    <value>تثبيت الآن</value>
+  </data>
+  <data name="Catalog_InstallNowSessionName" xml:space="preserve">
+    <value>مثبّت من الكتالوج</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedTitle" xml:space="preserve">
+    <value>استبدال التثبيت غير المكتمل؟</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
+    <value>لم يكتمل تثبيت سابق. هل تريد تثبيت هذه التطبيقات الآن بدلاً منه؟ سيتم استبدال قائمة الانتظار غير المكتملة، وتبقى تطبيقاتها في ملف التعريف.</value>
+  </data>
+  <data name="Install_InstallNow" xml:space="preserve">
+    <value>تثبيت الآن</value>
+  </data>
 </root>

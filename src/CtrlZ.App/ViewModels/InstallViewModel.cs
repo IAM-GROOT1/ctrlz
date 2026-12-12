@@ -222,6 +222,65 @@ public sealed partial class InstallViewModel : PageViewModelBase
         await RunStateAsync(state, retryFailed: state.FailedCount > 0);
     }
 
+    /// <summary>
+    /// Installs these apps right away, without adding them to a profile (the Catalog's "Install now").
+    /// They run as their own install session, with the same preview, administrator and command checks
+    /// as any other run.
+    /// </summary>
+    public async Task InstallNowAsync(IReadOnlyList<AppEntry> apps, string sessionName)
+    {
+        ArgumentNullException.ThrowIfNull(apps);
+        if (apps.Count == 0)
+        {
+            return;
+        }
+
+        if (IsInstalling || _starting)
+        {
+            _dialogs.Info(Loc.Get("Install_AnotherCTRLZInstallIs"));
+            return;
+        }
+
+        if (!_activated)
+        {
+            await ActivateAsync();
+        }
+
+        if (_state is { HasUnfinishedWork: true } &&
+            !_dialogs.Confirm(Loc.Get("Install_ReplaceUnfinishedTitle"),
+                Loc.Get("Install_ReplaceUnfinishedMessage"),
+                Loc.Get("Install_InstallNow"), Loc.Get("Install_Cancel")))
+        {
+            return;
+        }
+
+        var profile = new AppProfile
+        {
+            Name = sessionName,
+            Apps = apps.Select(app => app.Clone()).ToList()
+        };
+        var previous = _state;
+        var state = _services.InstallEngine.CreateState(profile, null);
+        _state = state;
+        ProfileName = profile.Name;
+        BuildRowsFromState(state);
+        UpdateCounts();
+
+        if (_services.State.Settings.ShowInstallPreview &&
+            !_dialogs.ShowInstallPreview(_services, profile))
+        {
+            DiscardUnstartedSession(previous);
+            return;
+        }
+
+        if (!await EnsureElevationAsync(state))
+        {
+            return;
+        }
+
+        await RunStateAsync(state, retryFailed: false);
+    }
+
     [RelayCommand]
     private async Task RetryFailedAsync()
     {

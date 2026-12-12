@@ -3269,4 +3269,28 @@
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>После переустановки Windows: скопировать копию папок CTRL+Z обратно на этот компьютер</value>
   </data>
+  <data name="Catalog_Install" xml:space="preserve">
+    <value>Установить</value>
+  </data>
+  <data name="Catalog_InstallNameNow" xml:space="preserve">
+    <value>Установить {0} сейчас</value>
+  </data>
+  <data name="Catalog_InstallNowTooltip" xml:space="preserve">
+    <value>Установить сейчас, не добавляя в профиль</value>
+  </data>
+  <data name="Catalog_InstallSelectedNow" xml:space="preserve">
+    <value>Установить сейчас</value>
+  </data>
+  <data name="Catalog_InstallNowSessionName" xml:space="preserve">
+    <value>Установлено из каталога</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedTitle" xml:space="preserve">
+    <value>Заменить незавершённую установку?</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
+    <value>Предыдущая установка не завершена. Установить эти приложения вместо неё? Незавершённая очередь будет заменена; её приложения останутся в профиле.</value>
+  </data>
+  <data name="Install_InstallNow" xml:space="preserve">
+    <value>Установить сейчас</value>
+  </data>
 </root>

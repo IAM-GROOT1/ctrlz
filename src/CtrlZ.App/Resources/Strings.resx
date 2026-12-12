@@ -3193,4 +3193,28 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>After reinstalling Windows: copy a CTRL+Z folder copy back into this PC</value>
   </data>
+  <data name="Catalog_Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Catalog_InstallNameNow" xml:space="preserve">
+    <value>Install {0} now</value>
+  </data>
+  <data name="Catalog_InstallNowTooltip" xml:space="preserve">
+    <value>Install it now, without adding it to a profile</value>
+  </data>
+  <data name="Catalog_InstallSelectedNow" xml:space="preserve">
+    <value>Install now</value>
+  </data>
+  <data name="Catalog_InstallNowSessionName" xml:space="preserve">
+    <value>Installed from the catalog</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedTitle" xml:space="preserve">
+    <value>Replace the unfinished install?</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
+    <value>A previous install is not finished. Install these apps now instead? The unfinished queue is replaced; its apps stay in your profile.</value>
+  </data>
+  <data name="Install_InstallNow" xml:space="preserve">
+    <value>Install now</value>
+  </data>
 </root>

@@ -3191,4 +3191,28 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>Después de reinstalar Windows: copie una copia de carpetas de CTRL+Z de vuelta a este equipo</value>
   </data>
+  <data name="Catalog_Install" xml:space="preserve">
+    <value>Instalar</value>
+  </data>
+  <data name="Catalog_InstallNameNow" xml:space="preserve">
+    <value>Instalar {0} ahora</value>
+  </data>
+  <data name="Catalog_InstallNowTooltip" xml:space="preserve">
+    <value>Instalarlo ahora, sin añadirlo a un perfil</value>
+  </data>
+  <data name="Catalog_InstallSelectedNow" xml:space="preserve">
+    <value>Instalar ahora</value>
+  </data>
+  <data name="Catalog_InstallNowSessionName" xml:space="preserve">
+    <value>Instalado desde el catálogo</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedTitle" xml:space="preserve">
+    <value>¿Reemplazar la instalación sin terminar?</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
+    <value>Una instalación anterior no ha terminado. ¿Instalar estas aplicaciones ahora en su lugar? La cola sin terminar se reemplaza; sus aplicaciones siguen en tu perfil.</value>
+  </data>
+  <data name="Install_InstallNow" xml:space="preserve">
+    <value>Instalar ahora</value>
+  </data>
 </root>
