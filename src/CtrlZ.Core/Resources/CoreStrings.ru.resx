@@ -1502,4 +1502,7 @@
   <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
     <value>Проект GitHub из собственной ссылки приложения: github.com/{0}</value>
   </data>
+  <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
+    <value>winget недоступен, поэтому CTRL+Z установит {0} (версия {1}) из открытого каталога winget.</value>
+  </data>
 </root>

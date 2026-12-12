@@ -1513,4 +1513,7 @@
   <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
     <value>مشروع GitHub من رابط التطبيق نفسه: github.com/{0}</value>
   </data>
+  <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
+    <value>winget غير متوفر، لذلك سيثبّت CTRL+Z الحزمة {0} (الإصدار {1}) من كتالوج winget العام.</value>
+  </data>
 </root>

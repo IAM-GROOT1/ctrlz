@@ -1497,4 +1497,7 @@
   <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
     <value>GitHub project from the app's own link: github.com/{0}</value>
   </data>
+  <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
+    <value>winget is not available, so CTRL+Z installs {0} (version {1}) from winget’s public catalog.</value>
+  </data>
 </root>

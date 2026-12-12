@@ -4,8 +4,10 @@
 using CtrlZ.Core.Localization;
 using System.Security.Cryptography.X509Certificates;
 using CtrlZ.Core.Infrastructure;
+using CtrlZ.Core.Install;
 using CtrlZ.Core.Models;
 using CtrlZ.Core.Services;
+using CtrlZ.Core.WingetData;
 
 namespace CtrlZ.Core.Safety;
 
@@ -14,7 +16,8 @@ namespace CtrlZ.Core.Safety;
 /// <para>
 /// winget ids are resolved through a search, GitHub assets through the release API, direct
 /// URLs through a HEAD request and local files through an existence and signature check.
-/// Nothing is downloaded to disk, no installer is run, and the profile is never modified.
+/// Without winget, ids are looked up in winget's public catalog, as the install does.
+/// No installer is downloaded or run, and the profile is never modified.
 /// The network calls are read-only lookups, so a dry run can be slower but can never install.
 /// </para>
 /// </summary>
@@ -27,19 +30,27 @@ public sealed class DryRunRunner
     private readonly Func<string, CancellationToken, Task<long?>> _head;
     private readonly Func<string, bool> _fileExists;
     private readonly Func<string, bool?> _isSigned;
+    private readonly Func<CancellationToken, Task<bool>>? _wingetAvailable;
+    private readonly Func<string, CancellationToken, Task<WingetManifest?>>? _findInCatalog;
 
+    /// <param name="wingetAvailable">Says whether winget works on this PC; null assumes it does.</param>
+    /// <param name="findInCatalog">Looks an id up in winget's public catalog, for PCs without winget.</param>
     public DryRunRunner(
         Func<string, CancellationToken, Task<IReadOnlyList<WingetPackage>>> searchWinget,
         Func<string, CancellationToken, Task<GitHubRelease>> latestRelease,
         Func<string, CancellationToken, Task<long?>> head,
         Func<string, bool>? fileExists = null,
-        Func<string, bool?>? isSigned = null)
+        Func<string, bool?>? isSigned = null,
+        Func<CancellationToken, Task<bool>>? wingetAvailable = null,
+        Func<string, CancellationToken, Task<WingetManifest?>>? findInCatalog = null)
     {
         _searchWinget = searchWinget;
         _latestRelease = latestRelease;
         _head = head;
         _fileExists = fileExists ?? SafeFileExists;
         _isSigned = isSigned ?? ProbeSignature;
+        _wingetAvailable = wingetAvailable;
+        _findInCatalog = findInCatalog;
     }
 
     public async Task<DryRunReport> RunAsync(
@@ -103,6 +114,14 @@ public sealed class DryRunRunner
             return Result(item, PlanCheckStatus.Failed, CoreText.Get("DryRunRunner_NoWingetPackageIdIs"));
         }
 
+        if (_wingetAvailable is not null && !await _wingetAvailable(cancellationToken).ConfigureAwait(false))
+        {
+            // Store products are not in the public catalog: only winget can install them.
+            return _findInCatalog is null || WingetSourceInstaller.IsStoreProduct(app)
+                ? Result(item, PlanCheckStatus.Failed, CoreText.Get("WingetSourceInstaller_WingetIsNotAvailableInstall"))
+                : await CheckCatalogAsync(item, app.PackageId, cancellationToken).ConfigureAwait(false);
+        }
+
         var found = await _searchWinget(app.PackageId, cancellationToken).ConfigureAwait(false);
         var exact = found.FirstOrDefault(candidate =>
             string.Equals(candidate.Id, app.PackageId, StringComparison.OrdinalIgnoreCase));
@@ -121,6 +140,21 @@ public sealed class DryRunRunner
             : CoreText.Format("DryRunRunner_WingetResolvesVersion", exact.Id, version);
 
         return Result(item, PlanCheckStatus.Ready, message);
+    }
+
+    /// <summary>The same lookup the install does when winget is missing.</summary>
+    private async Task<DryRunItem> CheckCatalogAsync(InstallPlanItem item, string packageId, CancellationToken cancellationToken)
+    {
+        var manifest = await _findInCatalog!(packageId, cancellationToken).ConfigureAwait(false);
+        if (manifest is null)
+        {
+            return Result(item, PlanCheckStatus.Failed, CoreText.Format("WingetDirect_NotInCatalog", packageId));
+        }
+
+        return manifest.Choose() is null
+            ? Result(item, PlanCheckStatus.Failed, CoreText.Get("WingetDirect_NoUsableInstaller"))
+            : Result(item, PlanCheckStatus.Ready,
+                CoreText.Format("DryRunRunner_CatalogResolvesVersion", manifest.PackageId, manifest.Version));
     }
 
     private async Task<DryRunItem> CheckGitHubAsync(InstallPlanItem item, AppEntry app, CancellationToken cancellationToken)
