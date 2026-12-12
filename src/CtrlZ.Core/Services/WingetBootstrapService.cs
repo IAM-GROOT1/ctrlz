@@ -107,8 +107,7 @@ public sealed partial class WingetBootstrapService
             if (result.ExitCode != 0)
             {
                 throw new WingetBootstrapException(
-                    "App Installer could not be registered. Install it manually from https://aka.ms/getwinget, then retry. " +
-                    LastError(result));
+                    $"App Installer could not be set up ({ShortReason(ErrorText(result))}). Install it from https://aka.ms/getwinget, then retry.");
             }
 
             _winget.ResetDiscovery();
@@ -159,10 +158,47 @@ public sealed partial class WingetBootstrapService
         return true;
     }
 
-    private static string LastError(ProcessResult result)
+    private static string ErrorText(ProcessResult result) =>
+        string.IsNullOrWhiteSpace(result.StandardError) ? result.StandardOutput : result.StandardError;
+
+    /// <summary>
+    /// Turns PowerShell's multi-line Add-AppxPackage error into one short reason for the live log,
+    /// e.g. "error 0x80073CF3: it needs Microsoft.WindowsAppRuntime.1.8, which is missing".
+    /// </summary>
+    internal static string ShortReason(string? text)
     {
-        var text = string.IsNullOrWhiteSpace(result.StandardError) ? result.StandardOutput : result.StandardError;
-        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return string.Join(' ', lines.TakeLast(3));
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return "no details";
+        }
+
+        // PowerShell wraps long lines at the console width; join them before searching.
+        var joined = string.Join(' ', text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        var hresult = HResultRegex().Match(joined);
+        var framework = FrameworkRegex().Match(joined);
+        if (hresult.Success)
+        {
+            var code = "error " + hresult.Groups[1].Value.ToUpperInvariant().Replace("0X", "0x");
+            return framework.Success
+                ? $"{code}: it needs {framework.Groups[1].Value}, which is missing"
+                : code;
+        }
+
+        var first = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .FirstOrDefault(line => !line.StartsWith('+') && !line.StartsWith("At line", StringComparison.OrdinalIgnoreCase))
+            ?? "no details";
+        var colon = first.IndexOf(" : ", StringComparison.Ordinal);
+        if (colon > 0 && colon < 40)
+        {
+            first = first[(colon + 3)..];
+        }
+
+        return first.Length <= 160 ? first.TrimEnd('.') : first[..157] + "...";
     }
+
+    [GeneratedRegex(@"HRESULT:?\s*(0x[0-9A-Fa-f]{8})")]
+    private static partial Regex HResultRegex();
+
+    [GeneratedRegex(@"framework\s+""([^""]+)""", RegexOptions.IgnoreCase)]
+    private static partial Regex FrameworkRegex();
 }
