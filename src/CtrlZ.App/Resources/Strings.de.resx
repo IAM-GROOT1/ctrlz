@@ -3419,7 +3419,7 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
     <value>Windows-Einstellungen öffnen</value>
   </data>
   <data name="Scan_UninstallBusy" xml:space="preserve">
-    <value>CTRL+Z installiert gerade Apps. Deinstallieren Sie diese App, wenn das abgeschlossen ist.</value>
+    <value>CTRL+Z installiert gerade Apps. Versuchen Sie es erneut, wenn das abgeschlossen ist.</value>
   </data>
   <data name="Scan_UninstallActivity" xml:space="preserve">
     <value>{0} wird deinstalliert</value>
@@ -3453,5 +3453,50 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   </data>
   <data name="Scan_UninstallFailed" xml:space="preserve">
     <value>{0} konnte nicht deinstalliert werden.</value>
+  </data>
+  <data name="Scan_BulkButton" xml:space="preserve">
+    <value>Auswahl deinstallieren…</value>
+  </data>
+  <data name="Scan_BulkTitle_One" xml:space="preserve">
+    <value>{0} App deinstallieren?</value>
+  </data>
+  <data name="Scan_BulkTitle_Other" xml:space="preserve">
+    <value>{0} Apps deinstallieren?</value>
+  </data>
+  <data name="Scan_BulkConfirm" xml:space="preserve">
+    <value>CTRL+Z öffnet nacheinander das eigene Deinstallationsprogramm jeder App. Schließen Sie eines ab, öffnet sich das nächste. Windows fragt eventuell jedes Mal nach Ihrer Erlaubnis. CTRL+Z kann das nicht rückgängig machen, aber Ihre gespeicherten Profile bleiben unverändert.</value>
+  </data>
+  <data name="Scan_BulkStore" xml:space="preserve">
+    <value>Apps aus dem Microsoft Store werden sofort entfernt, zusammen mit ihren Einstellungen.</value>
+  </data>
+  <data name="Scan_BulkWillGo" xml:space="preserve">
+    <value>Wird deinstalliert:</value>
+  </data>
+  <data name="Scan_BulkLeftOut" xml:space="preserve">
+    <value>Ausgelassen, weil CTRL+Z sie nicht deinstallieren kann:</value>
+  </data>
+  <data name="Scan_BulkNothing" xml:space="preserve">
+    <value>CTRL+Z kann keine der ausgewählten Apps deinstallieren. Die Windows-Einstellungen können es eventuell noch.</value>
+  </data>
+  <data name="Scan_BulkActivity" xml:space="preserve">
+    <value>Ausgewählte Apps werden deinstalliert</value>
+  </data>
+  <data name="Scan_BulkStep" xml:space="preserve">
+    <value>{0} von {1} · {2}</value>
+  </data>
+  <data name="Scan_BulkStop" xml:space="preserve">
+    <value>Hier anhalten</value>
+  </data>
+  <data name="Scan_BulkDone" xml:space="preserve">
+    <value>Deinstalliert: {0} von {1}.</value>
+  </data>
+  <data name="Scan_BulkStopped" xml:space="preserve">
+    <value>Sie haben den Rest angehalten. Ein geöffnetes Deinstallationsprogramm läuft unverändert weiter.</value>
+  </data>
+  <data name="Scan_BulkLeft" xml:space="preserve">
+    <value>Noch installiert: {0}. Falls ein Deinstallationsprogramm noch arbeitet, scannen Sie später erneut.</value>
+  </data>
+  <data name="Scan_BulkRestart" xml:space="preserve">
+    <value>Starten Sie Windows neu, um den Vorgang abzuschließen.</value>
   </data>
 </root>

@@ -3536,7 +3536,7 @@
     <value>فتح إعدادات ويندوز</value>
   </data>
   <data name="Scan_UninstallBusy" xml:space="preserve">
-    <value>يثبّت CTRL+Z التطبيقات الآن. أزل هذا التطبيق بعد انتهاء ذلك.</value>
+    <value>يثبّت CTRL+Z تطبيقات الآن. حاول مرة أخرى عند الانتهاء.</value>
   </data>
   <data name="Scan_UninstallActivity" xml:space="preserve">
     <value>إزالة {0}</value>
@@ -3570,5 +3570,50 @@
   </data>
   <data name="Scan_UninstallFailed" xml:space="preserve">
     <value>تعذّرت إزالة {0}.</value>
+  </data>
+  <data name="Scan_BulkButton" xml:space="preserve">
+    <value>إزالة المحدد…</value>
+  </data>
+  <data name="Scan_BulkTitle_One" xml:space="preserve">
+    <value>هل تريد إزالة التطبيقات ({0})؟</value>
+  </data>
+  <data name="Scan_BulkTitle_Other" xml:space="preserve">
+    <value>هل تريد إزالة التطبيقات ({0})؟</value>
+  </data>
+  <data name="Scan_BulkConfirm" xml:space="preserve">
+    <value>يفتح CTRL+Z برنامج الإزالة الخاص بكل تطبيق، واحدًا تلو الآخر. عند إنهاء أحدها يُفتح التالي. قد يطلب Windows إذنك في كل مرة. لا يستطيع CTRL+Z التراجع عن ذلك، لكن ملفات التعريف المحفوظة لا تتغير.</value>
+  </data>
+  <data name="Scan_BulkStore" xml:space="preserve">
+    <value>تُزال تطبيقات Microsoft Store فورًا مع إعداداتها.</value>
+  </data>
+  <data name="Scan_BulkWillGo" xml:space="preserve">
+    <value>ستتم إزالة:</value>
+  </data>
+  <data name="Scan_BulkLeftOut" xml:space="preserve">
+    <value>مستبعدة لأن CTRL+Z لا يستطيع إزالتها:</value>
+  </data>
+  <data name="Scan_BulkNothing" xml:space="preserve">
+    <value>لا يستطيع CTRL+Z إزالة أي من التطبيقات المحددة. قد تتمكن إعدادات Windows من ذلك.</value>
+  </data>
+  <data name="Scan_BulkActivity" xml:space="preserve">
+    <value>جارٍ إزالة التطبيقات المحددة</value>
+  </data>
+  <data name="Scan_BulkStep" xml:space="preserve">
+    <value>{0} من {1} · {2}</value>
+  </data>
+  <data name="Scan_BulkStop" xml:space="preserve">
+    <value>توقف هنا</value>
+  </data>
+  <data name="Scan_BulkDone" xml:space="preserve">
+    <value>تمت الإزالة: {0} من {1}.</value>
+  </data>
+  <data name="Scan_BulkStopped" xml:space="preserve">
+    <value>أوقفت الباقي. تُرك برنامج الإزالة المفتوح كما هو.</value>
+  </data>
+  <data name="Scan_BulkLeft" xml:space="preserve">
+    <value>ما زالت مثبّتة: {0}. إذا كان أحد برامج الإزالة لا يزال يعمل، فأعد الفحص لاحقًا.</value>
+  </data>
+  <data name="Scan_BulkRestart" xml:space="preserve">
+    <value>أعد تشغيل Windows لإكمال العملية.</value>
   </data>
 </root>

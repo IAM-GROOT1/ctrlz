@@ -3419,7 +3419,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Abrir Configuración de Windows</value>
   </data>
   <data name="Scan_UninstallBusy" xml:space="preserve">
-    <value>CTRL+Z está instalando aplicaciones ahora mismo. Desinstale esta cuando termine.</value>
+    <value>CTRL+Z está instalando aplicaciones en este momento. Vuelva a intentarlo cuando termine.</value>
   </data>
   <data name="Scan_UninstallActivity" xml:space="preserve">
     <value>Desinstalando {0}</value>
@@ -3453,5 +3453,50 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   </data>
   <data name="Scan_UninstallFailed" xml:space="preserve">
     <value>No se pudo desinstalar {0}.</value>
+  </data>
+  <data name="Scan_BulkButton" xml:space="preserve">
+    <value>Desinstalar selección…</value>
+  </data>
+  <data name="Scan_BulkTitle_One" xml:space="preserve">
+    <value>¿Desinstalar {0} aplicación?</value>
+  </data>
+  <data name="Scan_BulkTitle_Other" xml:space="preserve">
+    <value>¿Desinstalar {0} aplicaciones?</value>
+  </data>
+  <data name="Scan_BulkConfirm" xml:space="preserve">
+    <value>CTRL+Z abre el desinstalador propio de cada aplicación, uno tras otro. Al terminar uno, se abre el siguiente. Es posible que Windows le pida permiso cada vez. CTRL+Z no puede deshacerlo, pero sus perfiles guardados no cambian.</value>
+  </data>
+  <data name="Scan_BulkStore" xml:space="preserve">
+    <value>Las aplicaciones de Microsoft Store se quitan de inmediato, junto con su configuración.</value>
+  </data>
+  <data name="Scan_BulkWillGo" xml:space="preserve">
+    <value>Se desinstalará:</value>
+  </data>
+  <data name="Scan_BulkLeftOut" xml:space="preserve">
+    <value>Se omiten porque CTRL+Z no puede desinstalarlas:</value>
+  </data>
+  <data name="Scan_BulkNothing" xml:space="preserve">
+    <value>CTRL+Z no puede desinstalar ninguna de las aplicaciones seleccionadas. Quizá la Configuración de Windows sí pueda.</value>
+  </data>
+  <data name="Scan_BulkActivity" xml:space="preserve">
+    <value>Desinstalando las aplicaciones seleccionadas</value>
+  </data>
+  <data name="Scan_BulkStep" xml:space="preserve">
+    <value>{0} de {1} · {2}</value>
+  </data>
+  <data name="Scan_BulkStop" xml:space="preserve">
+    <value>Parar aquí</value>
+  </data>
+  <data name="Scan_BulkDone" xml:space="preserve">
+    <value>Desinstaladas: {0} de {1}.</value>
+  </data>
+  <data name="Scan_BulkStopped" xml:space="preserve">
+    <value>Ha detenido el resto. El desinstalador que estaba abierto no se ha tocado.</value>
+  </data>
+  <data name="Scan_BulkLeft" xml:space="preserve">
+    <value>Siguen instaladas: {0}. Si algún desinstalador sigue trabajando, vuelva a analizar más tarde.</value>
+  </data>
+  <data name="Scan_BulkRestart" xml:space="preserve">
+    <value>Reinicie Windows para terminar.</value>
   </data>
 </root>

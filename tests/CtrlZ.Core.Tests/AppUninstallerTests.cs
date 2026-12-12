@@ -130,6 +130,35 @@ public class AppUninstallerTests
     }
 
     [Fact]
+    public async Task Stopping_at_the_goodbye_page_still_counts_as_removed()
+    {
+        using var stop = new CancellationTokenSource(1000);
+        var windows = new FakeWindows { Ticks = [new([(100, 1)], Listed: false)] };
+        var uninstaller = new AppUninstaller(windows, NullAppLog.Instance, TimeSpan.FromMilliseconds(400));
+        var plan = new UninstallPlan("App", false, new UninstallCommand(@"C:\App\remove.exe", "", false), null, Key);
+        Assert.Equal(UninstallOutcome.Removed, (await uninstaller.RunAsync(plan, stop.Token)).Outcome);
+    }
+
+    [Fact]
+    public async Task In_a_row_an_app_that_is_already_gone_counts_and_a_broken_one_does_not_throw()
+    {
+        var gone = new AppUninstaller(new FakeWindows { Ticks = [new([], Listed: false)] }, NullAppLog.Instance);
+        Assert.True((await gone.RunNextAsync(App())).IsRemoved);
+
+        // No ticks at all: reading the entry throws.
+        var broken = new AppUninstaller(new FakeWindows(), NullAppLog.Instance);
+        Assert.Equal(UninstallOutcome.Failed, (await broken.RunNextAsync(App())).Outcome);
+    }
+
+    [Fact]
+    public async Task In_a_row_a_cancelled_app_is_reported_and_can_be_followed_by_the_next()
+    {
+        var windows = new FakeWindows { Ticks = [new([(100, 1)], Listed: true), new([(100, 1)], Listed: true), new([], Listed: true)] };
+        var uninstaller = new AppUninstaller(windows, NullAppLog.Instance, TimeSpan.FromMilliseconds(1));
+        Assert.Equal(UninstallOutcome.StillInstalled, (await uninstaller.RunNextAsync(App())).Outcome);
+    }
+
+    [Fact]
     public void An_app_removed_since_the_scan_is_noticed()
     {
         var plan = new AppUninstaller(new FakeWindows { Ticks = [new([], Listed: false)] }, NullAppLog.Instance).Prepare(App());

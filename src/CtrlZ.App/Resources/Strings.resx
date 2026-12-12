@@ -3421,7 +3421,7 @@ Version {0} will not be offered again; a newer release will be offered as usual.
     <value>Open Windows Settings</value>
   </data>
   <data name="Scan_UninstallBusy" xml:space="preserve">
-    <value>CTRL+Z is installing apps right now. Uninstall this one when that is done.</value>
+    <value>CTRL+Z is installing apps right now. Try again when that is done.</value>
   </data>
   <data name="Scan_UninstallActivity" xml:space="preserve">
     <value>Uninstalling {0}</value>
@@ -3455,5 +3455,50 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   </data>
   <data name="Scan_UninstallFailed" xml:space="preserve">
     <value>{0} could not be uninstalled.</value>
+  </data>
+  <data name="Scan_BulkButton" xml:space="preserve">
+    <value>Uninstall selected…</value>
+  </data>
+  <data name="Scan_BulkTitle_One" xml:space="preserve">
+    <value>Uninstall {0} app?</value>
+  </data>
+  <data name="Scan_BulkTitle_Other" xml:space="preserve">
+    <value>Uninstall {0} apps?</value>
+  </data>
+  <data name="Scan_BulkConfirm" xml:space="preserve">
+    <value>CTRL+Z opens each app's own uninstaller, one after another. Finish one and the next one opens. Windows may ask for your permission each time. CTRL+Z cannot undo this, but your saved profiles do not change.</value>
+  </data>
+  <data name="Scan_BulkStore" xml:space="preserve">
+    <value>Microsoft Store apps are removed right away, together with their settings.</value>
+  </data>
+  <data name="Scan_BulkWillGo" xml:space="preserve">
+    <value>To be uninstalled:</value>
+  </data>
+  <data name="Scan_BulkLeftOut" xml:space="preserve">
+    <value>Left out, because CTRL+Z cannot uninstall them:</value>
+  </data>
+  <data name="Scan_BulkNothing" xml:space="preserve">
+    <value>CTRL+Z cannot uninstall any of the selected apps. Windows Settings may still be able to.</value>
+  </data>
+  <data name="Scan_BulkActivity" xml:space="preserve">
+    <value>Uninstalling the selected apps</value>
+  </data>
+  <data name="Scan_BulkStep" xml:space="preserve">
+    <value>{0} of {1} · {2}</value>
+  </data>
+  <data name="Scan_BulkStop" xml:space="preserve">
+    <value>Stop here</value>
+  </data>
+  <data name="Scan_BulkDone" xml:space="preserve">
+    <value>Uninstalled: {0} of {1}.</value>
+  </data>
+  <data name="Scan_BulkStopped" xml:space="preserve">
+    <value>You stopped the rest. An uninstaller that was open was left alone.</value>
+  </data>
+  <data name="Scan_BulkLeft" xml:space="preserve">
+    <value>Still installed: {0}. If an uninstaller is still working, scan again later.</value>
+  </data>
+  <data name="Scan_BulkRestart" xml:space="preserve">
+    <value>Restart Windows to finish.</value>
   </data>
 </root>

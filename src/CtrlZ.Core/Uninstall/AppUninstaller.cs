@@ -25,7 +25,10 @@ public enum UninstallOutcome
     Failed
 }
 
-public sealed record UninstallResult(UninstallOutcome Outcome, string? Detail = null);
+public sealed record UninstallResult(UninstallOutcome Outcome, string? Detail = null)
+{
+    public bool IsRemoved => Outcome is UninstallOutcome.Removed or UninstallOutcome.RemovedNeedsRestart;
+}
 
 /// <summary>How an app can be removed, read fresh from Windows.</summary>
 /// <param name="IsGone">Windows no longer lists the app, so there is nothing to remove.</param>
@@ -44,6 +47,12 @@ public sealed class AppUninstaller
 {
     /// <summary>The key of CTRL+Z's own setup: an app cannot remove itself while it runs.</summary>
     private const string OwnKey = "{0941C8F1-8BBA-4F3E-822A-7DDB6598644A}_is1";
+
+    /// <summary>A "goodbye" page that stays open does not hold up a single uninstall for longer.</summary>
+    private static readonly TimeSpan GoodbyePatience = TimeSpan.FromSeconds(8);
+
+    /// <summary>With more apps to come, the window gets longer, so the next one rarely opens on top of it.</summary>
+    private static readonly TimeSpan GoodbyePatienceInARow = TimeSpan.FromSeconds(30);
 
     private readonly IUninstallSystem _system;
     private readonly IAppLog _log;
@@ -79,8 +88,38 @@ public sealed class AppUninstaller
             : new UninstallPlan(app.Name, false, UninstallCommand.Parse(entry.Command, entry.Is32Bit), null, app.RegistryKey);
     }
 
+    /// <summary>
+    /// One app of several. It is looked up again, because an earlier uninstaller may have taken it
+    /// along, and nothing that goes wrong with it stops the apps after it.
+    /// </summary>
+    public async Task<UninstallResult> RunNextAsync(ScannedApp app, CancellationToken stopWaiting = default)
+    {
+        UninstallPlan plan;
+        try
+        {
+            plan = Prepare(app);
+        }
+        catch (Exception ex)
+        {
+            _log.Write(LogLevel.Warning, $"Uninstalling {app.Name} failed. " + LogPrivacy.Describe(ex));
+            return new UninstallResult(UninstallOutcome.Failed, ex.Message);
+        }
+
+        if (plan.IsGone)
+        {
+            return new UninstallResult(UninstallOutcome.Removed);
+        }
+
+        return plan.CanRun
+            ? await RunAsync(plan, stopWaiting, GoodbyePatienceInARow).ConfigureAwait(false)
+            : new UninstallResult(UninstallOutcome.Failed);
+    }
+
     /// <param name="stopWaiting">Ends the waiting only. A half-finished uninstaller is never killed.</param>
-    public async Task<UninstallResult> RunAsync(UninstallPlan plan, CancellationToken stopWaiting = default)
+    public Task<UninstallResult> RunAsync(UninstallPlan plan, CancellationToken stopWaiting = default) =>
+        RunAsync(plan, stopWaiting, GoodbyePatience);
+
+    private async Task<UninstallResult> RunAsync(UninstallPlan plan, CancellationToken stopWaiting, TimeSpan goodbye)
     {
         if (!plan.CanRun)
         {
@@ -94,7 +133,7 @@ public sealed class AppUninstaller
         {
             result = plan.PackageFamily is not null
                 ? await RemoveStoreAppAsync(plan.PackageFamily, stopWaiting).ConfigureAwait(false)
-                : await RunUninstallerAsync(plan, stopWaiting).ConfigureAwait(false);
+                : await RunUninstallerAsync(plan, stopWaiting, goodbye).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -116,7 +155,7 @@ public sealed class AppUninstaller
         return removed ? new UninstallResult(UninstallOutcome.Removed) : new UninstallResult(UninstallOutcome.Failed, error);
     }
 
-    private async Task<UninstallResult> RunUninstallerAsync(UninstallPlan plan, CancellationToken stopWaiting)
+    private async Task<UninstallResult> RunUninstallerAsync(UninstallPlan plan, CancellationToken stopWaiting, TimeSpan goodbye)
     {
         using var process = _system.Start(plan.Command!);
         if (process is null)
@@ -132,11 +171,20 @@ public sealed class AppUninstaller
 
         // Windows Installer drops the entry before it is finished, and can still undo everything.
         // Other uninstallers may stay open on a "goodbye" page that nobody has to wait for.
-        var patience = Steps(plan.Command!.IsWindowsInstaller ? TimeSpan.FromMinutes(10) : TimeSpan.FromSeconds(8));
+        var patience = Steps(plan.Command!.IsWindowsInstaller ? TimeSpan.FromMinutes(10) : goodbye);
         var grace = Steps(TimeSpan.FromSeconds(3));
         while (true)
         {
-            await Task.Delay(_poll, stopWaiting).ConfigureAwait(false);
+            try
+            {
+                await Task.Delay(_poll, stopWaiting).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (goneFor > 0 && !plan.Command.IsWindowsInstaller)
+            {
+                // Only its "goodbye" page was still open.
+                return new UninstallResult(UninstallOutcome.Removed);
+            }
+
             var running = IsRunning(family);
             var gone = _system.ReadEntry(plan.RegistryKey!) is null;
             goneFor = gone ? goneFor + 1 : 0;

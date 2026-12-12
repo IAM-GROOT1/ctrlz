@@ -3497,7 +3497,7 @@
     <value>Открыть параметры Windows</value>
   </data>
   <data name="Scan_UninstallBusy" xml:space="preserve">
-    <value>CTRL+Z сейчас устанавливает приложения. Удалите это приложение, когда установка закончится.</value>
+    <value>CTRL+Z сейчас устанавливает приложения. Повторите попытку, когда установка закончится.</value>
   </data>
   <data name="Scan_UninstallActivity" xml:space="preserve">
     <value>Удаление {0}</value>
@@ -3531,5 +3531,50 @@
   </data>
   <data name="Scan_UninstallFailed" xml:space="preserve">
     <value>Не удалось удалить {0}.</value>
+  </data>
+  <data name="Scan_BulkButton" xml:space="preserve">
+    <value>Удалить выбранные…</value>
+  </data>
+  <data name="Scan_BulkTitle_One" xml:space="preserve">
+    <value>Удалить приложения ({0})?</value>
+  </data>
+  <data name="Scan_BulkTitle_Other" xml:space="preserve">
+    <value>Удалить приложения ({0})?</value>
+  </data>
+  <data name="Scan_BulkConfirm" xml:space="preserve">
+    <value>CTRL+Z по очереди откроет собственную программу удаления каждого приложения. Когда вы закончите с одной, откроется следующая. Windows может каждый раз запрашивать разрешение. CTRL+Z не сможет это отменить, но сохранённые профили не меняются.</value>
+  </data>
+  <data name="Scan_BulkStore" xml:space="preserve">
+    <value>Приложения из Microsoft Store удаляются сразу, вместе с их настройками.</value>
+  </data>
+  <data name="Scan_BulkWillGo" xml:space="preserve">
+    <value>Будут удалены:</value>
+  </data>
+  <data name="Scan_BulkLeftOut" xml:space="preserve">
+    <value>Пропущены, потому что CTRL+Z не может их удалить:</value>
+  </data>
+  <data name="Scan_BulkNothing" xml:space="preserve">
+    <value>CTRL+Z не может удалить ни одно из выбранных приложений. Возможно, это получится в параметрах Windows.</value>
+  </data>
+  <data name="Scan_BulkActivity" xml:space="preserve">
+    <value>Удаление выбранных приложений</value>
+  </data>
+  <data name="Scan_BulkStep" xml:space="preserve">
+    <value>{0} из {1} · {2}</value>
+  </data>
+  <data name="Scan_BulkStop" xml:space="preserve">
+    <value>Остановиться</value>
+  </data>
+  <data name="Scan_BulkDone" xml:space="preserve">
+    <value>Удалено: {0} из {1}.</value>
+  </data>
+  <data name="Scan_BulkStopped" xml:space="preserve">
+    <value>Вы остановили остальные. Открытая программа удаления продолжает работать.</value>
+  </data>
+  <data name="Scan_BulkLeft" xml:space="preserve">
+    <value>Ещё установлены: {0}. Если программа удаления ещё работает, повторите сканирование позже.</value>
+  </data>
+  <data name="Scan_BulkRestart" xml:space="preserve">
+    <value>Перезапустите Windows, чтобы завершить.</value>
   </data>
 </root>

@@ -214,7 +214,7 @@
                     BorderBrush="{DynamicResource Brush.Accent}" Padding="11,5" Margin="0,10,0,0" controls:Motion.FadeOnShow="True"
                     Visibility="{Binding UninstallText, Converter={StaticResource StringToVisibility}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="{l:Tr Scan_UninstallStopWaiting}" Style="{StaticResource Button.Link}" Margin="12,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="{Binding StopText}" Style="{StaticResource Button.Link}" Margin="12,0,0,0"
                             Command="{Binding StopWaitingCommand}"
                             Visibility="{Binding IsUninstalling, Converter={StaticResource BoolToVisibility}}" />
                     <Button DockPanel.Dock="Right" Content="{l:Tr Scan_UninstallDismiss}" Style="{StaticResource Button.Link}" Margin="12,0,0,0"
@@ -368,18 +368,25 @@
         <Border Grid.Row="3" Style="{StaticResource Border.Inset}" Padding="12,9" Margin="0,12,0,0"
                 Visibility="{Binding HasScanned, Converter={StaticResource BoolToVisibility}}">
             <Grid>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Secondary}" />
-                    <Button Content="{l:Tr Scan_SelectAll}" Style="{StaticResource Button.Link}" Margin="14,0,0,0"
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <WrapPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Secondary}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <Button Content="{l:Tr Scan_SelectAll}" Style="{StaticResource Button.Link}" Margin="0,0,10,0"
                             Command="{Binding SelectAllVisibleCommand}"
                             ToolTip="{l:Tr Scan_SelectEveryAppVisibleUnder}" />
-                    <Button Content="{l:Tr Scan_SelectMatched}" Style="{StaticResource Button.Link}" Margin="10,0,0,0"
+                    <Button Content="{l:Tr Scan_SelectMatched}" Style="{StaticResource Button.Link}" Margin="0,0,10,0"
                             Command="{Binding SelectMatchedCommand}"
                             ToolTip="{l:Tr Scan_SelectMatchedAppsVisibleUnder}" />
-                    <Button Content="{l:Tr Scan_Clear}" Style="{StaticResource Button.Link}" Margin="10,0,0,0"
+                    <Button Content="{l:Tr Scan_Clear}" Style="{StaticResource Button.Link}" Margin="0,0,10,0"
                             Command="{Binding ClearSelectionCommand}" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{l:Tr Scan_BulkButton}" Style="{StaticResource Button.Link}" Margin="0,0,10,0"
+                            Command="{Binding UninstallSelectedCommand}" IsEnabled="{Binding CanUninstall}"
+                            Visibility="{Binding CanAddSelection, Converter={StaticResource BoolToVisibility}}" />
+                </WrapPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button Content="{l:Tr Scan_SaveAsProfile}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0"
                             Command="{Binding SaveAsProfileCommand}"
                             Visibility="{Binding CanAddSelection, Converter={StaticResource BoolToVisibility}}" />

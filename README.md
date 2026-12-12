@@ -159,6 +159,8 @@ the fresh install) and opens the right page. Open it again with **Settings → W
 - **Uninstall** an app from the Scan page. CTRL+Z asks first and then starts the app's own
   uninstaller in its own window: no silent removal, and Windows still asks for permission when it
   is needed. The app leaves the list once Windows no longer has it, and your profiles do not change.
+  Tick several apps and choose **Uninstall selected** to go through them one after another; you see
+  every name first and can stop at any point.
 - Save **multiple portable profiles** (`Work PC`, `Gaming PC`, …) as human-readable JSON;
   import/export them anywhere. **Export** says what needs attention on the other PC (local
   installers to copy along, post-install commands that stay blocked until reviewed there) and
