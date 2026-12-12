@@ -1319,7 +1319,7 @@
     <value>Gleicher Name.</value>
   </data>
   <data name="Source_NotMatched" xml:space="preserve">
-    <value>Nicht zugeordnet</value>
+    <value>Keine Quelle</value>
   </data>
   <data name="UpdateApply_DownloadMissing" xml:space="preserve">
     <value>Das heruntergeladene Update fehlt. Es wurde nichts geändert.</value>
@@ -1482,5 +1482,8 @@
   </data>
   <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
     <value>Die neueste GitHub-Version veröffentlicht für diese Datei keine SHA-256-Prüfsumme, daher hat CTRL+Z sie nicht installiert. Sie können sie hier herunterladen: {0}</value>
+  </data>
+  <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
+    <value>GitHub-Projekt aus dem eigenen Link der App: github.com/{0}</value>
   </data>
 </root>

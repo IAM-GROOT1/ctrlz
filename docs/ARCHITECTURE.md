@@ -35,6 +35,8 @@ matches are flagged for review; unmatched entries stay unmatched rather than bei
 silently installed from the wrong package. `AppScanner` merges duplicate sources and
 retains one representative per app/version.
 
+When winget has no match, `GitHubSourceFinder` reads the links the app's own installer wrote to its Uninstall key (`URLInfoAbout`, `HelpLink`, `URLUpdateInfo`). A github.com/owner/project link becomes a GitHub release source, shown in the scan list for the user to review; no network call is made for this. The rest are listed under "No source", where **Find source** searches winget or GitHub by name (on request only, so GitHub's anonymous search limit is not used up), opens the app's own website, or opens Add App with the app's details filled in. A GitHub project is accepted only when its latest release has a Windows download.
+
 #### Installation
 
 `InstallEngine` is the only component that owns:

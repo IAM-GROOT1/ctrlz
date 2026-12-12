@@ -493,6 +493,24 @@ public sealed partial class AddAppViewModel : PageViewModelBase
         await _main.NavigateToAsync("apps");
     }
 
+    /// <summary>
+    /// Fills the form from a scanned app that has no install source, so the user only has to add
+    /// where to download it from. A GitHub link the app left selects the GitHub tab.
+    /// </summary>
+    public void Prefill(CtrlZ.Core.Models.ScannedApp app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        ClearForm();
+        Name = app.Name;
+        Publisher = app.Publisher ?? string.Empty;
+        SelectedCategory = Categories.FirstOrDefault(c => c.Category == app.Category) ?? SelectedCategory;
+        var repository = GitHubSourceFinder.RepoFromLinks(app.Links);
+        Mode = repository is null ? AddAppMode.Direct : AddAppMode.GitHub;
+        Repo = repository is null ? string.Empty : "github.com/" + repository;
+        Notes = app.Website is { } website ? Loc.Format("AddApp_WebsiteNote", website) : string.Empty;
+        StatusMessage = Loc.Format("AddApp_PrefilledFromScan", app.Name);
+    }
+
     [RelayCommand]
     private void ClearForm()
     {

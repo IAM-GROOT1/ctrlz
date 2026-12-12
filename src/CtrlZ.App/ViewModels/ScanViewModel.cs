@@ -206,7 +206,7 @@ public sealed partial class ScanViewModel : PageViewModelBase
     [RelayCommand]
     private void SelectMatched()
     {
-        foreach (var item in Items.Where(item => item.IsMatched && FilterItem(item)))
+        foreach (var item in Items.Where(item => item.HasSource && FilterItem(item)))
         {
             item.IsSelected = true;
         }
@@ -244,26 +244,44 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return;
         }
 
-        var window = new WingetMatchWindow(_services.Winget, item.Name);
+        var window = new SourceFinderWindow(_services, item.App);
         if (_main.GetWindow() is { } owner)
         {
             window.Owner = owner;
         }
 
-        if (window.ShowDialog() == true && window.SelectedPackage is not null)
+        if (window.ShowDialog() != true)
+        {
+            return;
+        }
+
+        if (window.AddByHandRequested)
+        {
+            await _main.NavigateToAsync("add");
+            _main.AddApp.Prefill(item.App);
+            return;
+        }
+
+        if (window.SelectedPackage is not null)
         {
             item.ApplyMatch(window.SelectedPackage);
             if (!string.IsNullOrWhiteSpace(item.App.MatchReason))
             {
                 item.App.Notes = item.App.MatchReason;
             }
-
-            ApplyGrouping();
-            UpdateCounts();
-            ItemsView.Refresh();
+        }
+        else if (window.SelectedRepo is { } repository)
+        {
+            item.ApplyGitHub(repository);
+        }
+        else
+        {
+            return;
         }
 
-        await Task.CompletedTask;
+        ApplyGrouping();
+        UpdateCounts();
+        ItemsView.Refresh();
     }
 
     [RelayCommand]
@@ -276,7 +294,7 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return;
         }
 
-        var unmatched = selected.Count(i => !i.IsMatched);
+        var unmatched = selected.Count(i => !i.HasSource);
         if (unmatched > 0)
         {
             _dialogs.Info(
@@ -296,7 +314,7 @@ public sealed partial class ScanViewModel : PageViewModelBase
     [RelayCommand]
     private async Task SaveAsProfileAsync()
     {
-        var selected = Items.Where(i => i.IsSelected && i.IsMatched).ToArray();
+        var selected = Items.Where(i => i.IsSelected && i.HasSource).ToArray();
         if (selected.Length == 0)
         {
             _dialogs.Info(Loc.Get("Scan_TickAtLeastOneMatched"));
@@ -343,12 +361,12 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return false;
         }
 
-        if (SelectedMatchFilter == Loc.Get("Scan_Matched2") && !app.IsMatched)
+        if (SelectedMatchFilter == Loc.Get("Scan_Matched2") && !app.HasSource)
         {
             return false;
         }
 
-        if (SelectedMatchFilter == Loc.Get("Scan_Unmatched2") && app.IsMatched)
+        if (SelectedMatchFilter == Loc.Get("Scan_Unmatched2") && app.HasSource)
         {
             return false;
         }
@@ -371,17 +389,26 @@ public sealed partial class ScanViewModel : PageViewModelBase
                app.App.Category.Display().Contains(query, StringComparison.CurrentCultureIgnoreCase);
     }
 
+    /// <summary>Shown above the list while some apps have no install source.</summary>
+    public string NoSourceHint => Loc.Format("Scan_NoSourceHint", UnmatchedCount);
+
+    public bool HasNoSourceHint => HasScanned && !IsScanning && UnmatchedCount > 0;
+
+    partial void OnHasScannedChanged(bool value) => OnPropertyChanged(nameof(HasNoSourceHint));
+
+    partial void OnIsScanningChanged(bool value) => OnPropertyChanged(nameof(HasNoSourceHint));
+
     private void ApplyGrouping()
     {
         foreach (var item in Items)
         {
-            var group = !item.IsMatched
+            var group = !item.HasSource
                 ? Loc.Get("Scan_Unmatched2")
                 : GroupBySource
                     ? item.SourceLabel
                     : item.App.Category.Display();
             item.GroupName = group;
-            item.SortGroup = (item.IsMatched ? "1" : "0") + group;
+            item.SortGroup = (item.HasSource ? "1" : "0") + group;
         }
 
         ItemsView.Refresh();
@@ -390,8 +417,10 @@ public sealed partial class ScanViewModel : PageViewModelBase
     private void UpdateCounts()
     {
         TotalCount = Items.Count;
-        MatchedCount = Items.Count(i => i.IsMatched);
+        MatchedCount = Items.Count(i => i.HasSource);
         UnmatchedCount = TotalCount - MatchedCount;
+        OnPropertyChanged(nameof(NoSourceHint));
+        OnPropertyChanged(nameof(HasNoSourceHint));
         SelectedCount = Items.Count(i => i.IsSelected);
         OnPropertyChanged(nameof(HasApps));
         OnPropertyChanged(nameof(HasWarning));

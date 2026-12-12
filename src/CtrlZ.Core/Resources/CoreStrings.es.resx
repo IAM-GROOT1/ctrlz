@@ -1317,7 +1317,7 @@
     <value>Mismo nombre.</value>
   </data>
   <data name="Source_NotMatched" xml:space="preserve">
-    <value>Sin coincidencia</value>
+    <value>Sin origen</value>
   </data>
   <data name="UpdateApply_DownloadMissing" xml:space="preserve">
     <value>Falta la actualización descargada. No se cambió nada.</value>
@@ -1480,5 +1480,8 @@
   </data>
   <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
     <value>La versión más reciente en GitHub no publica un SHA-256 para este archivo, así que CTRL+Z no lo instaló. Puede descargarlo desde {0}</value>
+  </data>
+  <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
+    <value>Proyecto de GitHub del enlace propio de la aplicación: github.com/{0}</value>
   </data>
 </root>

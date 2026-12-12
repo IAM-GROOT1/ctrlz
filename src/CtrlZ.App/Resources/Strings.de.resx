@@ -751,10 +751,10 @@
     <value>App einbeziehen</value>
   </data>
   <data name="Scan_Fix" xml:space="preserve">
-    <value>Zuordnen</value>
+    <value>Quelle finden</value>
   </data>
   <data name="Scan_AssignAWingetPackageId" xml:space="preserve">
-    <value>Eine winget-Paket-ID von Hand zuordnen</value>
+    <value>Wählen Sie, woher es installiert wird: winget, GitHub, seine Website oder von Hand</value>
   </data>
   <data name="Scan_ScanThisPC" xml:space="preserve">
     <value>Diesen PC scannen</value>
@@ -778,16 +778,16 @@
     <value>Nach Zuordnung filtern</value>
   </data>
   <data name="Scan_ShowAllAppsOnlyMatched" xml:space="preserve">
-    <value>Alle Apps, nur zugeordnete oder nur nicht zugeordnete Apps anzeigen</value>
+    <value>Alle Apps, nur Apps mit Installationsquelle oder nur Apps ohne anzeigen</value>
   </data>
   <data name="Scan_Total" xml:space="preserve">
     <value> gesamt</value>
   </data>
   <data name="Scan_Matched" xml:space="preserve">
-    <value> zugeordnet</value>
+    <value> mit Quelle</value>
   </data>
   <data name="Scan_Unmatched" xml:space="preserve">
-    <value> nicht zugeordnet</value>
+    <value> ohne Quelle</value>
   </data>
   <data name="Scan_ReadingInstalledPrograms" xml:space="preserve">
     <value>Installierte Programme werden gelesen</value>
@@ -811,7 +811,7 @@
     <value>QUELLE</value>
   </data>
   <data name="Scan_WINGETMATCH" xml:space="preserve">
-    <value>WINGET-ZUORDNUNG</value>
+    <value>INSTALLATIONSQUELLE</value>
   </data>
   <data name="Scan_NoProgramsMatchTheseFilters" xml:space="preserve">
     <value>Keine Programme entsprechen diesen Filtern.</value>
@@ -823,10 +823,10 @@
     <value>Jede App auswählen, die mit dem aktuellen Zuordnungsfilter sichtbar ist</value>
   </data>
   <data name="Scan_SelectMatched" xml:space="preserve">
-    <value>Zugeordnete auswählen</value>
+    <value>Mit Quelle auswählen</value>
   </data>
   <data name="Scan_SelectMatchedAppsVisibleUnder" xml:space="preserve">
-    <value>Zugeordnete Apps auswählen, die mit den aktuellen Filtern sichtbar sind</value>
+    <value>Apps mit Installationsquelle auswählen, die mit den aktuellen Filtern sichtbar sind</value>
   </data>
   <data name="Scan_Clear" xml:space="preserve">
     <value>Leeren</value>
@@ -1041,14 +1041,8 @@
   <data name="Welcome_StartWithAScan" xml:space="preserve">
     <value>Mit einem Scan beginnen</value>
   </data>
-  <data name="WingetMatch_MatchToWinget" xml:space="preserve">
-    <value>winget zuordnen</value>
-  </data>
   <data name="WingetMatch_Close" xml:space="preserve">
     <value>Schließen</value>
-  </data>
-  <data name="WingetMatch_FindTheWingetPackageFor" xml:space="preserve">
-    <value>Suchen Sie das winget-Paket für diese installierte App.</value>
   </data>
   <data name="WingetMatch_SearchWinget" xml:space="preserve">
     <value>winget durchsuchen</value>
@@ -1064,9 +1058,6 @@
   </data>
   <data name="WingetMatch_Cancel" xml:space="preserve">
     <value>Abbrechen</value>
-  </data>
-  <data name="WingetMatch_UseThisId" xml:space="preserve">
-    <value>Diese ID verwenden</value>
   </data>
   <data name="Browsers_BackUpName" xml:space="preserve">
     <value>{0} sichern</value>
@@ -2440,7 +2431,7 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
     <value>winget · manuell</value>
   </data>
   <data name="ScanItem_Unmatched" xml:space="preserve">
-    <value>Nicht zugeordnet</value>
+    <value>Keine Quelle</value>
   </data>
   <data name="ScanItem_Other" xml:space="preserve">
     <value>Sonstiges</value>
@@ -2461,10 +2452,10 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
     <value>Alle Apps</value>
   </data>
   <data name="Scan_Matched2" xml:space="preserve">
-    <value>Zugeordnet</value>
+    <value>Mit Quelle</value>
   </data>
   <data name="Scan_Unmatched2" xml:space="preserve">
-    <value>Nicht zugeordnet</value>
+    <value>Keine Quelle</value>
   </data>
   <data name="Scan_ReadyScanToFindInstalled" xml:space="preserve">
     <value>Bereit. Scannen Sie, um installierte Programme zu finden.</value>
@@ -2479,7 +2470,7 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
     <value>Gescannt um {0:HH:mm}</value>
   </data>
   <data name="Scan_FoundProgramsMatchedUnmatched" xml:space="preserve">
-    <value>{0} Programme gefunden · {1} zugeordnet · {2} nicht zugeordnet</value>
+    <value>{0} Programme gefunden · {1} mit Quelle · {2} ohne</value>
   </data>
   <data name="Scan_ScanCancelled" xml:space="preserve">
     <value>Scan abgebrochen.</value>
@@ -2496,10 +2487,10 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
     <value>Haken Sie zuerst die Apps an, die Sie hinzufügen möchten.</value>
   </data>
   <data name="Scan_UseFixOnThoseRows" xml:space="preserve">
-    <value>Verwenden Sie bei diesen Zeilen „Zuordnen“ oder entfernen Sie den Haken und fügen Sie dann den Rest hinzu.</value>
+    <value>Verwenden Sie bei diesen Zeilen „Quelle finden“ oder entfernen Sie den Haken und fügen Sie dann den Rest hinzu.</value>
   </data>
   <data name="Scan_UnmatchedApps" xml:space="preserve">
-    <value>Nicht zugeordnete Apps</value>
+    <value>Apps ohne Quelle</value>
   </data>
   <data name="Scan_NoNewAppsAddedAlready" xml:space="preserve">
     <value>Keine neuen Apps hinzugefügt ({0} bereits im Profil).</value>
@@ -2508,7 +2499,7 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
     <value> · {0} bereits vorhanden.</value>
   </data>
   <data name="Scan_TickAtLeastOneMatched" xml:space="preserve">
-    <value>Haken Sie mindestens eine zugeordnete App an, bevor Sie ein Profil speichern.</value>
+    <value>Haken Sie mindestens eine App mit Quelle an, bevor Sie ein Profil speichern.</value>
   </data>
   <data name="Scan_SaveProfile" xml:space="preserve">
     <value>Profil speichern</value>
@@ -2948,10 +2939,10 @@ Speichern Sie ihn nur, wenn Sie ihn selbst geschrieben haben und genau verstehen
     <value>Downloads</value>
   </data>
   <data name="Scan_SelectedNoMatch_One" xml:space="preserve">
-    <value>{0} ausgewählte App hat keine winget-Zuordnung. </value>
+    <value>{0} ausgewählte App hat keine Installationsquelle. </value>
   </data>
   <data name="Scan_SelectedNoMatch_Other" xml:space="preserve">
-    <value>{0} ausgewählte Apps haben keine winget-Zuordnung. </value>
+    <value>{0} ausgewählte Apps haben keine Installationsquelle. </value>
   </data>
   <data name="Scan_AddedApps_One" xml:space="preserve">
     <value>{0} App zu {1} hinzugefügt</value>
@@ -3214,5 +3205,77 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   </data>
   <data name="Install_InstallNow" xml:space="preserve">
     <value>Jetzt installieren</value>
+  </data>
+  <data name="ScanItem_GitHubProject" xml:space="preserve">
+    <value>GitHub-Projekt</value>
+  </data>
+  <data name="ScanItem_GitHubChosen" xml:space="preserve">
+    <value>Von Ihnen gewählt: github.com/{0}</value>
+  </data>
+  <data name="Scan_NoSourceHint" xml:space="preserve">
+    <value>Apps ohne Installationsquelle: {0}. Verwenden Sie in jeder Zeile „Quelle finden“, um winget oder GitHub zu durchsuchen, die Website der App zu öffnen oder sie von Hand hinzuzufügen.</value>
+  </data>
+  <data name="SourceFinder_Title" xml:space="preserve">
+    <value>Quelle finden</value>
+  </data>
+  <data name="SourceFinder_WhereFrom" xml:space="preserve">
+    <value>Woher soll CTRL+Z diese App installieren?</value>
+  </data>
+  <data name="SourceFinder_SearchingGitHub" xml:space="preserve">
+    <value>GitHub wird durchsucht…</value>
+  </data>
+  <data name="SourceFinder_GitHubResults" xml:space="preserve">
+    <value>Gefundene GitHub-Projekte: {0}. Wählen Sie das Projekt, das diese App ist.</value>
+  </data>
+  <data name="SourceFinder_NoGitHubResults" xml:space="preserve">
+    <value>Keine GitHub-Projekte mit diesem Namen. Versuchen Sie einen kürzeren Namen oder fügen Sie unten github.com/owner/project ein.</value>
+  </data>
+  <data name="SourceFinder_GitHubLimit" xml:space="preserve">
+    <value>Das Suchlimit von GitHub ist erreicht. Warten Sie eine Minute und versuchen Sie es erneut.</value>
+  </data>
+  <data name="SourceFinder_WingetMissing" xml:space="preserve">
+    <value>winget ist auf diesem PC nicht verfügbar. Durchsuchen Sie stattdessen GitHub oder fügen Sie die App von Hand hinzu.</value>
+  </data>
+  <data name="SourceFinder_GitHubProject" xml:space="preserve">
+    <value>GitHub-Projekt</value>
+  </data>
+  <data name="SourceFinder_EnterGitHubProject" xml:space="preserve">
+    <value>Wählen Sie ein Ergebnis oder fügen Sie github.com/owner/project ein.</value>
+  </data>
+  <data name="SourceFinder_CheckingRelease" xml:space="preserve">
+    <value>Die neueste Version des Projekts wird geprüft…</value>
+  </data>
+  <data name="SourceFinder_NoWindowsDownload" xml:space="preserve">
+    <value>Die neueste Version dieses Projekts hat keinen Windows-Download, daher kann CTRL+Z es nicht von dort installieren.</value>
+  </data>
+  <data name="SourceFinder_NoReleases" xml:space="preserve">
+    <value>Die Versionen dieses Projekts konnten nicht gelesen werden: {0}</value>
+  </data>
+  <data name="SourceFinder_UseThis" xml:space="preserve">
+    <value>Diese Quelle verwenden</value>
+  </data>
+  <data name="SourceFinder_OpenWebsite" xml:space="preserve">
+    <value>Website öffnen</value>
+  </data>
+  <data name="SourceFinder_OpenWebsiteTip" xml:space="preserve">
+    <value>Die eigene Seite der App öffnen, um den Download zu finden</value>
+  </data>
+  <data name="SourceFinder_AddByHand" xml:space="preserve">
+    <value>Von Hand hinzufügen…</value>
+  </data>
+  <data name="SourceFinder_AddByHandTip" xml:space="preserve">
+    <value>„App hinzufügen“ mit den Angaben dieser App öffnen: ein Download-Link, ein GitHub-Projekt oder eine Datei auf diesem PC</value>
+  </data>
+  <data name="AddApp_PrefilledFromScan" xml:space="preserve">
+    <value>Geben Sie an, woher {0} heruntergeladen wird, und fügen Sie es dann hinzu.</value>
+  </data>
+  <data name="AddApp_WebsiteNote" xml:space="preserve">
+    <value>Website: {0}</value>
+  </data>
+  <data name="SourceFinder_TabWinget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="SourceFinder_TabGitHub" xml:space="preserve">
+    <value>GitHub</value>
   </data>
 </root>

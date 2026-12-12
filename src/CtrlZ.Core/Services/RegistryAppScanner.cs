@@ -125,8 +125,39 @@ public sealed class RegistryAppScanner
             InstallLocation = installLocation,
             UninstallString = GetString(key, "UninstallString"),
             IconPath = icon,
-            RegistryKey = $"{hive}\\{view}\\{UninstallKey}\\{subKeyName}"
+            RegistryKey = $"{hive}\\{view}\\{UninstallKey}\\{subKeyName}",
+            Links = WebLinks(GetString(key, "URLInfoAbout"), GetString(key, "HelpLink"), GetString(key, "URLUpdateInfo"))
         };
+    }
+
+    /// <summary>The http(s) links among the values, without duplicates, in the order given.</summary>
+    internal static List<string> WebLinks(params string?[] values)
+    {
+        var links = new List<string>();
+        foreach (var value in values)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                continue;
+            }
+
+            var text = value.Trim();
+            if (!text.Contains("://", StringComparison.Ordinal) &&
+                (text.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ||
+                 text.StartsWith("github.com/", StringComparison.OrdinalIgnoreCase)))
+            {
+                text = "https://" + text;
+            }
+
+            if (Uri.TryCreate(text, UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) &&
+                !links.Contains(uri.AbsoluteUri, StringComparer.OrdinalIgnoreCase))
+            {
+                links.Add(uri.AbsoluteUri);
+            }
+        }
+
+        return links;
     }
 
     private static IEnumerable<(RegistryHive Hive, RegistryView View)> Locations()

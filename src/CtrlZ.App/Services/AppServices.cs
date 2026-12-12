@@ -38,6 +38,9 @@ public sealed class AppServices : IDisposable
     public WingetCli Winget { get; private init; } = null!;
     public DownloadService Downloads { get; private init; } = null!;
     public GitHubReleaseService GitHub { get; private init; } = null!;
+
+    /// <summary>Finds GitHub projects for apps winget does not know.</summary>
+    public GitHubSourceFinder GitHubFinder { get; private init; } = null!;
     public FileInstallService FileInstaller { get; private init; } = null!;
 
     /// <summary>Which GitHub release each app was installed from.</summary>
@@ -107,6 +110,7 @@ public sealed class AppServices : IDisposable
             Winget = winget,
             Downloads = downloads,
             GitHub = github,
+            GitHubFinder = new GitHubSourceFinder(downloads, log),
             GitHubReleases = githubReleases,
             GitHubInstaller = githubInstaller,
             FileInstaller = fileInstaller,

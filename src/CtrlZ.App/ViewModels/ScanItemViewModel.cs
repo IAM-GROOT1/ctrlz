@@ -30,12 +30,13 @@ public sealed partial class ScanItemViewModel : ObservableObject
     public bool IsStore => App.IsStoreApp;
     public bool IsMatched => App.IsMatched;
     public bool IsWeak => App.MatchKind == WingetMatchKind.Weak;
+    public bool HasSource => App.HasSource;
     public bool NeedsReview => !IsMatched || IsWeak;
 
     public string Meta => string.Join(" · ", new[] { App.Publisher, App.Version }
         .Where(value => !string.IsNullOrWhiteSpace(value)));
 
-    public string MatchText => App.MatchKind switch
+    public string MatchText => App.UsesGitHub ? Loc.Get("ScanItem_GitHubProject") : App.MatchKind switch
     {
         WingetMatchKind.Exact => Loc.Get("ScanItem_WingetExact"),
         WingetMatchKind.Strong => Loc.Get("ScanItem_WingetStrong"),
@@ -44,14 +45,16 @@ public sealed partial class ScanItemViewModel : ObservableObject
         _ => Loc.Get("ScanItem_Unmatched")
     };
 
-    public string MatchState => App.MatchKind switch
+    public string MatchState => App.UsesGitHub ? "matched" : App.MatchKind switch
     {
         WingetMatchKind.Exact or WingetMatchKind.Strong or WingetMatchKind.Manual => "matched",
         WingetMatchKind.Weak => "weak",
         _ => "unmatched"
     };
 
-    public string PackageLabel => App.MatchedWingetId ?? App.PackageId ?? App.MatchReason ?? string.Empty;
+    public string PackageLabel => App.UsesGitHub
+        ? "github.com/" + App.GitHubRepo
+        : App.MatchedWingetId ?? App.PackageId ?? App.MatchReason ?? string.Empty;
 
     [ObservableProperty]
     private string _groupName = Loc.Get("ScanItem_Other");
@@ -75,6 +78,7 @@ public sealed partial class ScanItemViewModel : ObservableObject
 
     public void ApplyMatch(WingetPackage package)
     {
+        App.GitHubRepo = null;
         App.MatchedWingetId = package.Id;
         App.PackageId = package.Id;
         App.MatchKind = WingetMatchKind.Manual;
@@ -84,8 +88,23 @@ public sealed partial class ScanItemViewModel : ObservableObject
         SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Uses a GitHub project the user picked as this app's source.</summary>
+    public void ApplyGitHub(string repository)
+    {
+        App.MatchedWingetId = null;
+        App.MatchKind = WingetMatchKind.None;
+        App.MatchScore = 0;
+        App.GitHubRepo = repository;
+        App.MatchReason = Loc.Format("ScanItem_GitHubChosen", repository);
+        App.Notes = App.MatchReason;
+        RefreshMatch();
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public void RefreshMatch()
     {
+        OnPropertyChanged(nameof(HasSource));
+        OnPropertyChanged(nameof(SourceLabel));
         OnPropertyChanged(nameof(IsMatched));
         OnPropertyChanged(nameof(IsWeak));
         OnPropertyChanged(nameof(NeedsReview));

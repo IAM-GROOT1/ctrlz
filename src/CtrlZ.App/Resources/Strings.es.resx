@@ -751,10 +751,10 @@
     <value>Incluir aplicación</value>
   </data>
   <data name="Scan_Fix" xml:space="preserve">
-    <value>Corregir</value>
+    <value>Buscar origen</value>
   </data>
   <data name="Scan_AssignAWingetPackageId" xml:space="preserve">
-    <value>Asignar manualmente un id. de paquete de winget</value>
+    <value>Elija desde dónde instalarla: winget, GitHub, su sitio web o a mano</value>
   </data>
   <data name="Scan_ScanThisPC" xml:space="preserve">
     <value>Analizar este equipo</value>
@@ -778,16 +778,16 @@
     <value>Filtrar por estado de coincidencia</value>
   </data>
   <data name="Scan_ShowAllAppsOnlyMatched" xml:space="preserve">
-    <value>Mostrar todas las aplicaciones, solo las que coinciden o solo las que no</value>
+    <value>Mostrar todas las aplicaciones, solo las que tienen origen de instalación o solo las que no</value>
   </data>
   <data name="Scan_Total" xml:space="preserve">
     <value> en total</value>
   </data>
   <data name="Scan_Matched" xml:space="preserve">
-    <value> con coincidencia</value>
+    <value> con origen</value>
   </data>
   <data name="Scan_Unmatched" xml:space="preserve">
-    <value> sin coincidencia</value>
+    <value> sin origen</value>
   </data>
   <data name="Scan_ReadingInstalledPrograms" xml:space="preserve">
     <value>Leyendo los programas instalados</value>
@@ -811,7 +811,7 @@
     <value>ORIGEN</value>
   </data>
   <data name="Scan_WINGETMATCH" xml:space="preserve">
-    <value>COINCIDENCIA EN WINGET</value>
+    <value>ORIGEN DE INSTALACIÓN</value>
   </data>
   <data name="Scan_NoProgramsMatchTheseFilters" xml:space="preserve">
     <value>Ningún programa coincide con estos filtros.</value>
@@ -823,10 +823,10 @@
     <value>Seleccionar todas las aplicaciones visibles con el filtro de coincidencia actual</value>
   </data>
   <data name="Scan_SelectMatched" xml:space="preserve">
-    <value>Seleccionar las que coinciden</value>
+    <value>Seleccionar con origen</value>
   </data>
   <data name="Scan_SelectMatchedAppsVisibleUnder" xml:space="preserve">
-    <value>Seleccionar las aplicaciones con coincidencia visibles con los filtros actuales</value>
+    <value>Seleccionar las aplicaciones con origen de instalación visibles con los filtros actuales</value>
   </data>
   <data name="Scan_Clear" xml:space="preserve">
     <value>Borrar</value>
@@ -1041,14 +1041,8 @@
   <data name="Welcome_StartWithAScan" xml:space="preserve">
     <value>Empezar con un análisis</value>
   </data>
-  <data name="WingetMatch_MatchToWinget" xml:space="preserve">
-    <value>Asociar con winget</value>
-  </data>
   <data name="WingetMatch_Close" xml:space="preserve">
     <value>Cerrar</value>
-  </data>
-  <data name="WingetMatch_FindTheWingetPackageFor" xml:space="preserve">
-    <value>Busque el paquete de winget de esta aplicación instalada.</value>
   </data>
   <data name="WingetMatch_SearchWinget" xml:space="preserve">
     <value>Buscar en winget</value>
@@ -1064,9 +1058,6 @@
   </data>
   <data name="WingetMatch_Cancel" xml:space="preserve">
     <value>Cancelar</value>
-  </data>
-  <data name="WingetMatch_UseThisId" xml:space="preserve">
-    <value>Usar este id.</value>
   </data>
   <data name="Browsers_BackUpName" xml:space="preserve">
     <value>Hacer copia de seguridad de {0}</value>
@@ -2440,7 +2431,7 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>winget · manual</value>
   </data>
   <data name="ScanItem_Unmatched" xml:space="preserve">
-    <value>Sin coincidencia</value>
+    <value>Sin origen</value>
   </data>
   <data name="ScanItem_Other" xml:space="preserve">
     <value>Otros</value>
@@ -2461,10 +2452,10 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>Todas las aplicaciones</value>
   </data>
   <data name="Scan_Matched2" xml:space="preserve">
-    <value>Con coincidencia</value>
+    <value>Con origen</value>
   </data>
   <data name="Scan_Unmatched2" xml:space="preserve">
-    <value>Sin coincidencia</value>
+    <value>Sin origen</value>
   </data>
   <data name="Scan_ReadyScanToFindInstalled" xml:space="preserve">
     <value>Listo. Analice para encontrar los programas instalados.</value>
@@ -2479,7 +2470,7 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>Analizado a las {0:HH:mm}</value>
   </data>
   <data name="Scan_FoundProgramsMatchedUnmatched" xml:space="preserve">
-    <value>Se encontraron {0} programas · {1} con coincidencia · {2} sin coincidencia</value>
+    <value>Se encontraron {0} programas · {1} con origen · {2} sin origen</value>
   </data>
   <data name="Scan_ScanCancelled" xml:space="preserve">
     <value>Análisis cancelado.</value>
@@ -2496,10 +2487,10 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>Primero marque las aplicaciones que quiere añadir.</value>
   </data>
   <data name="Scan_UseFixOnThoseRows" xml:space="preserve">
-    <value>Use Corregir en esas filas, o desmárquelas, y después añada el resto.</value>
+    <value>Use Buscar origen en esas filas, o desmárquelas, y después añada el resto.</value>
   </data>
   <data name="Scan_UnmatchedApps" xml:space="preserve">
-    <value>Aplicaciones sin coincidencia</value>
+    <value>Aplicaciones sin origen</value>
   </data>
   <data name="Scan_NoNewAppsAddedAlready" xml:space="preserve">
     <value>No se añadieron aplicaciones nuevas ({0} ya estaban en el perfil).</value>
@@ -2508,7 +2499,7 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value> · {0} ya estaban.</value>
   </data>
   <data name="Scan_TickAtLeastOneMatched" xml:space="preserve">
-    <value>Marque al menos una aplicación con coincidencia antes de guardar un perfil.</value>
+    <value>Marque al menos una aplicación con origen antes de guardar un perfil.</value>
   </data>
   <data name="Scan_SaveProfile" xml:space="preserve">
     <value>Guardar perfil</value>
@@ -2948,10 +2939,10 @@ Guárdelo solo si lo escribió usted y entiende exactamente lo que hace.</value>
     <value>Descargas</value>
   </data>
   <data name="Scan_SelectedNoMatch_One" xml:space="preserve">
-    <value>{0} aplicación seleccionada no tiene coincidencia en winget. </value>
+    <value>{0} aplicación seleccionada no tiene origen de instalación. </value>
   </data>
   <data name="Scan_SelectedNoMatch_Other" xml:space="preserve">
-    <value>{0} aplicaciones seleccionadas no tienen coincidencia en winget. </value>
+    <value>{0} aplicaciones seleccionadas no tienen origen de instalación. </value>
   </data>
   <data name="Scan_AddedApps_One" xml:space="preserve">
     <value>Se añadió {0} aplicación a {1}</value>
@@ -3214,5 +3205,77 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   </data>
   <data name="Install_InstallNow" xml:space="preserve">
     <value>Instalar ahora</value>
+  </data>
+  <data name="ScanItem_GitHubProject" xml:space="preserve">
+    <value>Proyecto de GitHub</value>
+  </data>
+  <data name="ScanItem_GitHubChosen" xml:space="preserve">
+    <value>Elegido por usted: github.com/{0}</value>
+  </data>
+  <data name="Scan_NoSourceHint" xml:space="preserve">
+    <value>Aplicaciones sin origen de instalación: {0}. Use Buscar origen en cada fila para buscar en winget o GitHub, abrir el sitio web de la aplicación o añadirla a mano.</value>
+  </data>
+  <data name="SourceFinder_Title" xml:space="preserve">
+    <value>Buscar origen</value>
+  </data>
+  <data name="SourceFinder_WhereFrom" xml:space="preserve">
+    <value>¿Desde dónde debe CTRL+Z instalar esta aplicación?</value>
+  </data>
+  <data name="SourceFinder_SearchingGitHub" xml:space="preserve">
+    <value>Buscando en GitHub…</value>
+  </data>
+  <data name="SourceFinder_GitHubResults" xml:space="preserve">
+    <value>Proyectos de GitHub encontrados: {0}. Elija el que corresponde a esta aplicación.</value>
+  </data>
+  <data name="SourceFinder_NoGitHubResults" xml:space="preserve">
+    <value>No hay proyectos de GitHub con ese nombre. Pruebe un nombre más corto o pegue github.com/owner/project abajo.</value>
+  </data>
+  <data name="SourceFinder_GitHubLimit" xml:space="preserve">
+    <value>Se alcanzó el límite de búsqueda de GitHub. Espere un minuto e inténtelo de nuevo.</value>
+  </data>
+  <data name="SourceFinder_WingetMissing" xml:space="preserve">
+    <value>winget no está disponible en este PC. Busque en GitHub o añada la aplicación a mano.</value>
+  </data>
+  <data name="SourceFinder_GitHubProject" xml:space="preserve">
+    <value>Proyecto de GitHub</value>
+  </data>
+  <data name="SourceFinder_EnterGitHubProject" xml:space="preserve">
+    <value>Elija un resultado o pegue github.com/owner/project.</value>
+  </data>
+  <data name="SourceFinder_CheckingRelease" xml:space="preserve">
+    <value>Comprobando la última versión del proyecto…</value>
+  </data>
+  <data name="SourceFinder_NoWindowsDownload" xml:space="preserve">
+    <value>La última versión de este proyecto no tiene descarga para Windows, así que CTRL+Z no puede instalarla desde ahí.</value>
+  </data>
+  <data name="SourceFinder_NoReleases" xml:space="preserve">
+    <value>No se pudieron leer las versiones de este proyecto: {0}</value>
+  </data>
+  <data name="SourceFinder_UseThis" xml:space="preserve">
+    <value>Usar este origen</value>
+  </data>
+  <data name="SourceFinder_OpenWebsite" xml:space="preserve">
+    <value>Abrir sitio web</value>
+  </data>
+  <data name="SourceFinder_OpenWebsiteTip" xml:space="preserve">
+    <value>Abrir la página de la aplicación para encontrar su descarga</value>
+  </data>
+  <data name="SourceFinder_AddByHand" xml:space="preserve">
+    <value>Añadir a mano…</value>
+  </data>
+  <data name="SourceFinder_AddByHandTip" xml:space="preserve">
+    <value>Abrir Añadir aplicación con los datos de esta aplicación: un enlace de descarga, un proyecto de GitHub o un archivo de este PC</value>
+  </data>
+  <data name="AddApp_PrefilledFromScan" xml:space="preserve">
+    <value>Indique desde dónde descargar {0} y después añádala.</value>
+  </data>
+  <data name="AddApp_WebsiteNote" xml:space="preserve">
+    <value>Sitio web: {0}</value>
+  </data>
+  <data name="SourceFinder_TabWinget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="SourceFinder_TabGitHub" xml:space="preserve">
+    <value>GitHub</value>
   </data>
 </root>
