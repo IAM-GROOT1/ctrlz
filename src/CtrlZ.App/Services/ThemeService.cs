@@ -6,6 +6,8 @@ using System.Windows.Media;
 using CtrlZ.Core.Logging;
 using CtrlZ.Core.Models;
 using Microsoft.Win32;
+// .NET 9+ added System.Windows.ThemeMode; CTRL+Z's own setting is meant here.
+using ThemeMode = CtrlZ.Core.Models.ThemeMode;
 
 namespace CtrlZ.App.Services;
 

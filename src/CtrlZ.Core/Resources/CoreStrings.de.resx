@@ -1447,4 +1447,40 @@
   <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
     <value>Kopieren Sie ihn unter „Dateien behalten“ erneut, damit die neuesten Dateien in der Kopie sind.</value>
   </data>
+  <data name="WingetDirect_ReadingCatalog" xml:space="preserve">
+    <value>Öffentlicher winget-Katalog wird gelesen…</value>
+  </data>
+  <data name="WingetDirect_CatalogFailed" xml:space="preserve">
+    <value>Der öffentliche winget-Katalog konnte nicht gelesen werden: {0}</value>
+  </data>
+  <data name="WingetDirect_NotInCatalog" xml:space="preserve">
+    <value>{0} ist nicht im öffentlichen winget-Katalog.</value>
+  </data>
+  <data name="WingetDirect_NoUsableInstaller" xml:space="preserve">
+    <value>Der winget-Katalog hat keinen Installer, den CTRL+Z auf diesem PC ausführen kann.</value>
+  </data>
+  <data name="WingetDirect_Using" xml:space="preserve">
+    <value>{0} {1} wird ohne winget installiert: {2}-Installer ({3}) von {4}</value>
+  </data>
+  <data name="WingetDirect_TryingGitHub" xml:space="preserve">
+    <value>Dieser Download-Link funktioniert nicht mehr. Die neueste Version auf GitHub ({0}) wird versucht…</value>
+  </data>
+  <data name="WingetDirect_NotSilent" xml:space="preserve">
+    <value>Dieser Installer hat keinen stillen Modus. Wenn sein Fenster erscheint, schließen Sie die Installation dort ab.</value>
+  </data>
+  <data name="WingetDirect_GetItFrom" xml:space="preserve">
+    <value>Sie können es hier herunterladen: {0}</value>
+  </data>
+  <data name="WingetDirect_WingetMissing" xml:space="preserve">
+    <value>winget ist nicht verfügbar. CTRL+Z lädt den Installer daher selbst aus dem öffentlichen winget-Katalog.</value>
+  </data>
+  <data name="WingetDirect_WingetFailedTrying" xml:space="preserve">
+    <value>winget konnte es nicht installieren ({0}). Ein direkter Download aus dem öffentlichen winget-Katalog wird versucht…</value>
+  </data>
+  <data name="WingetDirect_BothFailed" xml:space="preserve">
+    <value>{0} Der direkte Download hat ebenfalls nicht funktioniert: {1}</value>
+  </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>Die neueste GitHub-Version veröffentlicht für diese Datei keine SHA-256-Prüfsumme, daher hat CTRL+Z sie nicht installiert. Sie können sie hier herunterladen: {0}</value>
+  </data>
 </root>

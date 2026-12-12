@@ -1458,4 +1458,40 @@
   <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
     <value>Copy it again under Keep your files, so the newest files are in the copy.</value>
   </data>
+  <data name="WingetDirect_ReadingCatalog" xml:space="preserve">
+    <value>Reading winget’s public catalog…</value>
+  </data>
+  <data name="WingetDirect_CatalogFailed" xml:space="preserve">
+    <value>Could not read winget’s public catalog: {0}</value>
+  </data>
+  <data name="WingetDirect_NotInCatalog" xml:space="preserve">
+    <value>{0} is not in winget’s public catalog.</value>
+  </data>
+  <data name="WingetDirect_NoUsableInstaller" xml:space="preserve">
+    <value>winget’s catalog has no installer CTRL+Z can run on this PC.</value>
+  </data>
+  <data name="WingetDirect_Using" xml:space="preserve">
+    <value>Installing {0} {1} without winget: {2} installer ({3}) from {4}</value>
+  </data>
+  <data name="WingetDirect_TryingGitHub" xml:space="preserve">
+    <value>That download link no longer works. Trying the newest release on GitHub ({0})…</value>
+  </data>
+  <data name="WingetDirect_NotSilent" xml:space="preserve">
+    <value>This installer has no silent mode. If its window opens, finish it there.</value>
+  </data>
+  <data name="WingetDirect_GetItFrom" xml:space="preserve">
+    <value>You can download it from {0}</value>
+  </data>
+  <data name="WingetDirect_WingetMissing" xml:space="preserve">
+    <value>winget is not available, so CTRL+Z downloads the installer itself from winget’s public catalog.</value>
+  </data>
+  <data name="WingetDirect_WingetFailedTrying" xml:space="preserve">
+    <value>winget could not install it ({0}). Trying a direct download from winget’s public catalog…</value>
+  </data>
+  <data name="WingetDirect_BothFailed" xml:space="preserve">
+    <value>{0} The direct download did not work either: {1}</value>
+  </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>The newest GitHub release publishes no SHA-256 for this file, so CTRL+Z did not install it. You can download it from {0}</value>
+  </data>
 </root>

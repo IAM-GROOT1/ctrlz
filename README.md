@@ -639,12 +639,12 @@ Help with winget, apps that do not install silently, locked browser files, GitHu
 
 ## Why this stack
 
-CTRL+Z uses **.NET 8 + WPF** and runs as a single self-contained `.exe`.
+CTRL+Z uses **.NET 10 + WPF** and runs as a single self-contained `.exe`.
 
 <details>
 <summary>Why I chose it</summary>
 
-I chose **.NET 8 + WPF** with a custom Fluent-inspired theme rather than Tauri/Electron:
+I chose **.NET 10 + WPF** with a custom Fluent-inspired theme rather than Tauri/Electron:
 
 - **No WebView2, Node, Rust, or JS runtime requirement.** A self-contained single-file
   `.exe` runs on a clean Windows 10/11 install.
@@ -671,7 +671,7 @@ The main logic is in `CtrlZ.Core`, separate from the WPF app.
 <summary>Project layout and design decisions</summary>
 
 ```text
-src/CtrlZ.Core                 UI-independent logic (net8.0-windows)
+src/CtrlZ.Core                 UI-independent logic (net10.0-windows)
   Models/                      Profiles, app entries, install state, browser archives
   Services/                    Scanner, winget CLI/parser/matcher, GitHub, catalog,
                                browser detection/process/archive services
@@ -730,7 +730,7 @@ so this can be added without touching the installer or browser modules:
 ### Requirements
 
 - Windows 10 1809+ or Windows 11, x64.
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 - Optional, only for the installer: [Inno Setup 6.3+](https://jrsoftware.org/isdl.php)
   (`ISCC.exe` on `PATH`, or under `.tools/InnoSetup6/ISCC.exe`).
 

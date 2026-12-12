@@ -24,9 +24,10 @@ each app's maker and are not covered by this project's license; see "Icons and i
 | Package | Version | License | AGPL-3.0 compatible | Used by |
 | --- | --- | --- | --- | --- |
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | Yes | `CtrlZ.App` (MVVM source generators) |
-| Microsoft.Data.Sqlite | 8.0.11 | MIT | Yes | `CtrlZ.Core` (Chromium profile reads) |
+| Microsoft.Data.Sqlite | 10.0.16 | MIT | Yes | `CtrlZ.Core` (Chromium profile reads) |
 | SharpZipLib | 1.4.2 | MIT | Yes | `CtrlZ.Core` (compressed browser archives) |
-| System.Management | 8.0.0 | MIT | Yes | `CtrlZ.Core` (registry and WMI scans) |
+| System.Management | 10.0.16 | MIT | Yes | `CtrlZ.Core` (registry and WMI scans) |
+| YamlDotNet | 18.1.1 | MIT | Yes | `CtrlZ.Core` (reading winget manifests) |
 | Microsoft.NET.Test.Sdk | 17.8.0 | MIT | Yes | `CtrlZ.Core.Tests` (test host) |
 | coverlet.collector | 6.0.0 | MIT | Yes | `CtrlZ.Core.Tests` (coverage) |
 | xunit | 2.5.3 | Apache-2.0 | Yes | `CtrlZ.Core.Tests` (test framework) |
@@ -39,12 +40,11 @@ SQLite components, ship inside the published executable.
 
 | Component | Version | License | AGPL-3.0 compatible | Pulled in by |
 | --- | --- | --- | --- | --- |
-| SQLitePCLRaw.bundle_e_sqlite3 | 2.1.6 | Apache-2.0 | Yes | Microsoft.Data.Sqlite |
-| SQLitePCLRaw.core / provider / lib | 2.1.6 | Apache-2.0 | Yes | SQLitePCLRaw.bundle_e_sqlite3 |
+| SQLitePCLRaw.bundle_e_sqlite3 | 2.1.14 | Apache-2.0 | Yes | Microsoft.Data.Sqlite |
+| SQLitePCLRaw.core / provider / lib | 2.1.14 | Apache-2.0 | Yes | SQLitePCLRaw.bundle_e_sqlite3 |
 | SQLite (e_sqlite3 native library) | 3.x | Public domain | Yes | SQLitePCLRaw.lib.e_sqlite3 |
 | Microsoft.TestPlatform.* | 17.8.0 | MIT | Yes | Microsoft.NET.Test.Sdk |
-| System.CodeDom | 8.0.0 | MIT | Yes | System.Management |
-| Microsoft.Win32.SystemEvents | 8.0.0 | MIT | Yes | System.Management |
+| System.CodeDom | 10.0.16 | MIT | Yes | System.Management |
 | Newtonsoft.Json | 13.0.x | MIT | Yes | Test platform only |
 
 Test-only dependencies (`xunit`, `coverlet`, `Microsoft.NET.Test.Sdk` and their transitive

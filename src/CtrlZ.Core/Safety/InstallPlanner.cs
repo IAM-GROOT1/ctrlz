@@ -247,7 +247,11 @@ public sealed class InstallPlanner
     {
         try
         {
+            // Obsolete since .NET 9 (SYSLIB0057) but still the only API that reads a file's
+            // Authenticode signer; X509CertificateLoader cannot. Behaviour is unchanged.
+#pragma warning disable SYSLIB0057
             using var certificate = X509Certificate.CreateFromSignedFile(path);
+#pragma warning restore SYSLIB0057
             return certificate is not null;
         }
         catch (System.Security.Cryptography.CryptographicException)

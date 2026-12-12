@@ -1463,4 +1463,40 @@
   <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
     <value>Скопируйте снова в разделе «Сохраните свои файлы», чтобы в копии были последние файлы.</value>
   </data>
+  <data name="WingetDirect_ReadingCatalog" xml:space="preserve">
+    <value>Чтение открытого каталога winget…</value>
+  </data>
+  <data name="WingetDirect_CatalogFailed" xml:space="preserve">
+    <value>Не удалось прочитать открытый каталог winget: {0}</value>
+  </data>
+  <data name="WingetDirect_NotInCatalog" xml:space="preserve">
+    <value>{0} нет в открытом каталоге winget.</value>
+  </data>
+  <data name="WingetDirect_NoUsableInstaller" xml:space="preserve">
+    <value>В каталоге winget нет установщика, который CTRL+Z может запустить на этом компьютере.</value>
+  </data>
+  <data name="WingetDirect_Using" xml:space="preserve">
+    <value>Установка {0} {1} без winget: установщик {2} ({3}) из {4}</value>
+  </data>
+  <data name="WingetDirect_TryingGitHub" xml:space="preserve">
+    <value>Эта ссылка для загрузки больше не работает. Пробуем последний выпуск на GitHub ({0})…</value>
+  </data>
+  <data name="WingetDirect_NotSilent" xml:space="preserve">
+    <value>У этого установщика нет тихого режима. Если откроется его окно, завершите установку там.</value>
+  </data>
+  <data name="WingetDirect_GetItFrom" xml:space="preserve">
+    <value>Его можно скачать здесь: {0}</value>
+  </data>
+  <data name="WingetDirect_WingetMissing" xml:space="preserve">
+    <value>winget недоступен, поэтому CTRL+Z сам скачивает установщик из открытого каталога winget.</value>
+  </data>
+  <data name="WingetDirect_WingetFailedTrying" xml:space="preserve">
+    <value>winget не смог установить приложение ({0}). Пробуем прямую загрузку из открытого каталога winget…</value>
+  </data>
+  <data name="WingetDirect_BothFailed" xml:space="preserve">
+    <value>{0} Прямая загрузка тоже не удалась: {1}</value>
+  </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>Последний выпуск на GitHub не публикует SHA-256 для этого файла, поэтому CTRL+Z не стал его устанавливать. Его можно скачать здесь: {0}</value>
+  </data>
 </root>

@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 iam-groot1
+
+using System.Globalization;
+using System.Runtime.InteropServices;
+using YamlDotNet.Serialization;
+
+namespace CtrlZ.Core.WingetData;
+
+/// <summary>One installer from a winget manifest, with the manifest's top-level defaults applied.</summary>
+public sealed record WingetInstaller(
+    string Url,
+    string Sha256,
+    string Type,
+    string? Architecture,
+    string? Scope,
+    string? Locale,
+    string? SilentSwitch,
+    string? CustomSwitch,
+    string? NestedType,
+    string? NestedFile);
+
+/// <summary>The parts of a merged winget manifest that CTRL+Z needs to install an app without winget.</summary>
+public sealed record WingetManifest(
+    string PackageId,
+    string Version,
+    string? PackageUrl,
+    string? PublisherUrl,
+    IReadOnlyList<WingetInstaller> Installers)
+{
+    /// <summary>Installer types CTRL+Z can run itself. "msstore" and unknown types are left to winget.</summary>
+    public static readonly IReadOnlySet<string> SupportedTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "msi", "wix", "nullsoft", "inno", "burn", "exe", "msix", "appx", "portable", "zip"
+    };
+
+    /// <summary>The page to send people to when nothing can be installed automatically.</summary>
+    public string? Homepage => PackageUrl ?? PublisherUrl;
+
+    /// <summary>Reads a merged (singleton) manifest as served by winget's catalog.</summary>
+    /// <exception cref="FormatException">The text is not a usable manifest.</exception>
+    public static WingetManifest Parse(string yaml)
+    {
+        object? root;
+        try
+        {
+            root = new DeserializerBuilder().Build().Deserialize<object>(yaml);
+        }
+        catch (YamlDotNet.Core.YamlException ex)
+        {
+            throw new FormatException("The winget manifest is not valid YAML.", ex);
+        }
+
+        if (root is not IDictionary<object, object> map)
+        {
+            throw new FormatException("The winget manifest is empty.");
+        }
+
+        var id = Text(map, "PackageIdentifier") ?? throw new FormatException("The winget manifest has no PackageIdentifier.");
+        var version = Text(map, "PackageVersion") ?? throw new FormatException("The winget manifest has no PackageVersion.");
+        var installers = new List<WingetInstaller>();
+        if (map.TryGetValue("Installers", out var list) && list is IList<object> items)
+        {
+            foreach (var item in items.OfType<IDictionary<object, object>>())
+            {
+                if (Build(map, item) is { } installer)
+                {
+                    installers.Add(installer);
+                }
+            }
+        }
+
+        return new WingetManifest(id, version, Url(Text(map, "PackageUrl")), Url(Text(map, "PublisherUrl")), installers);
+    }
+
+    /// <summary>
+    /// The installer to use on this PC, or null. Order: an architecture this PC runs natively, then
+    /// neutral, then one it emulates; within that, the user's language, then English, then any.
+    /// </summary>
+    public WingetInstaller? Choose(Architecture? osArchitecture = null, CultureInfo? culture = null)
+    {
+        var architectures = ArchitectureOrder(osArchitecture ?? RuntimeInformation.OSArchitecture);
+        var languages = LanguageOrder(culture ?? CultureInfo.CurrentUICulture);
+        return Installers
+            .Where(i => SupportedTypes.Contains(i.Type) && Rank(architectures, i.Architecture) >= 0)
+            .Where(i => !i.Type.Equals("zip", StringComparison.OrdinalIgnoreCase) || i.NestedType is not null)
+            .OrderBy(i => Rank(architectures, i.Architecture))
+            .ThenBy(i => LanguageRank(languages, i.Locale))
+            .FirstOrDefault();
+    }
+
+    private static WingetInstaller? Build(IDictionary<object, object> root, IDictionary<object, object> item)
+    {
+        string? Get(string key) => Text(item, key) ?? Text(root, key);
+        var url = Url(Get("InstallerUrl"));
+        var sha = Get("InstallerSha256");
+        var type = Get("InstallerType");
+        if (url is null || string.IsNullOrWhiteSpace(sha) || string.IsNullOrWhiteSpace(type))
+        {
+            return null;
+        }
+
+        // winget merges switches field by field: an installer's own Silent keeps the top-level Custom.
+        var ownSwitches = Map(item, "InstallerSwitches");
+        var rootSwitches = Map(root, "InstallerSwitches");
+        string? Switch(string key) =>
+            (ownSwitches is null ? null : Text(ownSwitches, key)) ?? (rootSwitches is null ? null : Text(rootSwitches, key));
+        var nestedFiles = (item.TryGetValue("NestedInstallerFiles", out var nested) ? nested
+            : root.TryGetValue("NestedInstallerFiles", out var rootNested) ? rootNested : null) as IList<object>;
+        var nestedFile = nestedFiles?.OfType<IDictionary<object, object>>().Select(f => Text(f, "RelativeFilePath")).FirstOrDefault(p => p is not null);
+        return new WingetInstaller(
+            url,
+            sha.Trim(),
+            type.Trim().ToLowerInvariant(),
+            Get("Architecture")?.ToLowerInvariant(),
+            Get("Scope")?.ToLowerInvariant(),
+            Get("InstallerLocale"),
+            Switch("Silent"),
+            Switch("Custom"),
+            Get("NestedInstallerType")?.ToLowerInvariant(),
+            nestedFile);
+    }
+
+    private static string[] ArchitectureOrder(Architecture os) => os switch
+    {
+        System.Runtime.InteropServices.Architecture.Arm64 => ["arm64", "neutral", "x64", "x86"],
+        System.Runtime.InteropServices.Architecture.X86 => ["x86", "neutral"],
+        _ => ["x64", "neutral", "x86"]
+    };
+
+    private static int Rank(string[] order, string? architecture) =>
+        Array.IndexOf(order, string.IsNullOrWhiteSpace(architecture) ? "neutral" : architecture);
+
+    private static string[] LanguageOrder(CultureInfo culture) =>
+        [culture.Name.ToLowerInvariant(), culture.TwoLetterISOLanguageName.ToLowerInvariant(), "en-us", "en"];
+
+    private static int LanguageRank(string[] order, string? locale)
+    {
+        if (string.IsNullOrWhiteSpace(locale))
+        {
+            return order.Length;
+        }
+
+        var value = locale.ToLowerInvariant();
+        for (var i = 0; i < order.Length; i++)
+        {
+            if (value == order[i] || value.StartsWith(order[i] + "-", StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return order.Length + 1;
+    }
+
+    private static string? Text(IDictionary<object, object> map, string key) =>
+        map.TryGetValue(key, out var value) && value is string text && !string.IsNullOrWhiteSpace(text) ? text : null;
+
+    private static IDictionary<object, object>? Map(IDictionary<object, object> map, string key) =>
+        map.TryGetValue(key, out var value) ? value as IDictionary<object, object> : null;
+
+    /// <summary>Only https links are used; anything else is treated as missing.</summary>
+    private static string? Url(string? value) =>
+        Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? uri.AbsoluteUri : null;
+}

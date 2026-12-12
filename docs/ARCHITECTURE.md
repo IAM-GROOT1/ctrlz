@@ -9,7 +9,7 @@
 
 ## Layers
 
-### `CtrlZ.Core` (`net8.0-windows`)
+### `CtrlZ.Core` (`net10.0-windows`)
 
 The core is a normal class library. It has no WPF types and is covered by xUnit tests.
 
@@ -20,6 +20,7 @@ The core is a normal class library. It has no WPF types and is covered by xUnit 
 | `Logging` | Thread-safe rolling file log with a line event for the UI |
 | `Services` | Scan, winget CLI/table parser/matcher, WinUtil catalog, GitHub releases, downloads, browser detection, backup/restore |
 | `Install` | Installer strategies and the sequential resumable `InstallEngine` |
+| `WingetData` | Reads winget's public catalog without winget (index, version lists, manifests) |
 
 #### Scanning
 
@@ -50,6 +51,18 @@ Installers implement `ISourceInstaller`:
 - `DirectUrlSourceInstaller`
 - `GitHubSourceInstaller`
 - `LocalFileSourceInstaller`
+
+When winget is missing, or fails before any installer ran (it could not read its source,
+find the package or download it; never after a cancel, a policy block or an installer run),
+`WingetSourceInstaller` hands the app to `WingetDirectInstaller`. It reads winget's public
+catalog itself and checks every step: `source2.msix` must carry a valid signature by
+Microsoft Corporation that chains to a Microsoft root, and be no more than 30 days old (its
+version is its build date); a package's version list must match the SHA-256 in that catalog's index; the
+manifest must match the SHA-256 in the version list; and the download must match the
+manifest's `InstallerSha256`. The installer runs with the manifest's silent switches (or
+winget's defaults for its type). If that download link is gone and it was a GitHub release,
+the newest GitHub release is tried, only if GitHub or the release publishes its SHA-256. Otherwise the app's website is named. Microsoft Store
+products are not in the public catalog and still need winget.
 
 All file-based sources share `FileInstallService`, which detects the installer type,
 applies custom or recommended silent switches, runs the process without a shell, handles

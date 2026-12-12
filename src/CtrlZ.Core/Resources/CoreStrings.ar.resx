@@ -1474,4 +1474,40 @@
   <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
     <value>انسخه مرة أخرى من «احتفظ بملفاتك» لتكون أحدث الملفات في النسخة.</value>
   </data>
+  <data name="WingetDirect_ReadingCatalog" xml:space="preserve">
+    <value>جارٍ قراءة كتالوج winget العام…</value>
+  </data>
+  <data name="WingetDirect_CatalogFailed" xml:space="preserve">
+    <value>تعذّرت قراءة كتالوج winget العام: {0}</value>
+  </data>
+  <data name="WingetDirect_NotInCatalog" xml:space="preserve">
+    <value>{0} غير موجود في كتالوج winget العام.</value>
+  </data>
+  <data name="WingetDirect_NoUsableInstaller" xml:space="preserve">
+    <value>لا يحتوي كتالوج winget على مثبّت يستطيع CTRL+Z تشغيله على هذا الكمبيوتر.</value>
+  </data>
+  <data name="WingetDirect_Using" xml:space="preserve">
+    <value>جارٍ تثبيت {0} {1} بدون winget: مثبّت {2} ({3}) من {4}</value>
+  </data>
+  <data name="WingetDirect_TryingGitHub" xml:space="preserve">
+    <value>رابط التنزيل هذا لم يعد يعمل. جارٍ تجربة أحدث إصدار على GitHub ({0})…</value>
+  </data>
+  <data name="WingetDirect_NotSilent" xml:space="preserve">
+    <value>لا يدعم هذا المثبّت التثبيت الصامت. إذا ظهرت نافذته، فأكمل التثبيت منها.</value>
+  </data>
+  <data name="WingetDirect_GetItFrom" xml:space="preserve">
+    <value>يمكنك تنزيله من {0}</value>
+  </data>
+  <data name="WingetDirect_WingetMissing" xml:space="preserve">
+    <value>winget غير متوفر، لذلك يقوم CTRL+Z بتنزيل المثبّت بنفسه من كتالوج winget العام.</value>
+  </data>
+  <data name="WingetDirect_WingetFailedTrying" xml:space="preserve">
+    <value>تعذّر على winget تثبيته ({0}). جارٍ تجربة تنزيل مباشر من كتالوج winget العام…</value>
+  </data>
+  <data name="WingetDirect_BothFailed" xml:space="preserve">
+    <value>{0} لم ينجح التنزيل المباشر أيضًا: {1}</value>
+  </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>لا ينشر أحدث إصدار على GitHub قيمة SHA-256 لهذا الملف، لذلك لم يثبّته CTRL+Z. يمكنك تنزيله من {0}</value>
+  </data>
 </root>

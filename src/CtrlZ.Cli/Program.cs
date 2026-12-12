@@ -29,13 +29,16 @@ var githubReleases = new CtrlZ.Core.AppUpdates.GitHubReleaseTracker(
     Path.Combine(paths.State, CtrlZ.Core.AppUpdates.GitHubReleaseTracker.FileName));
 var fileInstaller = new FileInstallService(
     paths, runner, log, new CtrlZ.Core.AppUpdates.StartMenuShortcutWriter(log), () => settings.CreatePortableShortcuts);
+var githubInstaller = new GitHubSourceInstaller(github, downloads, fileInstaller, githubReleases);
 var engine = new InstallEngine(
     paths,
     new ISourceInstaller[]
     {
-        new WingetSourceInstaller(winget),
+        new WingetSourceInstaller(winget, new WingetDirectInstaller(
+            new CtrlZ.Core.WingetData.WingetCatalog(paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log),
+            downloads, fileInstaller, log, githubInstaller, new WinUtilCatalogService(paths, downloads, log).WebsiteLookup())),
         new DirectUrlSourceInstaller(downloads, fileInstaller),
-        new GitHubSourceInstaller(github, downloads, fileInstaller, githubReleases),
+        githubInstaller,
         new LocalFileSourceInstaller(fileInstaller)
     },
     new InstallStateStore(paths.InstallStateFile, log),
