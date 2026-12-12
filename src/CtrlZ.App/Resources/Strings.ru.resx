@@ -145,7 +145,7 @@
     <value>Пароли и файлы cookie не попадают в резервные копии браузеров. Скачанные установщики проверяются, если доступен хэш.</value>
   </data>
   <data name="AddApp_TheAppIsSavedIn" xml:space="preserve">
-    <value>Приложение сохраняется только в профиле. Установщики скачиваются только во время установки.</value>
+    <value>Установите сейчас или добавьте в «Мои приложения», чтобы установить позже.</value>
   </data>
   <data name="AddApp_Clear" xml:space="preserve">
     <value>Очистить</value>
@@ -468,9 +468,6 @@
   <data name="Catalog_Clear" xml:space="preserve">
     <value>Очистить</value>
   </data>
-  <data name="Catalog_AddSelected" xml:space="preserve">
-    <value>Добавить выбранные</value>
-  </data>
   <data name="CommandReview_ReviewCommands" xml:space="preserve">
     <value>Проверка команд</value>
   </data>
@@ -565,7 +562,7 @@
     <value>Очередь пока пуста</value>
   </data>
   <data name="Install_AddAppsToAProfile" xml:space="preserve">
-    <value>Сначала добавьте приложения в профиль. Очередь установки строится из включённых приложений этого профиля.</value>
+    <value>Отметьте приложения в каталоге и нажмите «Установить сейчас». Профиль не нужен. Приложения из «Мои приложения» тоже появятся здесь.</value>
   </data>
   <data name="Install_OpenMyApps" xml:space="preserve">
     <value>Открыть «Мои приложения»</value>
@@ -1756,7 +1753,7 @@
     <value>Не загружено</value>
   </data>
   <data name="Catalog_PickAppsFromTheCatalog" xml:space="preserve">
-    <value>Выберите приложения в каталоге и добавьте их в профиль.</value>
+    <value>Отметьте нужные приложения и нажмите «Установить сейчас».</value>
   </data>
   <data name="Catalog_NothingSelected" xml:space="preserve">
     <value>Ничего не выбрано</value>
@@ -3355,5 +3352,35 @@
   </data>
   <data name="SourceFinder_TabGitHub" xml:space="preserve">
     <value>GitHub</value>
+  </data>
+  <data name="Catalog_AddToMyAppsTooltip" xml:space="preserve">
+    <value>Сохранить в профиле, чтобы установить позже или на другом компьютере</value>
+  </data>
+  <data name="Welcome_JUSTWANTSOMEAPPS" xml:space="preserve">
+    <value>НУЖНЫ ТОЛЬКО ПРИЛОЖЕНИЯ?</value>
+  </data>
+  <data name="Welcome_TickAppsInTheCatalog" xml:space="preserve">
+    <value>Отметьте их в каталоге и нажмите «Установить сейчас». Профиль не нужен.</value>
+  </data>
+  <data name="Welcome_PickApps" xml:space="preserve">
+    <value>Просто установить приложения</value>
+  </data>
+  <data name="Main_CloseWhileBusyTitle" xml:space="preserve">
+    <value>Закрыть CTRL+Z?</value>
+  </data>
+  <data name="Main_CloseWhileBusyMessage" xml:space="preserve">
+    <value>CTRL+Z ещё работает: {0}. Если закрыть сейчас, работа прервётся на полпути.</value>
+  </data>
+  <data name="Main_CloseAnyway" xml:space="preserve">
+    <value>Всё равно закрыть</value>
+  </data>
+  <data name="Main_KeepOpen" xml:space="preserve">
+    <value>Не закрывать</value>
+  </data>
+  <data name="Main_ChangesNotSaved" xml:space="preserve">
+    <value>Не удалось сохранить последнее изменение на диск. Список ещё открыт здесь: попробуйте снова или экспортируйте его. Причина: {0}</value>
+  </data>
+  <data name="Browsers_Measuring" xml:space="preserve">
+    <value>Определение размера…</value>
   </data>
 </root>

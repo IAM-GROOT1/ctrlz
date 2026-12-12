@@ -63,6 +63,11 @@ public sealed class SafetyStateStore
                 {
                     var json = File.ReadAllText(_path);
                     _cached = JsonSerializer.Deserialize<SafetyState>(json, JsonDefaults.Profile) ?? new SafetyState();
+                    // A hand-edited "null" list must not break the page that reads it.
+                    _cached.HandledChecks ??= [];
+                    _cached.IgnoredChecks ??= [];
+                    _cached.IgnoredDriftKeys ??= [];
+                    _cached.FolderCopies ??= [];
                     return _cached;
                 }
             }

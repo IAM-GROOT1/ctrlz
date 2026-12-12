@@ -30,13 +30,15 @@ var githubReleases = new CtrlZ.Core.AppUpdates.GitHubReleaseTracker(
 var fileInstaller = new FileInstallService(
     paths, runner, log, new CtrlZ.Core.AppUpdates.StartMenuShortcutWriter(log), () => settings.CreatePortableShortcuts);
 var githubInstaller = new GitHubSourceInstaller(github, downloads, fileInstaller, githubReleases);
+// One instance: it holds its checked index file open.
+var wingetCatalog = new CtrlZ.Core.WingetData.WingetCatalog(
+    paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log);
 var engine = new InstallEngine(
     paths,
     new ISourceInstaller[]
     {
         new WingetSourceInstaller(winget, new WingetDirectInstaller(
-            new CtrlZ.Core.WingetData.WingetCatalog(paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log),
-            downloads, fileInstaller, log, githubInstaller, new WinUtilCatalogService(paths, downloads, log).WebsiteLookup())),
+            wingetCatalog, downloads, fileInstaller, log, githubInstaller, new WinUtilCatalogService(paths, downloads, log).WebsiteLookup())),
         new DirectUrlSourceInstaller(downloads, fileInstaller),
         githubInstaller,
         new LocalFileSourceInstaller(fileInstaller)
@@ -62,7 +64,9 @@ var environment = new CliEnvironment
     CreateDryRun = () => new DryRunRunner(
         (id, token) => winget.SearchAsync(id, token),
         (repo, token) => github.GetLatestAsync(repo, token),
-        (url, token) => downloads.HeadAsync(url, TimeSpan.FromSeconds(10), token)),
+        (url, token) => downloads.HeadAsync(url, TimeSpan.FromSeconds(10), token),
+        wingetAvailable: token => winget.IsAvailableAsync(token),
+        findInCatalog: wingetCatalog.FindAsync),
     ListUpdates = token => winget.ListUpgradesAsync(token),
     Upgrade = async (id, onLine, token) =>
     {

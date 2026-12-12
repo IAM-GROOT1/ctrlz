@@ -48,7 +48,10 @@ public sealed class InstallStateStore
                 return null;
             }
 
+            // A damaged or hand-edited file must not break the Install page every time it opens.
             state.Items ??= new List<InstallItemState>();
+            state.Items.RemoveAll(item => item is null);
+            state.ProfileSnapshot?.Normalize();
             return state;
         }
         catch (Exception ex)

@@ -22,6 +22,19 @@ public class PreviewRowCommandTests
     }
 
     [Fact]
+    public void The_window_is_told_to_show_a_dry_run_result()
+    {
+        var row = new PreviewRow(Item());
+        var changed = new List<string?>();
+        row.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        row.DryRunText = "ready";
+
+        Assert.True(row.HasDryRun);
+        Assert.Contains(nameof(PreviewRow.HasDryRun), changed);
+    }
+
+    [Fact]
     public void Row_without_command_shows_nothing()
     {
         var row = new PreviewRow(Item());

@@ -49,9 +49,11 @@ public sealed partial class PreviewRow : ObservableObject
     public string NotesText => string.Join(" ", Item.Notes);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDryRun))]
     private string _dryRunText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDryRun))]
     private PlanCheckStatus? _dryRunStatus;
 
     public bool HasDryRun => DryRunStatus is not null || DryRunText.Length > 0;
@@ -195,12 +197,24 @@ public sealed partial class PreviewViewModel : ObservableObject
             var runner = new DryRunRunner(
                 (id, token) => _services.Winget.SearchAsync(id, token),
                 (repo, token) => _services.GitHub.GetLatestAsync(repo, token),
-                (url, token) => _services.Downloads.HeadAsync(url, TimeSpan.FromSeconds(10), token));
+                (url, token) => _services.Downloads.HeadAsync(url, TimeSpan.FromSeconds(10), token),
+                wingetAvailable: token => _services.Winget.IsAvailableAsync(token),
+                findInCatalog: _services.WingetCatalog.FindAsync);
 
-            var byId = _services.State.ActiveProfile.Apps.ToDictionary(app => app.Id);
-            var progress = new Progress<string>(message => StatusLine = message);
+            // The apps of this run: "Install now" runs apps that are not in the open profile.
+            var byId = _profile.AppsById();
+            // Reports are queued, so the last one can arrive after the result is shown.
+            var finished = false;
+            var progress = new Progress<string>(message =>
+            {
+                if (!finished)
+                {
+                    StatusLine = message;
+                }
+            });
 
             _lastReport = (await runner.RunAsync(_plan, byId, progress, CancellationToken.None)) with { Commands = Commands };
+            finished = true;
 
             foreach (var row in Items)
             {

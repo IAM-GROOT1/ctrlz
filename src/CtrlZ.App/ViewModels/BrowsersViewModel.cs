@@ -904,24 +904,10 @@ public sealed partial class BrowsersViewModel : PageViewModelBase
 
     private void RecalculateEstimate()
     {
-        var selected = Browsers.Where(b => b.SelectedProfiles.Count > 0).ToArray();
-        SelectedProfileCount = selected.Sum(b => b.SelectedProfiles.Count);
-        long totalBytes = 0;
-        foreach (var browser in selected)
-        {
-            try
-            {
-                var plan = BrowserBackupPlanner.Build(browser.Browser, browser.SelectedProfiles);
-                var estimate = BrowserBackupPlanner.Estimate(plan);
-                totalBytes += estimate.TotalBytes;
-                browser.EstimatedText = Loc.Plural("Browsers_EstimateFiles", estimate.FileCount, FileUtil.FormatBytes(estimate.TotalBytes));
-            }
-            catch
-            {
-                browser.EstimatedText = Loc.Get("Browsers_SizeUnavailable");
-            }
-        }
-
+        var selected = Browsers.Where(b => b.SelectedProfiles.Count > 0)
+            .Select(b => (Item: b, Profiles: b.SelectedProfiles))
+            .ToArray();
+        SelectedProfileCount = selected.Sum(b => b.Profiles.Count);
         foreach (var browser in Browsers.Where(b => b.SelectedProfiles.Count == 0))
         {
             browser.EstimatedText = string.Empty;
@@ -929,8 +915,56 @@ public sealed partial class BrowsersViewModel : PageViewModelBase
 
         EstimateText = SelectedProfileCount == 0
             ? Loc.Get("Browsers_SelectABrowserAndAt")
-            : Loc.Plural("Browsers_ProfilesEstimated", SelectedProfileCount, FileUtil.FormatBytes(totalBytes));
+            : Loc.Get("Browsers_Measuring");
         OnPropertyChanged(nameof(CanBackup));
+        _ = EstimateAsync(++_estimateRun, selected);
+    }
+
+    private int _estimateRun;
+
+    /// <summary>
+    /// Measures the ticked profiles in the background: a big profile has tens of thousands of files,
+    /// and reading them on the window's own thread made CTRL+Z stop responding. Ticking several
+    /// boxes quickly measures once, for the last state.
+    /// </summary>
+    private async Task EstimateAsync(int run, (BrowserItemViewModel Item, IReadOnlyList<BrowserProfile> Profiles)[] selected)
+    {
+        if (selected.Length == 0)
+        {
+            return;
+        }
+
+        await Task.Delay(120);
+        long totalBytes = 0;
+        foreach (var (item, profiles) in selected)
+        {
+            if (run != _estimateRun)
+            {
+                return;
+            }
+
+            string text;
+            try
+            {
+                var estimate = await Task.Run(() => BrowserBackupPlanner.Estimate(BrowserBackupPlanner.Build(item.Browser, profiles)));
+                totalBytes += estimate.TotalBytes;
+                text = Loc.Plural("Browsers_EstimateFiles", estimate.FileCount, FileUtil.FormatBytes(estimate.TotalBytes));
+            }
+            catch
+            {
+                text = Loc.Get("Browsers_SizeUnavailable");
+            }
+
+            if (run == _estimateRun)
+            {
+                item.EstimatedText = text;
+            }
+        }
+
+        if (run == _estimateRun)
+        {
+            EstimateText = Loc.Plural("Browsers_ProfilesEstimated", selected.Sum(b => b.Profiles.Count), FileUtil.FormatBytes(totalBytes));
+        }
     }
 
     private async Task<bool> EnsureBrowserClosedAsync(BrowserItemViewModel browser)

@@ -145,7 +145,7 @@
     <value>Passwords and cookies are excluded from browser backups. Installer downloads are verified when a hash is available.</value>
   </data>
   <data name="AddApp_TheAppIsSavedIn" xml:space="preserve">
-    <value>The app is saved in the profile only. Installers are not downloaded until install time.</value>
+    <value>Install it now, or add it to My Apps to install later.</value>
   </data>
   <data name="AddApp_Clear" xml:space="preserve">
     <value>Clear</value>
@@ -468,9 +468,6 @@
   <data name="Catalog_Clear" xml:space="preserve">
     <value>Clear</value>
   </data>
-  <data name="Catalog_AddSelected" xml:space="preserve">
-    <value>Add selected</value>
-  </data>
   <data name="CommandReview_ReviewCommands" xml:space="preserve">
     <value>Review commands</value>
   </data>
@@ -565,7 +562,7 @@
     <value>Nothing queued yet</value>
   </data>
   <data name="Install_AddAppsToAProfile" xml:space="preserve">
-    <value>Add apps to a profile first. The install queue is built from enabled apps in that profile.</value>
+    <value>Tick apps in the Catalog and press Install now. No profile is needed. Apps you saved in My Apps show up here too.</value>
   </data>
   <data name="Install_OpenMyApps" xml:space="preserve">
     <value>Open My Apps</value>
@@ -1758,7 +1755,7 @@ A safety copy was kept at:
     <value>Not loaded</value>
   </data>
   <data name="Catalog_PickAppsFromTheCatalog" xml:space="preserve">
-    <value>Pick apps from the catalog and add them to your profile.</value>
+    <value>Tick the apps you want, then press Install now.</value>
   </data>
   <data name="Catalog_NothingSelected" xml:space="preserve">
     <value>Nothing selected</value>
@@ -3279,5 +3276,35 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   </data>
   <data name="SourceFinder_TabGitHub" xml:space="preserve">
     <value>GitHub</value>
+  </data>
+  <data name="Catalog_AddToMyAppsTooltip" xml:space="preserve">
+    <value>Save them to your profile to install later or on another PC</value>
+  </data>
+  <data name="Welcome_JUSTWANTSOMEAPPS" xml:space="preserve">
+    <value>JUST WANT SOME APPS?</value>
+  </data>
+  <data name="Welcome_TickAppsInTheCatalog" xml:space="preserve">
+    <value>Tick them in the Catalog and press Install now. No profile needed.</value>
+  </data>
+  <data name="Welcome_PickApps" xml:space="preserve">
+    <value>Just install apps</value>
+  </data>
+  <data name="Main_CloseWhileBusyTitle" xml:space="preserve">
+    <value>Close CTRL+Z?</value>
+  </data>
+  <data name="Main_CloseWhileBusyMessage" xml:space="preserve">
+    <value>CTRL+Z is still working: {0}. Closing it now stops the work halfway.</value>
+  </data>
+  <data name="Main_CloseAnyway" xml:space="preserve">
+    <value>Close anyway</value>
+  </data>
+  <data name="Main_KeepOpen" xml:space="preserve">
+    <value>Keep it open</value>
+  </data>
+  <data name="Main_ChangesNotSaved" xml:space="preserve">
+    <value>Your last change could not be saved to disk. The list is still open here, so you can try again or export it. Reason: {0}</value>
+  </data>
+  <data name="Browsers_Measuring" xml:space="preserve">
+    <value>Measuring the size…</value>
   </data>
 </root>

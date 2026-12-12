@@ -283,6 +283,39 @@ public class DryRunTests
 
     // ---- harness ------------------------------------------------------------------
 
+    private const string CatalogManifest = """
+        PackageIdentifier: Vendor.App
+        PackageVersion: 1.2.3
+        Installers:
+        - Architecture: neutral
+          InstallerType: exe
+          InstallerUrl: https://example.com/app.exe
+          InstallerSha256: 0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
+        """;
+
+    [Theory]
+    [InlineData("Vendor.App", AppSource.Winget, PlanCheckStatus.Ready, "1.2.3")]
+    [InlineData("Vendor.Gone", AppSource.Winget, PlanCheckStatus.Failed, "Vendor.Gone")]
+    [InlineData("9NBLGGH4NNS1", AppSource.MicrosoftStore, PlanCheckStatus.Failed, "winget")]
+    public async Task Without_winget_ids_are_checked_in_the_public_catalog(
+        string id, AppSource source, PlanCheckStatus status, string text)
+    {
+        var profile = new AppProfile { Apps = [new AppEntry { Name = "App", Source = source, PackageId = id }] };
+        var runner = new DryRunRunner(
+            (_, _) => throw new InvalidOperationException("winget is missing and must not be searched"),
+            (_, _) => throw new InvalidOperationException(),
+            (_, _) => throw new InvalidOperationException(),
+            wingetAvailable: _ => Task.FromResult(false),
+            findInCatalog: (wanted, _) => Task.FromResult(
+                wanted == "Vendor.App" ? CtrlZ.Core.WingetData.WingetManifest.Parse(CatalogManifest) : null));
+
+        var report = await runner.RunAsync(new InstallPlanner(_ => false, _ => null).Build(profile, "Test"), profile.AppsById());
+
+        var item = Assert.Single(report.Items);
+        Assert.Equal(status, item.Status);
+        Assert.Contains(text, item.Message);
+    }
+
     private static Task<DryRunReport> Run(
         IReadOnlyList<AppEntry> apps,
         Func<string, IReadOnlyList<WingetPackage>>? search = null,

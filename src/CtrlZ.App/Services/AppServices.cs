@@ -36,6 +36,8 @@ public sealed class AppServices : IDisposable
     public IAppActivityMonitor Activity { get; private init; } = null!;
     public ProcessRunner Runner { get; private init; } = null!;
     public WingetCli Winget { get; private init; } = null!;
+    /// <summary>winget's public catalog, for PCs without winget.</summary>
+    public CtrlZ.Core.WingetData.WingetCatalog WingetCatalog { get; private init; } = null!;
     public DownloadService Downloads { get; private init; } = null!;
     public GitHubReleaseService GitHub { get; private init; } = null!;
 
@@ -88,11 +90,13 @@ public sealed class AppServices : IDisposable
         var wingetBootstrap = new WingetBootstrapService(winget, downloads, runner, paths, log);
         var githubInstaller = new GitHubSourceInstaller(github, downloads, fileInstaller, githubReleases);
         var catalog = new WinUtilCatalogService(paths, downloads, log);
+        // One instance: it holds its checked index file open.
+        var wingetCatalog = new CtrlZ.Core.WingetData.WingetCatalog(
+            paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log);
         var installers = new ISourceInstaller[]
         {
             new WingetSourceInstaller(winget, new WingetDirectInstaller(
-                new CtrlZ.Core.WingetData.WingetCatalog(paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log),
-                downloads, fileInstaller, log, githubInstaller, catalog.WebsiteLookup())),
+                wingetCatalog, downloads, fileInstaller, log, githubInstaller, catalog.WebsiteLookup())),
             new DirectUrlSourceInstaller(downloads, fileInstaller),
             githubInstaller,
             new LocalFileSourceInstaller(fileInstaller)
@@ -108,6 +112,7 @@ public sealed class AppServices : IDisposable
             Activity = new AppActivityMonitor(),
             Runner = runner,
             Winget = winget,
+            WingetCatalog = wingetCatalog,
             Downloads = downloads,
             GitHub = github,
             GitHubFinder = new GitHubSourceFinder(downloads, log),

@@ -45,6 +45,19 @@ public partial class MainWindow : Window
         };
         StateChanged += (_, _) => UpdateMaximizeGlyph();
         Closing += OnClosing;
+        Activated += (_, _) => Dispatcher.BeginInvoke(KeepKeyboardWorking, System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>
+    /// After a dialog, focus returns to the button that opened it. When that button is disabled by
+    /// then (its work is done), nothing holds focus and the page shortcuts stop working.
+    /// </summary>
+    private void KeepKeyboardWorking()
+    {
+        if (IsActive && Keyboard.FocusedElement is not UIElement { IsEnabled: true, IsVisible: true })
+        {
+            Focus();
+        }
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -131,6 +144,12 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        if (_viewModel is not null && !_viewModel.MayClose())
+        {
+            e.Cancel = true;
+            return;
+        }
+
         if (_viewModel is not null)
         {
             _viewModel.State.Settings.WindowWidth = ActualWidth;

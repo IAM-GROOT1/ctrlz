@@ -66,7 +66,8 @@ public static class IconLoader
             hash = unchecked(hash * 31 + c);
         }
 
-        var index = Math.Abs(hash) % Palette.Length;
+        // Not Math.Abs: it throws for int.MinValue, which some name can hash to.
+        var index = (hash & int.MaxValue) % Palette.Length;
         var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(Palette[index]));
         brush.Freeze();
         return brush;

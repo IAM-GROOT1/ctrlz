@@ -132,6 +132,11 @@ public sealed class UpdateCoordinator
             _services.Log.Write(LogLevel.Info, $"Manual update check failed: {ex.Message}");
             _dialogs.Info(ex.FriendlyMessage, Loc.Get("Update_CouldNotCheckForUpdates"));
         }
+        catch (Exception ex)
+        {
+            _services.Log.Write(LogLevel.Error, "Manual update check failed unexpectedly.", ex);
+            _dialogs.Error(ex.Message, Loc.Get("Update_CouldNotCheckForUpdates"));
+        }
     }
 
     private async Task<UpdateCheck> CheckAsync(CancellationToken cancellationToken)
@@ -321,8 +326,10 @@ public sealed class UpdateCoordinator
             _services.Log.Write(LogLevel.Warning, "The update download timed out.");
             window.ShowError(UpdateFailureMessages.ForCancellationDisplay(userRequested: false));
         }
-        catch (Exception ex) when (ex is UpdateVerificationException or UpdateCheckException or IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
+            // Everything, including Windows refusing to start the helper: without a message here the
+            // window would stay on "Restarting" with no way to close it.
             _services.Log.Write(LogLevel.Error, "The update could not be applied.", ex);
             // The sentence is in the user's language; the specific reason (a missing checksum, a
             // server error) is kept so the user can tell whether trying again can help.

@@ -212,10 +212,8 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
             Title = Loc.Get("MyApps_ExportProfileTitle"),
             Filter = "CTRL+Z profile (*.json)|*.json",
             FileName = SafeName(_services.State.ActiveProfile.Name) + ".json",
-            InitialDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "CTRL+Z Profiles")
+            InitialDirectory = ProfileExportFolder()
         };
-        Directory.CreateDirectory(dialog.InitialDirectory);
         if (dialog.ShowDialog() != true)
         {
             return;
@@ -555,6 +553,25 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
                (row.App.PackageId?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false);
     }
 
-    private static string SafeName(string name) =>
+    internal static string SafeName(string name) =>
         string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c));
+
+    /// <summary>
+    /// "CTRL+Z Profiles" in Documents, or null (the dialog then opens where Windows likes) when it
+    /// cannot be made: Documents can be on a drive that is away, or protected against changes.
+    /// </summary>
+    internal static string? ProfileExportFolder()
+    {
+        try
+        {
+            var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            return string.IsNullOrEmpty(documents)
+                ? null
+                : Directory.CreateDirectory(Path.Combine(documents, "CTRL+Z Profiles")).FullName;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 }

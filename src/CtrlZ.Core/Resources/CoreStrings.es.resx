@@ -1484,4 +1484,7 @@
   <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
     <value>Proyecto de GitHub del enlace propio de la aplicación: github.com/{0}</value>
   </data>
+  <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
+    <value>winget no está disponible, así que CTRL+Z instala {0} (versión {1}) desde el catálogo público de winget.</value>
+  </data>
 </root>

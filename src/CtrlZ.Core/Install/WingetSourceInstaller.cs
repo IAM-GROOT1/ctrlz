@@ -26,6 +26,14 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
 
     public bool CanHandle(AppSource source) => source is AppSource.Winget or AppSource.MicrosoftStore;
 
+    /// <summary>
+    /// Product ids from the Microsoft Store source are 12-character alphanumeric ids.
+    /// A winget id such as Microsoft.PowerToys must not be forced to msstore.
+    /// </summary>
+    internal static bool IsStoreProduct(AppEntry app) =>
+        app.Source == AppSource.MicrosoftStore &&
+        Regex.IsMatch(app.PackageId ?? string.Empty, "^9[A-Za-z0-9]{11}$");
+
     [GeneratedRegex(@"(\d{1,3})\s*%")]
     private static partial Regex PercentRegex();
 
@@ -37,12 +45,7 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
                 CoreText.Get("WingetSourceInstaller_NoWingetPackageIdIs"));
         }
 
-        // Product ids from the Microsoft Store source are 12-character alphanumeric ids.
-        // A winget id such as Microsoft.PowerToys must not be forced to msstore.
-        var source = app.Source == AppSource.MicrosoftStore &&
-                     Regex.IsMatch(app.PackageId, "^9[A-Za-z0-9]{11}$")
-            ? "msstore"
-            : null;
+        var source = IsStoreProduct(app) ? "msstore" : null;
         // Store products are not in winget's public catalog, so only winget can install them.
         var direct = source is null ? _direct : null;
 

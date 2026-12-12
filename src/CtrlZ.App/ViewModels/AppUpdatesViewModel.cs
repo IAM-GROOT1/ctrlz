@@ -330,6 +330,11 @@ public sealed partial class AppUpdatesViewModel : PageViewModelBase
             StatusLine = Loc.Format("AppUpdates_UpdatedFailed", updated, failed) + (restart ? Loc.Get("AppUpdates_RestartWindowsToFinish") : string.Empty);
             _services.Log.Write(LogLevel.Info, $"App updates finished: {updated} updated, {failed} failed.");
         }
+        catch (Exception ex)
+        {
+            _services.Log.Write(LogLevel.Error, "Updating apps failed.", ex);
+            StatusLine = Loc.Get("AppUpdates_TheUpdateFailed") + ex.Message;
+        }
         finally
         {
             IsBusy = false;
