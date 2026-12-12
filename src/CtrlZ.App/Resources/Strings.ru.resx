@@ -3207,7 +3207,7 @@
     <value>Заменить незавершённую установку?</value>
   </data>
   <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
-    <value>Предыдущая установка не завершена. Установить эти приложения вместо неё? Незавершённая очередь будет заменена; её приложения останутся в профиле.</value>
+    <value>Предыдущая установка не завершена. Установить эти приложения вместо неё? Незавершённый список будет заменён, и приложения из него, не сохранённые в профиле, будут забыты.</value>
   </data>
   <data name="Install_InstallNow" xml:space="preserve">
     <value>Установить сейчас</value>
@@ -3485,7 +3485,7 @@
     <value>Откроется собственная программа удаления {0} в отдельном окне. Она может задать вопросы. CTRL+Z не сможет это отменить, но сохранённые профили не меняются, и приложение можно установить оттуда снова.</value>
   </data>
   <data name="Scan_UninstallConfirmStore" xml:space="preserve">
-    <value>Windows удалит {0} и настройки приложения из вашей учётной записи. CTRL+Z не сможет это отменить, но приложение можно снова установить из Microsoft Store.</value>
+    <value>Windows удалит {0} и всё, что приложение хранит на этом компьютере: настройки, данные входа и файлы внутри приложения. CTRL+Z не сможет это отменить. Приложение можно снова установить из Microsoft Store, но эти данные вернуть нельзя.</value>
   </data>
   <data name="Scan_UninstallStarts" xml:space="preserve">
     <value>Запускается: {0}</value>
@@ -3545,7 +3545,7 @@
     <value>CTRL+Z по очереди откроет собственную программу удаления каждого приложения. Когда вы закончите с одной, откроется следующая. Windows может каждый раз запрашивать разрешение. CTRL+Z не сможет это отменить, но сохранённые профили не меняются.</value>
   </data>
   <data name="Scan_BulkStore" xml:space="preserve">
-    <value>Приложения из Microsoft Store удаляются сразу, вместе с их настройками.</value>
+    <value>Приложения из Microsoft Store удаляются сразу, а всё, что они хранят на этом компьютере, стирается безвозвратно.</value>
   </data>
   <data name="Scan_BulkWillGo" xml:space="preserve">
     <value>Будут удалены:</value>
@@ -3576,5 +3576,62 @@
   </data>
   <data name="Scan_BulkRestart" xml:space="preserve">
     <value>Перезапустите Windows, чтобы завершить.</value>
+  </data>
+  <data name="Readiness_KeepMissingFolders" xml:space="preserve">
+    <value>Сейчас не найдены и поэтому не показаны: {0}. Если папка находится на другом диске, подключите его и проверьте ещё раз.</value>
+  </data>
+  <data name="Readiness_KeepOnSameDisk" xml:space="preserve">
+    <value>На {0}, том же физическом диске, что и Windows</value>
+  </data>
+  <data name="Readiness_KeepMayBeErased" xml:space="preserve">
+    <value>На {0}, может быть стёрта вместе с Windows</value>
+  </data>
+  <data name="Readiness_KeepDriveAway" xml:space="preserve">
+    <value>Скопирована ранее; тот диск не подключён</value>
+  </data>
+  <data name="Readiness_KeepCopyGone" xml:space="preserve">
+    <value>Прежней копии больше нет</value>
+  </data>
+  <data name="Readiness_KeepNotSure" xml:space="preserve">
+    <value>Скопирована ранее; проверить изменения не удалось</value>
+  </data>
+  <data name="Readiness_KeepSameDisk" xml:space="preserve">
+    <value>Тот же физический диск, что и у Windows: будет стёрт, если при переустановке удалить все разделы.</value>
+  </data>
+  <data name="Readiness_KeepUnknownDisk" xml:space="preserve">
+    <value>Виртуальный или облачный диск: его файлы могут на самом деле находиться на диске Windows.</value>
+  </data>
+  <data name="Readiness_KeepRiskAdvice" xml:space="preserve">
+    <value>USB-накопитель или второй диск надёжнее. Всё равно скопировать сюда?</value>
+  </data>
+  <data name="Readiness_KeepCopyAnyway" xml:space="preserve">
+    <value>Всё равно скопировать</value>
+  </data>
+  <data name="Readiness_KeepNoRoomToPutBack" xml:space="preserve">
+    <value>Чтобы вернуть файлы, нужно {0}, но на {1} свободно только {2}. Освободите место и повторите попытку.</value>
+  </data>
+  <data name="Readiness_KeepDifferent" xml:space="preserve">
+    <value>Из них отличаются размером от копии: {0}. Сравните их, прежде чем удалять копию.</value>
+  </data>
+  <data name="Readiness_KeepTooLarge" xml:space="preserve">
+    <value>Файлы больше 4 ГБ, которые не помещаются на диск с форматом FAT32: {0}. Используйте для них диск с форматом exFAT или NTFS.</value>
+  </data>
+  <data name="Readiness_KeepLinks" xml:space="preserve">
+    <value>Ссылки на другие места, не скопированы: {0}. Если вам нужно их содержимое, скопируйте его сами.</value>
+  </data>
+  <data name="Readiness_KeepEncrypted" xml:space="preserve">
+    <value>Файлы, зашифрованные Windows: {0}. После переустановки их нельзя открыть без вашего сертификата шифрования: сначала сохраните его или расшифруйте файлы.</value>
+  </data>
+  <data name="Readiness_KeepNoPlaceHere" xml:space="preserve">
+    <value>Не возвращены, потому что на этом компьютере нет таких папок: {0}. Они остались в копии.</value>
+  </data>
+  <data name="Readiness_KeepCopyWasIncomplete" xml:space="preserve">
+    <value>Эта копия была неполной уже при создании, поэтому некоторых файлов в ней может не быть.</value>
+  </data>
+  <data name="Readiness_KeepLook" xml:space="preserve">
+    <value>Готово, но прочитайте это</value>
+  </data>
+  <data name="SourceFinder_SearchGitHub" xml:space="preserve">
+    <value>Поиск на GitHub</value>
   </data>
 </root>

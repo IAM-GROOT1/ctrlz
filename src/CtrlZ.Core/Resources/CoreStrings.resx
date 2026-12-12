@@ -1506,4 +1506,16 @@
   <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
     <value>downloading App Installer took too long, so CTRL+Z goes on without winget.</value>
   </data>
+  <data name="Winget_BlockedByPolicy" xml:space="preserve">
+    <value>An administrator turned winget off on this PC, so CTRL+Z does not install winget apps here. Ask the person who manages this PC.</value>
+  </data>
+  <data name="BrowserModels_Profiles_One" xml:space="preserve">
+    <value>{0} profile</value>
+  </data>
+  <data name="BrowserModels_Profiles_Other" xml:space="preserve">
+    <value>{0} profiles</value>
+  </data>
+  <data name="ReadinessScanner_Found" xml:space="preserve">
+    <value>Found: {0}</value>
+  </data>
 </root>

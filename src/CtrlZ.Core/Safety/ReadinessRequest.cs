@@ -12,6 +12,12 @@ public sealed record UserFolder(string Label, string Path, FolderUsageOptions? O
 {
     /// <summary>False when the folder is known not to be on this PC.</summary>
     public bool Exists { get; init; } = true;
+
+    /// <summary>True when the folder is on the drive that holds Windows, so a reinstall erases it.</summary>
+    public bool OnWindowsDrive { get; init; } = true;
+
+    /// <summary>For a folder on another drive: whether the reinstall could erase that too.</summary>
+    public CopyRisk Risk { get; init; }
 }
 
 /// <summary>A browser the app detected, reduced to what the report needs.</summary>

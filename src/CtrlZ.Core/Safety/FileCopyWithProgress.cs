@@ -14,6 +14,9 @@ namespace CtrlZ.Core.Safety;
 internal static class FileCopyWithProgress
 {
     private const uint FailIfExists = 0x00000001;
+
+    /// <summary>A file encrypted by Windows can go to a USB drive, which then holds it readable.</summary>
+    private const uint AllowDecrypted = 0x00000008;
     private const uint ProgressContinue = 0;
     private const uint ProgressCancel = 1;
     private const int RequestAborted = 1235;
@@ -33,7 +36,7 @@ internal static class FileCopyWithProgress
             return cancellationToken.IsCancellationRequested ? ProgressCancel : ProgressContinue;
         };
 
-        var copied = CopyFileEx(Extended(source), Extended(destination), routine, IntPtr.Zero, IntPtr.Zero, FailIfExists);
+        var copied = CopyFileEx(Extended(source), Extended(destination), routine, IntPtr.Zero, IntPtr.Zero, FailIfExists | AllowDecrypted);
         var error = copied ? 0 : Marshal.GetLastPInvokeError();
         GC.KeepAlive(routine);
         if (copied)

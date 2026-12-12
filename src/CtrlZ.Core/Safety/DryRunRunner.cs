@@ -31,6 +31,9 @@ public sealed class DryRunRunner
     private readonly Func<string, bool> _fileExists;
     private readonly Func<string, bool?> _isSigned;
     private readonly Func<CancellationToken, Task<bool>>? _wingetAvailable;
+
+    /// <summary>Says whether winget is missing only because an administrator turned it off.</summary>
+    public Func<bool> WingetBlocked { get; init; } = () => false;
     private readonly Func<string, CancellationToken, Task<WingetManifest?>>? _findInCatalog;
 
     /// <param name="wingetAvailable">Says whether winget works on this PC; null assumes it does.</param>
@@ -116,6 +119,11 @@ public sealed class DryRunRunner
 
         if (_wingetAvailable is not null && !await _wingetAvailable(cancellationToken).ConfigureAwait(false))
         {
+            if (WingetBlocked())
+            {
+                return Result(item, PlanCheckStatus.Failed, CoreText.Get("Winget_BlockedByPolicy"));
+            }
+
             // Store products are not in the public catalog: only winget can install them.
             return _findInCatalog is null || WingetSourceInstaller.IsStoreProduct(app)
                 ? Result(item, PlanCheckStatus.Failed, CoreText.Get("WingetSourceInstaller_WingetIsNotAvailableInstall"))

@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CtrlZ.App.Services;
 using CtrlZ.App.Views;
+using CtrlZ.Core.Logging;
 using CtrlZ.Core.Install;
 using CtrlZ.Core.Localization;
 using CtrlZ.Core.Models;
@@ -132,6 +133,22 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
         ReloadApps();
     }
 
+    /// <summary>Says so every time when the data folder cannot be written to, and changes nothing then.</summary>
+    private bool TrySave(Action save)
+    {
+        try
+        {
+            save();
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _services.Log.Write(LogLevel.Warning, "Could not save a profile. " + LogPrivacy.Describe(ex));
+            _dialogs.Error(Loc.Format("Main_ChangesNotSaved", ex.Message));
+            return false;
+        }
+    }
+
     [RelayCommand]
     private void NewProfile()
     {
@@ -142,7 +159,11 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
             return;
         }
 
-        _services.State.CreateProfile(name);
+        if (!TrySave(() => _services.State.CreateProfile(name)))
+        {
+            return;
+        }
+
         RefreshProfileList();
         ReloadApps();
         ShowStatus(Loc.Format("MyApps_CreatedProfile", name));
@@ -250,7 +271,11 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
             return;
         }
 
-        _services.State.DeleteProfile(current);
+        if (!TrySave(() => _services.State.DeleteProfile(current)))
+        {
+            return;
+        }
+
         RefreshProfileList();
         ReloadApps();
         ShowStatus(Loc.Get("MyApps_ProfileDeleted"));

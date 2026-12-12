@@ -118,8 +118,129 @@ public class FolderCopierTests
         var report = Copier().Copy([new FolderToCopy("Desktop", "Desktop", temp.PathOf("pc", "Desktop"))], temp.PathOf("usb"), "PC");
 
         Assert.Equal(1, report.Files);
-        Assert.Equal(0, report.Skipped);
+        Assert.Equal(0, report.Failed);
         Assert.False(Directory.Exists(Path.Combine(report.Destination, "Desktop", "link")));
+
+        // The user hears about it: what it points to is not in the copy.
+        Assert.Equal(1, report.Links);
+        Assert.False(report.IsClean);
+        Assert.EndsWith("link", Assert.Single(report.Folders[0].NotCopied));
+
+        // Windows' own hidden ones in Documents say nothing new.
+        File.SetAttributes(temp.PathOf("pc", "Desktop", "link"), FileAttributes.Hidden | FileAttributes.System | FileAttributes.Directory);
+        var again = Copier().Copy([new FolderToCopy("Desktop", "Desktop", temp.PathOf("pc", "Desktop"))], temp.PathOf("usb"), "PC");
+        Assert.True(again.IsClean);
+    }
+
+    private static FolderToCopy Desktop(TestDirectory temp) => new("Desktop", "Desktop", temp.PathOf("pc", "Desktop"));
+
+    private static Dictionary<string, string> To(string folder) => new() { ["Desktop"] = folder };
+
+    [Fact]
+    public void A_copy_that_missed_something_says_so_when_it_is_put_back()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("pc/Desktop/a.txt", "a");
+        var locked = temp.Write("pc/Desktop/locked.txt", "b");
+        Directory.CreateDirectory(temp.PathOf("usb"));
+        FolderCopyReport missed;
+        using (new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            missed = Copier().Copy([Desktop(temp)], temp.PathOf("usb"), "PC");
+        }
+
+        using var stop = new CancellationTokenSource();
+        stop.Cancel();
+        var stopped = Copier().Copy([Desktop(temp)], temp.PathOf("usb"), "PC", null, stop.Token);
+        var whole = Copier().Copy([Desktop(temp)], temp.PathOf("usb"), "PC");
+
+        Assert.False(FolderCopier.IsWholeCopy(missed.Destination));
+        Assert.False(FolderCopier.IsWholeCopy(stopped.Destination));
+        Assert.True(FolderCopier.IsWholeCopy(whole.Destination));
+        Assert.True(whole.IsClean);
+        Assert.True(Copier().PutBack(missed.Destination, To(temp.PathOf("new"))).CopyWasIncomplete);
+        Assert.True(Copier().PutBack(whole.Destination, To(temp.PathOf("new2"))).IsClean);
+    }
+
+    [Fact]
+    public void Putting_back_names_what_differs_and_what_has_no_place()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("pc/Desktop/a.txt", "the long old text");
+        temp.Write("pc/Desktop/same.txt", "same");
+        temp.Write("pc/Music/b.txt", "b");
+        Directory.CreateDirectory(temp.PathOf("usb"));
+        var copy = Copier().Copy([Desktop(temp), new FolderToCopy("Music", "Music", temp.PathOf("pc", "Music"))], temp.PathOf("usb"), "PC");
+        var existing = temp.Write("new/a.txt", "new");
+        temp.Write("new/same.txt", "same");
+
+        var report = Copier().PutBack(copy.Destination, To(temp.PathOf("new")));
+
+        Assert.Equal("new", File.ReadAllText(existing));
+        Assert.Equal(1, report.Different);
+        Assert.Equal(existing, Assert.Single(report.Folders[0].NotCopied), ignoreCase: true);
+        Assert.Equal("Music", Assert.Single(report.NoPlace));
+        Assert.False(report.IsClean);
+        Assert.Equal(0, FolderCopier.Measure(Path.Combine(copy.Destination, "Desktop"), notIn: temp.PathOf("new")));
+    }
+
+    [Fact]
+    public void A_file_where_a_folder_belongs_does_not_stop_the_rest()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("pc/Desktop/notes/a.txt", "a");
+        temp.Write("pc/Desktop/z.txt", "z");
+        Directory.CreateDirectory(temp.PathOf("usb"));
+        var copy = Copier().Copy([Desktop(temp)], temp.PathOf("usb"), "PC");
+        temp.Write("new/notes", "a file with the folder's name");
+
+        var report = Copier().PutBack(copy.Destination, To(temp.PathOf("new")));
+
+        Assert.Equal(1, report.Failed);
+        Assert.Equal("z", File.ReadAllText(temp.PathOf("new", "z.txt")));
+    }
+
+    [Fact]
+    public void Half_a_file_from_a_crash_is_cleared_away_and_never_copied()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("pc/Desktop/a.txt", "whole");
+        Directory.CreateDirectory(temp.PathOf("usb"));
+        var copy = Copier().Copy([Desktop(temp)], temp.PathOf("usb"), "PC");
+        temp.Write("new/" + FolderCopier.PartName, "ha");
+
+        Copier().PutBack(copy.Destination, To(temp.PathOf("new")));
+
+        Assert.Equal("whole", File.ReadAllText(temp.PathOf("new", "a.txt")));
+        Assert.False(File.Exists(temp.PathOf("new", FolderCopier.PartName)));
+    }
+
+    [Fact]
+    public void A_place_reached_through_a_link_is_judged_by_where_it_really_is()
+    {
+        using var temp = new TestDirectory();
+        Directory.CreateDirectory(temp.PathOf("pc", "Desktop", "real"));
+        try
+        {
+            Directory.CreateSymbolicLink(temp.PathOf("looks-elsewhere"), temp.PathOf("pc", "Desktop", "real"));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return; // Needs Developer Mode or admin rights.
+        }
+
+        Assert.Equal("inside-source", FolderCopier.ProblemWith(temp.PathOf("looks-elsewhere"), [Desktop(temp)], @"Z:\"));
+    }
+
+    [Fact]
+    public void Shares_of_this_PC_and_its_own_disk_are_not_called_safe()
+    {
+        var windows = Environment.SystemDirectory;
+        Assert.NotEmpty(DiskInfo.DisksOf(Path.GetPathRoot(windows)!));
+        Assert.Equal(CopyRisk.SameDisk, CopyDrives.RiskOf(windows, @"C:\Windows"));
+        Assert.Equal(CopyRisk.Unknown, CopyDrives.RiskOf(@"\\localhost\C$\Users", windows));
+        Assert.Equal(CopyRisk.Unknown, CopyDrives.RiskOf(@"\\" + Environment.MachineName + @"\share", windows));
+        Assert.Null(CopyDrives.LargestFile(windows));
     }
 
     [Fact]
@@ -259,7 +380,9 @@ public class FolderCopierTests
     {
         using var home = new TestDirectory();
         var file = home.Write("Desktop/big.bin", new string('x', 40));
-        File.SetLastWriteTimeUtc(file, Now.UtcDateTime.AddDays(-2));
+        Directory.CreateDirectory(home.PathOf("usb"));
+        var copy = Copier().Copy([new FolderToCopy("Desktop", "Desktop", home.PathOf("Desktop"))], home.PathOf("usb"), "PC").Destination;
+        var copied = DateTimeOffset.UtcNow;
         var request = new ReadinessRequest
         {
             Environment = new SafetyEnvironment
@@ -269,19 +392,40 @@ public class FolderCopierTests
                 Documents = home.PathOf("Documents"), SavedGames = home.PathOf("SavedGames"), FixedDrives = []
             },
             UserFolders = [new UserFolder("Desktop", home.PathOf("Desktop"), Id: "Desktop")],
-            FolderCopies = [new FolderCopyRecord("Desktop", @"E:\CTRL+Z folders PC", Now.AddDays(-1))],
-            Now = Now,
+            FolderCopies = [new FolderCopyRecord("Desktop", copy, copied, home.PathOf("Desktop"))],
+            Now = copied.AddDays(1),
             LargeFolderBytes = 10,
             FolderOptions = new FolderUsageOptions { MaxDepth = 8, MaxFiles = 10_000, MaxDuration = TimeSpan.Zero }
         };
 
-        var kept = new ReadinessScanner().Scan(request).Checks.Single(c => c.Id == "folder.desktop");
-        File.SetLastWriteTimeUtc(file, Now.UtcDateTime.AddHours(-1));
-        var changed = new ReadinessScanner().Scan(request).Checks.Single(c => c.Id == "folder.desktop");
+        ReadinessCheck Check(ReadinessRequest asked) => new ReadinessScanner().Scan(asked).Checks.Single(c => c.Id == "folder.desktop");
+        FolderCopyState With(FolderCopyRecord record) => Check(request with { FolderCopies = [record] }).CopyState;
+
+        var kept = Check(request);
+        var record = request.FolderCopies[0];
+        Assert.Equal(FolderCopyState.NotSure, With(record with { Source = null }));
+        Assert.Equal(FolderCopyState.Changed, With(record with { Source = home.PathOf("Other") }));
+        Assert.Equal(FolderCopyState.CopyGone, With(record with { Destination = home.PathOf("usb", "deleted") }));
+        var freeLetter = "ZYXWV".First(letter => !Directory.Exists(letter + @":\"));
+        Assert.Equal(FolderCopyState.DriveAway, With(record with { Destination = freeLetter + @":\CTRL+Z folders PC" }));
+        Assert.Equal(FolderCopyState.NotSure, Check(request with
+        {
+            UserFolders = [new UserFolder("Desktop", home.PathOf("Desktop"), new FolderUsageOptions { MaxFiles = 1 }, "Desktop")]
+        }).CopyState);
+
+        File.SetLastWriteTimeUtc(file, copied.UtcDateTime.AddHours(1));
+        var changed = Check(request);
+
+        // A file that was only copied in keeps its old date, and still is not in the copy.
+        File.SetLastWriteTimeUtc(file, copied.UtcDateTime.AddDays(-9));
+        var added = home.Write("Desktop/from-camera.jpg", "x");
+        File.SetLastWriteTimeUtc(added, copied.UtcDateTime.AddDays(-9));
+        Directory.SetLastWriteTimeUtc(home.PathOf("Desktop"), copied.UtcDateTime.AddDays(-9));
+        Assert.Equal(FolderCopyState.Changed, Check(request).CopyState);
 
         Assert.Equal(ReadinessStatus.Pass, kept.Status);
         Assert.Contains("Copied with CTRL+Z", kept.Summary);
-        Assert.Contains(kept.Details, line => line.Contains(@"E:\CTRL+Z folders PC", StringComparison.Ordinal));
+        Assert.Contains(kept.Details, line => line.Contains(copy, StringComparison.Ordinal));
         Assert.Equal(ReadinessStatus.Warning, changed.Status);
         Assert.Contains("Changed since your copy", changed.Summary);
     }

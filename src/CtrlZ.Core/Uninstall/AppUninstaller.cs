@@ -157,6 +157,9 @@ public sealed class AppUninstaller
 
     private async Task<UninstallResult> RunUninstallerAsync(UninstallPlan plan, CancellationToken stopWaiting, TimeSpan goodbye)
     {
+        // Windows uses process numbers again. A program that was already running is never part of the
+        // uninstaller, even when the number of what started it is now the uninstaller's.
+        var before = _system.Processes().ToHashSet();
         using var process = _system.Start(plan.Command!);
         if (process is null)
         {
@@ -185,7 +188,7 @@ public sealed class AppUninstaller
                 return new UninstallResult(UninstallOutcome.Removed);
             }
 
-            var running = IsRunning(family);
+            var running = IsRunning(family, before);
             var gone = _system.ReadEntry(plan.RegistryKey!) is null;
             goneFor = gone ? goneFor + 1 : 0;
             endedFor = running ? 0 : endedFor + 1;
@@ -205,9 +208,9 @@ public sealed class AppUninstaller
     private int Steps(TimeSpan time) => Math.Max(1, (int)(time / TimeSpan.FromMilliseconds(400)));
 
     /// <summary>Adds what the known processes have started, and says whether any of them still runs.</summary>
-    private bool IsRunning(HashSet<int> family)
+    private bool IsRunning(HashSet<int> family, HashSet<(int Id, int ParentId)> before)
     {
-        var processes = _system.Processes();
+        var processes = _system.Processes().Where(process => !before.Contains(process)).ToList();
         bool added;
         do
         {

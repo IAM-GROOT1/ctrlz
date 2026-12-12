@@ -101,6 +101,12 @@ public sealed partial class InstallViewModel : PageViewModelBase
     {
         _activated = true;
         ElevationLabel = IsElevated ? Loc.Get("Install_RunningAsAdministrator") : Loc.Get("Install_RunningAsStandardUser");
+        if (IsInstalling || _starting)
+        {
+            // The page already shows the run. What is on disk is an older copy of it.
+            return;
+        }
+
         var saved = _services.InstallEngine.LoadSavedState();
         if (saved is not null)
         {
@@ -435,6 +441,12 @@ public sealed partial class InstallViewModel : PageViewModelBase
             danger: false);
         if (result.Outcome == DialogOutcome.Primary)
         {
+            // Asked before the other copy starts: once it runs, this one has to close.
+            if (!_main.MayClose())
+            {
+                return Task.FromResult(false);
+            }
+
             _services.InstallStates.Save(state);
             if (!ElevationService.TryRelaunchElevated(["--auto-install"], out var error))
             {
@@ -443,6 +455,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
             }
 
             _relaunching = true;
+            _main.IsHandingOver = true;
             Application.Current.Shutdown();
             return Task.FromResult(false);
         }
@@ -502,6 +515,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
             var sink = new UiInstallSink(this, Application.Current.Dispatcher);
             var finished = await _services.InstallEngine.RunAsync(state, sink, retryFailed, _cts.Token);
             _state = finished;
+            HasResume = false;
             BuildRowsFromState(finished);
             HasReboot = finished.RebootRequested && !finished.HasUnfinishedWork;
             Summary = finished.LastError;
@@ -516,6 +530,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
         }
         catch (OperationCanceledException)
         {
+            _state = state;
             StatusMessage = Loc.Get("Install_InstallPausedResumeWheneverYou");
             HasResume = true;
             ResumeMessage = Loc.Get("Install_TheQueueIsSavedResume");

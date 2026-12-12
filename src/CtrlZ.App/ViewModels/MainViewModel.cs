@@ -129,11 +129,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Set when a copy of CTRL+Z with administrator rights has taken over and this one closes.</summary>
+    public bool IsHandingOver { get; set; }
+
     /// <summary>
     /// False when the user chose to keep CTRL+Z open because an install, backup or restore is running.
     /// </summary>
     public bool MayClose() =>
-        App.IsSessionEnding || !_services.Activity.IsBusy ||
+        App.IsSessionEnding || IsHandingOver || !_services.Activity.IsBusy ||
         Dialogs.Confirm(Loc.Get("Main_CloseWhileBusyTitle"),
             Loc.Format("Main_CloseWhileBusyMessage", _services.Activity.CurrentActivity ?? string.Empty),
             Loc.Get("Main_CloseAnyway"), Loc.Get("Main_KeepOpen"), danger: true);

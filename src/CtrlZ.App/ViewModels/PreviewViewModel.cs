@@ -199,7 +199,10 @@ public sealed partial class PreviewViewModel : ObservableObject
                 (repo, token) => _services.GitHub.GetLatestAsync(repo, token),
                 (url, token) => _services.Downloads.HeadAsync(url, TimeSpan.FromSeconds(10), token),
                 wingetAvailable: token => _services.Winget.IsAvailableAsync(token),
-                findInCatalog: _services.WingetCatalog.FindAsync);
+                findInCatalog: _services.WingetCatalog.FindAsync)
+            {
+                WingetBlocked = () => _services.Winget.IsBlockedByPolicy
+            };
 
             // The apps of this run: "Install now" runs apps that are not in the open profile.
             var byId = _profile.AppsById();

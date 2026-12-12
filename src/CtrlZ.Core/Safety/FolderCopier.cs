@@ -24,8 +24,23 @@ public sealed record FolderCopyResult(string Id, string Label, string Source, st
     /// </summary>
     public int Failed { get; init; }
 
-    /// <summary>The first files and folders that could not be copied, so the user can look at them.</summary>
+    /// <summary>How many of <see cref="Failed"/> are larger than the drive's format allows (FAT32: 4 GB).</summary>
+    public int TooLarge { get; init; }
+
+    /// <summary>Links to other folders or files. They are not followed, so what they point to is not in the copy.</summary>
+    public int Links { get; init; }
+
+    /// <summary>Copied, but encrypted by Windows with a key that a reinstall erases.</summary>
+    public int Encrypted { get; init; }
+
+    /// <summary>Putting back: files left alone although the one in the copy has another size.</summary>
+    public int Different { get; init; }
+
+    /// <summary>The first files and folders that need a look: not copied, links, encrypted or different.</summary>
     public IReadOnlyList<string> NotCopied { get; init; } = [];
+
+    /// <summary>True when nothing about this folder needs the user's eyes before Windows is erased.</summary>
+    public bool IsClean => Failed == 0 && Links == 0 && Encrypted == 0 && Different == 0;
 }
 
 /// <summary>A finished copy or put-back.</summary>
@@ -36,13 +51,25 @@ public sealed record FolderCopyReport(string Destination, IReadOnlyList<FolderCo
     public int Skipped => Folders.Sum(folder => folder.Skipped);
     public int Failed => Folders.Sum(folder => folder.Failed);
     public int OnlineOnly => Folders.Sum(folder => folder.OnlineOnly);
+    public int TooLarge => Folders.Sum(folder => folder.TooLarge);
+    public int Links => Folders.Sum(folder => folder.Links);
+    public int Encrypted => Folders.Sum(folder => folder.Encrypted);
+    public int Different => Folders.Sum(folder => folder.Different);
+
+    /// <summary>Putting back: the copy was stopped, broke off or missed files when it was made.</summary>
+    public bool CopyWasIncomplete { get; init; }
+
+    /// <summary>Putting back: folders in the copy that have no place on this PC.</summary>
+    public IReadOnlyList<string> NoPlace { get; init; } = [];
+
+    public bool IsClean => !Cancelled && !CopyWasIncomplete && NoPlace.Count == 0 && Folders.All(folder => folder.IsClean);
 }
 
 /// <summary>
 /// Copies personal folders (Desktop, Documents, Pictures…) to another drive before Windows is
 /// reinstalled, and puts them back afterwards. It never deletes and never overwrites: a copy goes
 /// into a new folder, and putting back skips every file that already exists. Links and junctions
-/// are not followed, and cloud files that are not on this PC (OneDrive "online-only") are skipped
+/// are not followed but counted, so the user hears about them, and cloud files that are not on this PC (OneDrive "online-only") are skipped
 /// rather than downloaded, because they are safe in the cloud already.
 /// </summary>
 public sealed class FolderCopier
@@ -53,6 +80,12 @@ public sealed class FolderCopier
     private const FileAttributes OnlineOnlyMask = (FileAttributes)0x00400000 /* RECALL_ON_DATA_ACCESS */ |
                                                   (FileAttributes)0x00040000 /* RECALL_ON_OPEN */ |
                                                   FileAttributes.Offline;
+
+    /// <summary>
+    /// What a file is called while it is being written. It gets its own name when it is whole, so a
+    /// copy that is cut off by a crash or a power cut never leaves half a file that looks finished.
+    /// </summary>
+    internal const string PartName = "~ctrlz-copying.part";
 
     private const int MostNotCopiedListed = 50;
     private const int DiskFull = 112;
@@ -76,20 +109,21 @@ public sealed class FolderCopier
             return "missing";
         }
 
-        var full = Path.GetFullPath(destination);
-        if (string.Equals(Path.GetPathRoot(full), Path.GetPathRoot(windowsDrive), StringComparison.OrdinalIgnoreCase))
+        var full = DiskInfo.RealPath(destination);
+        if (CopyDrives.IsOnWindowsDrive(full, windowsDrive))
         {
             return "windows-drive";
         }
 
-        return folders.Any(folder => IsInside(full, folder.Source)) ? "inside-source" : null;
+        return folders.Any(folder => IsInside(full, DiskInfo.RealPath(folder.Source))) ? "inside-source" : null;
     }
 
     /// <summary>
     /// How many bytes a copy of <paramref name="folder"/> would take: the files that are on this PC,
     /// without links, junctions or online-only cloud files (the same ones <see cref="Copy"/> skips).
     /// </summary>
-    public static long Measure(string folder, CancellationToken cancellationToken = default)
+    /// <param name="notIn">Leaves out files that already exist in this folder, as putting back does.</param>
+    public static long Measure(string folder, CancellationToken cancellationToken = default, string? notIn = null)
     {
         long total = 0;
         var pending = new Stack<string>();
@@ -119,9 +153,9 @@ public sealed class FolderCopier
                 {
                     pending.Push(entry.FullName);
                 }
-                else
+                else if (notIn is null || !File.Exists(Path.Combine(notIn, Path.GetRelativePath(folder, entry.FullName))))
                 {
-                    total += ((FileInfo)entry).Length;
+                    total += LengthOf((FileInfo)entry);
                 }
             }
         }
@@ -143,7 +177,12 @@ public sealed class FolderCopier
     {
         var target = UniqueFolder(Path.Combine(destinationRoot, NewCopyFolderName(computerName)));
         Directory.CreateDirectory(target);
+        var largest = CopyDrives.LargestFile(target);
         var results = new List<FolderCopyResult>();
+
+        // Written before the first file and only marked complete at the very end, so a copy that a
+        // crash, a full drive or a pulled plug cut short never passes for a whole one.
+        WriteManifest(target, computerName, folders.Select(folder => new FolderCopyResult(folder.Id, folder.Label, folder.Source, target, 0, 0, 0, 0)).ToList(), complete: false);
         var tally = new Tally(progress);
         var cancelled = false;
         try
@@ -152,36 +191,40 @@ public sealed class FolderCopier
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var into = Path.Combine(target, Clean(folder.Id));
-                CopyTree(folder, folder.Source, into, overwriteNothingExisting: false, tally, results, cancellationToken);
+                CopyTree(folder, folder.Source, into, overwriteNothingExisting: false, largest, tally, results, cancellationToken);
             }
+
+            TryWriteManifest(target, computerName, results, complete: true);
         }
         catch (OperationCanceledException)
         {
             cancelled = true;
-        }
-        finally
-        {
-            WriteManifest(target, computerName, results, cancelled);
         }
 
         return new FolderCopyReport(target, results, cancelled);
     }
 
     /// <summary>The folders a copy holds, from its manifest; empty if the folder is not a CTRL+Z copy.</summary>
-    public static IReadOnlyList<FolderToCopy> ReadCopy(string copyFolder)
+    public static IReadOnlyList<FolderToCopy> ReadCopy(string copyFolder) =>
+        (ReadManifest(copyFolder)?.Folders ?? [])
+            .Where(folder => !string.IsNullOrWhiteSpace(folder?.Id))
+            .Select(folder => new FolderToCopy(folder.Id, folder.Label ?? folder.Id, Path.Combine(copyFolder, Clean(folder.Id))))
+            .Where(folder => Directory.Exists(folder.Source))
+            .ToList();
+
+    /// <summary>True when the copy ran to its end and nothing in its folders was left out.</summary>
+    public static bool IsWholeCopy(string copyFolder) =>
+        ReadManifest(copyFolder) is { Complete: true, Folders: { } folders } && folders.All(folder => folder is { LeftOut: 0 });
+
+    private static Manifest? ReadManifest(string copyFolder)
     {
         try
         {
-            var manifest = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(Path.Combine(copyFolder, ManifestName)));
-            return (manifest?.Folders ?? [])
-                .Where(folder => !string.IsNullOrWhiteSpace(folder.Id))
-                .Select(folder => new FolderToCopy(folder.Id, folder.Label ?? folder.Id, Path.Combine(copyFolder, Clean(folder.Id))))
-                .Where(folder => Directory.Exists(folder.Source))
-                .ToList();
+            return JsonSerializer.Deserialize<Manifest>(File.ReadAllText(Path.Combine(copyFolder, ManifestName)));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            return [];
+            return null;
         }
     }
 
@@ -198,6 +241,7 @@ public sealed class FolderCopier
         var results = new List<FolderCopyResult>();
         var tally = new Tally(progress);
         var cancelled = false;
+        var noPlace = new List<string>();
         try
         {
             foreach (var folder in ReadCopy(copyFolder))
@@ -205,7 +249,11 @@ public sealed class FolderCopier
                 cancellationToken.ThrowIfCancellationRequested();
                 if (targets.TryGetValue(folder.Id, out var into) && !string.IsNullOrWhiteSpace(into))
                 {
-                    CopyTree(folder, folder.Source, into, overwriteNothingExisting: true, tally, results, cancellationToken);
+                    CopyTree(folder, folder.Source, into, overwriteNothingExisting: true, null, tally, results, cancellationToken);
+                }
+                else
+                {
+                    noPlace.Add(folder.Label);
                 }
             }
         }
@@ -214,7 +262,7 @@ public sealed class FolderCopier
             cancelled = true;
         }
 
-        return new FolderCopyReport(copyFolder, results, cancelled);
+        return new FolderCopyReport(copyFolder, results, cancelled) { CopyWasIncomplete = !IsWholeCopy(copyFolder), NoPlace = noPlace };
     }
 
     /// <summary>
@@ -226,21 +274,27 @@ public sealed class FolderCopier
         string source,
         string target,
         bool overwriteNothingExisting,
+        long? largestFile,
         Tally tally,
         List<FolderCopyResult> results,
         CancellationToken cancellationToken)
     {
         long files = 0, bytes = 0;
-        int skipped = 0, failed = 0, onlineOnly = 0;
+        int skipped = 0, failed = 0, onlineOnly = 0, tooLarge = 0, links = 0, encrypted = 0, different = 0;
         var notCopied = new List<string>();
-        void Skip(string path)
+        void Name(string path)
         {
-            skipped++;
-            failed++;
             if (notCopied.Count < MostNotCopiedListed)
             {
                 notCopied.Add(path);
             }
+        }
+
+        void Skip(string path)
+        {
+            skipped++;
+            failed++;
+            Name(path);
         }
 
         var pending = new Stack<(string From, string To)>();
@@ -253,7 +307,21 @@ public sealed class FolderCopier
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var (from, to) = pending.Pop();
-                Directory.CreateDirectory(to);
+                try
+                {
+                    Directory.CreateDirectory(to);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // A file is in the way, or the name is not allowed there. Only that folder is left out.
+                    if (EndsTheCopy(ex, Path.GetPathRoot(to), 0))
+                    {
+                        throw;
+                    }
+
+                    Skip(from);
+                    continue;
+                }
 
                 List<FileSystemInfo> entries;
                 try
@@ -272,9 +340,22 @@ public sealed class FolderCopier
                     var attributes = entry.Attributes;
 
                     // Links and junctions point somewhere else (often back up the tree): never follow.
-                    // (OneDrive files are reparse points too, but not links, so they are copied.) Not
-                    // counted as skipped: Windows puts such links in Documents ("My Music"…) itself.
+                    // (OneDrive files are reparse points too, but not links, so they are copied.) The
+                    // user is told, except about the hidden ones Windows itself puts in Documents
+                    // ("My Music"…).
                     if (IsLink(entry))
+                    {
+                        const FileAttributes windowsOwn = FileAttributes.Hidden | FileAttributes.System;
+                        if ((attributes & windowsOwn) != windowsOwn)
+                        {
+                            links++;
+                            Name(entry.FullName);
+                        }
+
+                        continue;
+                    }
+
+                    if (entry.Name.Equals(PartName, StringComparison.OrdinalIgnoreCase))
                     {
                         continue;
                     }
@@ -292,10 +373,24 @@ public sealed class FolderCopier
                         continue;
                     }
 
-                    var length = ((FileInfo)entry).Length;
+                    var length = LengthOf((FileInfo)entry);
                     if (overwriteNothingExisting && File.Exists(destination))
                     {
                         skipped++;
+                        if (!IsWindowsOwnFile(entry.Name) && LengthOf(new FileInfo(destination)) != length)
+                        {
+                            different++;
+                            Name(destination);
+                        }
+
+                        tally.FileDone(length, copied: false);
+                        continue;
+                    }
+
+                    if (length > largestFile)
+                    {
+                        tooLarge++;
+                        Skip(entry.FullName);
                         tally.FileDone(length, copied: false);
                         continue;
                     }
@@ -303,16 +398,26 @@ public sealed class FolderCopier
                     var copied = false;
                     try
                     {
-                        FileCopyWithProgress.Copy(entry.FullName, destination, tally.Within, cancellationToken);
+                        var part = Path.Combine(to, PartName);
+                        RemovePart(part);
+                        FileCopyWithProgress.Copy(entry.FullName, part, tally.Within, cancellationToken);
+                        // On a USB drive the copy is a normal file; on an NTFS one it stays encrypted.
+                        var staysEncrypted = (attributes & FileAttributes.Encrypted) != 0 && (File.GetAttributes(part) & FileAttributes.Encrypted) != 0;
+                        File.Move(part, destination);
                         copied = true;
                         files++;
                         bytes += length;
+                        if (staysEncrypted && !overwriteNothingExisting)
+                        {
+                            encrypted++;
+                            Name(entry.FullName);
+                        }
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
                         // One unreadable file is skipped. A full or unplugged drive stops the copy:
                         // going on would skip every file that is left and still look finished.
-                        if ((ex.HResult & 0xFFFF) is DiskFull or HandleDiskFull || !Directory.Exists(to))
+                        if (EndsTheCopy(ex, to, length))
                         {
                             throw;
                         }
@@ -327,7 +432,63 @@ public sealed class FolderCopier
         finally
         {
             tally.Report();
-            results.Add(new FolderCopyResult(folder.Id, folder.Label, source, target, files, bytes, skipped, onlineOnly) { Failed = failed, NotCopied = notCopied });
+            results.Add(new FolderCopyResult(folder.Id, folder.Label, source, target, files, bytes, skipped, onlineOnly)
+            {
+                Failed = failed, TooLarge = tooLarge, Links = links, Encrypted = encrypted, Different = different, NotCopied = notCopied
+            });
+        }
+    }
+
+    /// <summary>
+    /// True when the drive is full or gone. Windows also says "full" for one file that is too large
+    /// for the drive's format; with room left for it, only that file is left out.
+    /// </summary>
+    private static bool EndsTheCopy(Exception ex, string? folder, long length)
+    {
+        if (!Directory.Exists(folder))
+        {
+            return true;
+        }
+
+        if ((ex.HResult & 0xFFFF) is not (DiskFull or HandleDiskFull))
+        {
+            return false;
+        }
+
+        try
+        {
+            return length <= uint.MaxValue || new DriveInfo(Path.GetPathRoot(Path.GetFullPath(folder))!).AvailableFreeSpace < length;
+        }
+        catch (Exception other) when (other is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return true;
+        }
+    }
+
+    /// <summary>Clears away what an interrupted copy of our own left behind in this folder.</summary>
+    private static void RemovePart(string part)
+    {
+        if (File.Exists(part))
+        {
+            File.SetAttributes(part, FileAttributes.Normal);
+            File.Delete(part);
+        }
+    }
+
+    /// <summary>Folder settings and thumbnails: a new Windows makes its own, so they always differ.</summary>
+    private static bool IsWindowsOwnFile(string name) =>
+        name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase) || name.Equals("Thumbs.db", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The size, or 0 for a file that went away since the folder was listed.</summary>
+    private static long LengthOf(FileInfo file)
+    {
+        try
+        {
+            return file.Length;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return 0;
         }
     }
 
@@ -378,24 +539,29 @@ public sealed class FolderCopier
         }
     }
 
-    private void WriteManifest(string target, string computerName, IReadOnlyList<FolderCopyResult> results, bool cancelled)
+    private void TryWriteManifest(string target, string computerName, IReadOnlyList<FolderCopyResult> results, bool complete)
+    {
+        try
+        {
+            WriteManifest(target, computerName, results, complete);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The first one still lists the folders and says "not complete", which is the safe side.
+        }
+    }
+
+    private void WriteManifest(string target, string computerName, IReadOnlyList<FolderCopyResult> results, bool complete)
     {
         var manifest = new Manifest
         {
             CreatedBy = "CTRL+Z",
             Computer = computerName,
             CreatedAt = _now(),
-            Complete = !cancelled,
-            Folders = results.Select(result => new ManifestFolder { Id = result.Id, Label = result.Label, Files = result.Files, Bytes = result.Bytes }).ToList()
+            Complete = complete,
+            Folders = results.Select(result => new ManifestFolder { Id = result.Id, Label = result.Label, Files = result.Files, Bytes = result.Bytes, LeftOut = result.Failed + result.Links }).ToList()
         };
-        try
-        {
-            File.WriteAllText(Path.Combine(target, ManifestName), JsonSerializer.Serialize(manifest, Json));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // The copied files are still there; only putting back from inside CTRL+Z needs this.
-        }
+        File.WriteAllText(Path.Combine(target, ManifestName), JsonSerializer.Serialize(manifest, Json));
     }
 
     /// <summary>A symbolic link or junction (not a cloud file, which is also a reparse point).</summary>
@@ -458,5 +624,8 @@ public sealed class FolderCopier
         public string? Label { get; set; }
         public long Files { get; set; }
         public long Bytes { get; set; }
+
+        /// <summary>Files, folders and links that are not in the copy.</summary>
+        public int LeftOut { get; set; }
     }
 }

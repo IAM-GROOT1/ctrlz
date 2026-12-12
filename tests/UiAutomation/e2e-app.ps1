@@ -113,6 +113,65 @@ try {
         Start-App; $dialog = Dialog; if ($dialog) { Note "  message: $(Texts $dialog)" }; Alive "start with '$content'"; Stop-App
     }
 
+    Note "== Ready to wipe: copy to a FAT32 drive and put back"
+    Remove-Item $data -Recurse -Force; Set-Settings 'dark' 'en'
+    $desktop = [Environment]::GetFolderPath('Desktop'); $videos = [Environment]::GetFolderPath('MyVideos')
+    Set-Content "$desktop\e2e note.txt" 'keep me'; Set-Content "$desktop\e2e secret.txt" 'only for me'
+    $null = cipher.exe /e "$desktop\e2e secret.txt"
+    $encrypted = [bool]((Get-Item "$desktop\e2e secret.txt").Attributes -band [IO.FileAttributes]::Encrypted); Note "  Windows encrypted a file: $encrypted"
+    $null = New-Item -ItemType Junction "$desktop\e2e link" -Target $env:RUNNER_TEMP
+    $null = fsutil.exe file createnew "$videos\e2e film.bin" 4831838208
+    $disk = Join-Path $env:RUNNER_TEMP 'e2e-usb.vhdx'
+    "create vdisk file=`"$disk`" maximum=12000 type=expandable", "select vdisk file=`"$disk`"", 'attach vdisk', 'create partition primary', 'format fs=fat32 quick label=E2EUSB', 'assign letter=U' | Set-Content "$env:RUNNER_TEMP\usb.txt"
+    Note "  $((diskpart.exe /s "$env:RUNNER_TEMP\usb.txt" | Select-Object -Last 2) -join ' ')"
+    subst.exe V: $env:RUNNER_TEMP
+    if (-not (Test-Path 'U:\')) { Check $false 'the test drive could not be made' }
+    else {
+        Start-App; Keys '^7'; $null = Wait-For { Button $win 'Next' } 60; Start-Sleep 3
+        Check (Press $win 'Next') 'the folders are chosen'
+        $row = Wait-For { All $win $types::RadioButton | Where-Object { $_.Current.Name -like '*E2EUSB*' } | Select-Object -First 1 } 30
+        $names = @(All $win $types::RadioButton | ForEach-Object { $_.Current.Name }); Note "  places: $($names -join ' / ')"; Shot 'copy-where'
+        Check ($row -and $row.Current.Name -match 'Virtual or cloud') 'a virtual disk carries a warning'
+        Check (-not ($names -match '\(V:\)')) 'a made-up letter for the Windows drive is not offered'
+        Check (-not $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) 'a place with a warning is not chosen by itself'
+        $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1
+        $null = Press $win 'Copy *'; $dialog = Wait-For { Dialog } 20; Note "  asks: $(Texts $dialog)"; Shot 'copy-asks'; $null = Press $dialog 'Copy anyway'
+        $null = Wait-For { (Texts $win) -match 'Some files were not copied|Finished, but|Your folders are copied|broke off' } 120; $texts = Texts $win; Shot 'copy-done'
+        Note "  result: $($texts.Substring([Math]::Max(0, $texts.IndexOf('Copied '))))".Substring(0, 400)
+        Check ($texts -match 'over 4 GB[^|]*: 1') 'the file that is too large is named'
+        Check ($texts -match 'Links to other places[^|]*: 1') 'the link is named'
+        $copy = Get-ChildItem 'U:\' -Directory -Filter 'CTRL+Z folders*' | Select-Object -First 1
+        Check ((Get-Content "$($copy.FullName)\Desktop\e2e note.txt" -ErrorAction SilentlyContinue) -eq 'keep me') 'the note is in the copy'
+        Check ((Get-Content "$($copy.FullName)\Desktop\e2e secret.txt" -ErrorAction SilentlyContinue) -eq 'only for me') 'the encrypted file is in the copy'
+        Check (-not (Get-ChildItem $copy.FullName -Recurse -Force -Filter '~ctrlz*')) 'no half files are left'
+
+        Remove-Item "$desktop\e2e note.txt"; Set-Content "$desktop\e2e secret.txt" 'changed later'
+        $null = Press $win 'Back to your folders'; Start-Sleep 2; Shot 'copy-after'
+        $pressed = [powershell]::Create()
+        # The folder window blocks the button press, so the press runs on its own thread.
+        $null = $pressed.AddScript({ param($b) $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }).AddArgument((Button $win 'Already reinstalled*')); $null = $pressed.BeginInvoke()
+        Start-Sleep 4; [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot 'back-pick'; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
+        $dialog = Wait-For { $d = Dialog; if ($d -and (Button $d 'Put back')) { $d } } 15; Note "  asks: $(if ($dialog) { Texts $dialog })"; if ($dialog) { $null = Press $dialog 'Put back' }
+        $null = Wait-For { (Texts $win) -match 'Put back \d+ files' } 60; Shot 'back-done'
+        Check ((Get-Content "$desktop\e2e note.txt" -ErrorAction SilentlyContinue) -eq 'keep me') 'the note is back'
+        Check ((Get-Content "$desktop\e2e secret.txt") -eq 'changed later') 'a newer file is not replaced'
+        Check ((Texts $win) -match 'This copy was not complete') 'putting back says the copy had gaps'
+        Alive 'copying'; Stop-App
+    }
+    subst.exe V: /d; "select vdisk file=`"$disk`"", 'detach vdisk' | Set-Content "$env:RUNNER_TEMP\usb.txt"; $null = diskpart.exe /s "$env:RUNNER_TEMP\usb.txt"
+    Remove-Item "$videos\e2e film.bin", $disk -Force -ErrorAction SilentlyContinue; [IO.Directory]::Delete("$desktop\e2e link")
+
+    Note "== winget turned off by an administrator"
+    $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppInstaller'
+    $blocked = Join-Path $env:RUNNER_TEMP 'e2e-blocked.json'
+    Set-Content $blocked '{"schemaVersion":1,"name":"blocked","apps":[{"name":"7-Zip","packageId":"Rufus.Rufus"}]}'
+    $null = New-Item $policy -Force; Set-ItemProperty $policy EnableAppInstaller 0 -Type DWord
+    $null = winget.exe --version; Note ("  winget answers 0x{0:X8}" -f $LASTEXITCODE)
+    $text = (& $Cli dry-run $blocked) + (& $Cli install $blocked --yes) | Out-String; Set-Content (Join-Path $Out 'blocked.txt') $text
+    Check ($text -match 'administrator turned winget off') 'the policy is respected and named'
+    Check ($text -notmatch 'downloads the installer itself') 'the policy is not worked around'
+    Remove-Item $policy -Recurse -Force
+
     Note "== Install real apps"
     Set-Settings 'dark' 'en'
     $profile = Join-Path $env:RUNNER_TEMP 'e2e-profile.json'
@@ -123,9 +182,8 @@ try {
     foreach ($app in 'Notepad++*', '*CPU-Z*', 'KeePassXC*') { Check (Listed $app) "$app is installed" }
 
     Note "== Uninstall three apps in a row"
-    Start-App; Keys '^1'
+    Start-App; Keys '^1'; $null = Wait-For { (Texts $win) -match 'Found \d+ programs' } 120
     $search = All $win $types::Edit | Select-Object -First 1
-    $null = Wait-For { Button $win 'Uninstall Notepad++*' } 120
     foreach ($app in 'Notepad++', 'CPU-Z', 'KeePassXC') { $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($app); Start-Sleep 2; $null = Press $win 'Select all' }
     $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(''); Start-Sleep 2; Shot 'uninstall-ticked'
     Check (Press $win 'Uninstall selected*') 'the button for several apps is there'
@@ -148,7 +206,7 @@ try {
     Alive 'uninstalling'
 
     Note "== Remove a Store app"
-    $store = Get-AppxPackage | Where-Object { -not $_.NonRemovable -and -not $_.IsFramework -and $_.Name -match 'Calculator|SoundRecorder|Sticky|Alarms|Clipchamp|Solitaire|Todos' } | Select-Object -First 1
+    $store = Get-AppxPackage | Where-Object { -not $_.NonRemovable -and -not $_.IsFramework -and $_.Name -match 'FeedbackHub|Calculator|SoundRecorder|Sticky|Alarms|Clipchamp|Solitaire|Todos' } | Select-Object -First 1
     if (-not $store) { Note '  this runner has no removable Store app' }
     else {
         $word = ($store.Name -split '\.')[-1] -replace '^Windows|^Microsoft|Collection$', ''

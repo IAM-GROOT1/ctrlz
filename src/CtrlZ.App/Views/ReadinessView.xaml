@@ -112,6 +112,9 @@
                                     <TextBlock Text="{Binding Title, Converter={StaticResource UserText}}" FontWeight="SemiBold" FontSize="13.5"
                                                Foreground="{DynamicResource Brush.TextPrimary}" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Warning}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource Brush.Warning}"
+                                               Visibility="{Binding Warning, Converter={StaticResource StringToVisibility}}" />
                                 </StackPanel>
                                 <TextBlock x:Name="Mark" Grid.Column="2" Text="{StaticResource Icon.Check}" FontFamily="{StaticResource Font.Icons}"
                                            FontSize="16" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" Visibility="Hidden" />
@@ -281,6 +284,9 @@
                             <TextBlock Text="{l:Tr Readiness_KeepWhat}" Style="{StaticResource Text.SectionTitle}" />
                             <TextBlock Text="{l:Tr Readiness_KeepIntro}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,3,0,8" />
                             <ItemsControl ItemsSource="{Binding KeepFolders}" ItemTemplate="{StaticResource FolderTemplate}" Focusable="False" />
+                            <TextBlock Text="{Binding MissingFoldersText}" FontSize="12" TextWrapping="Wrap" Margin="4,10,0,0"
+                                       Foreground="{DynamicResource Brush.Warning}"
+                                       Visibility="{Binding MissingFoldersText, Converter={StaticResource StringToVisibility}}" />
                             <DockPanel Margin="0,16,0,0">
                                 <Button DockPanel.Dock="Right" Content="{l:Tr Readiness_KeepNext}" Style="{StaticResource Button.Primary}" MinWidth="110"
                                         Command="{Binding GoToStepCommand}" CommandParameter="2" />

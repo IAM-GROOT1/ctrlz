@@ -66,7 +66,10 @@ var environment = new CliEnvironment
         (repo, token) => github.GetLatestAsync(repo, token),
         (url, token) => downloads.HeadAsync(url, TimeSpan.FromSeconds(10), token),
         wingetAvailable: token => winget.IsAvailableAsync(token),
-        findInCatalog: wingetCatalog.FindAsync),
+        findInCatalog: wingetCatalog.FindAsync)
+    {
+        WingetBlocked = () => winget.IsBlockedByPolicy
+    },
     ListUpdates = token => winget.ListUpgradesAsync(token),
     Upgrade = async (id, onLine, token) =>
     {

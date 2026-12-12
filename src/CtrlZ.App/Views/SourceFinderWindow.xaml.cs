@@ -5,6 +5,7 @@ using CtrlZ.App.Localization;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Input;
 using CtrlZ.App.Services;
 using CtrlZ.Core.Logging;
@@ -17,6 +18,9 @@ namespace CtrlZ.App.Views;
 public sealed record SourceResult(string Title, string Id, string? Detail, string? Right, WingetPackage? Package)
 {
     public bool HasDetail => !string.IsNullOrWhiteSpace(Detail);
+
+    /// <summary>What screen readers announce for this row.</summary>
+    public override string ToString() => string.Join(", ", new[] { Title, Id, Detail, Right }.Where(text => !string.IsNullOrWhiteSpace(text)));
 }
 
 /// <summary>
@@ -74,6 +78,11 @@ public partial class SourceFinderWindow : Window
         WingetTab.IsChecked = !gitHub;
         GitHubTab.IsChecked = gitHub;
         IdLabel.Text = gitHub ? Loc.Get("SourceFinder_GitHubProject") : Loc.Get("WingetMatch_PackageId");
+        AutomationProperties.SetName(SearchBox, gitHub ? Loc.Get("SourceFinder_SearchGitHub") : Loc.Get("WingetMatch_SearchWinget"));
+        AutomationProperties.SetName(PackageIdBox, IdLabel.Text);
+
+        // The other tab's results must not be picked here, not even while a search is still running.
+        Results.Clear();
         PackageIdBox.Text = gitHub && _app.UsesGitHub ? "github.com/" + _app.GitHubRepo : string.Empty;
         await SearchAsync();
     }
@@ -97,15 +106,21 @@ public partial class SourceFinderWindow : Window
 
     private async Task SearchOnceAsync()
     {
-        var query = SearchBox.Text.Trim();
-        if (string.IsNullOrWhiteSpace(query) || _busy)
+        if (_busy)
         {
             return;
         }
 
-        _busy = true;
         Results.Clear();
         ResultsList.ItemsSource = null;
+        var query = SearchBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            SearchStatus.Text = string.Empty;
+            return;
+        }
+
+        _busy = true;
         EmptyResults.Visibility = Visibility.Collapsed;
         try
         {

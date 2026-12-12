@@ -85,6 +85,11 @@ public sealed partial class WingetBootstrapService
             return true;
         }
 
+        if (_winget.IsBlockedByPolicy)
+        {
+            throw new WingetBootstrapException(CoreText.Get("Winget_BlockedByPolicy"));
+        }
+
         return await SetUpAsync(log, giveUpSoon, cancellationToken).ConfigureAwait(false);
     }
 

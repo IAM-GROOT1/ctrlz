@@ -35,8 +35,13 @@ public sealed class FolderUsageScanner
         var truncated = false;
         DateTimeOffset? newestWrite = null;
 
+        // A file that is copied in from elsewhere keeps its old write date; only its creation date
+        // and the date of the folder it lands in are new.
+        var root = new DirectoryInfo(path);
+        var newestChange = SafeLastWrite(root, ref accessDenied);
+
         var pending = new Stack<(DirectoryInfo Directory, int Depth)>();
-        pending.Push((new DirectoryInfo(path), 0));
+        pending.Push((root, 0));
 
         while (pending.Count > 0)
         {
@@ -89,6 +94,8 @@ public sealed class FolderUsageScanner
                         newestWrite = value;
                     }
 
+                    newestChange = Later(Later(newestChange, written), SafeCreation(entry, ref accessDenied));
+
                     if (entry is FileInfo file)
                     {
                         bytes += SafeLength(file, ref accessDenied);
@@ -136,6 +143,7 @@ public sealed class FolderUsageScanner
             TotalBytes = bytes,
             FileCount = fileCount,
             LastWriteUtc = newestWrite,
+            LastChangeUtc = newestChange,
             AccessDenied = accessDenied,
             Truncated = truncated
         };
@@ -186,11 +194,20 @@ public sealed class FolderUsageScanner
         }
     }
 
-    private static DateTimeOffset? SafeLastWrite(FileSystemInfo entry, ref bool accessDenied)
+    private static DateTimeOffset? Later(DateTimeOffset? one, DateTimeOffset? other) =>
+        one is null || other > one ? other ?? one : one;
+
+    private static DateTimeOffset? SafeLastWrite(FileSystemInfo entry, ref bool accessDenied) =>
+        SafeDate(entry, found => found.LastWriteTimeUtc, ref accessDenied);
+
+    private static DateTimeOffset? SafeCreation(FileSystemInfo entry, ref bool accessDenied) =>
+        SafeDate(entry, found => found.CreationTimeUtc, ref accessDenied);
+
+    private static DateTimeOffset? SafeDate(FileSystemInfo entry, Func<FileSystemInfo, DateTime> read, ref bool accessDenied)
     {
         try
         {
-            return new DateTimeOffset(DateTime.SpecifyKind(entry.LastWriteTimeUtc, DateTimeKind.Utc));
+            return new DateTimeOffset(DateTime.SpecifyKind(read(entry), DateTimeKind.Utc));
         }
         catch (UnauthorizedAccessException)
         {

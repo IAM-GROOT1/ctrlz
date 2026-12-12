@@ -142,7 +142,7 @@ public sealed partial class GitHubReleaseService
             json = await _downloads.GetStringAsync(url, TimeSpan.FromSeconds(30), cancellationToken, headers)
                 .ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             throw new InvalidOperationException(
                 $"Could not reach GitHub for {normalized}. Check the repository name and network connection.", ex);
@@ -284,6 +284,52 @@ public sealed partial class GitHubReleaseService
         return ranked.FirstOrDefault();
     }
 
+    /// <summary>
+    /// The newest release's version of one known download, or null. A repository can publish several
+    /// products (an app, its command line, a server), so apart from version numbers both the release
+    /// tag and the file name must be the same as in <paramref name="knownUrl"/>.
+    /// </summary>
+    public static GitHubAsset? SameDownload(GitHubRelease release, string knownUrl)
+    {
+        // https://github.com/owner/repo/releases/download/TAG/FILE; a tag may contain slashes.
+        var parts = Uri.UnescapeDataString(new Uri(knownUrl).AbsolutePath).Split("/releases/download/", 2);
+        var slash = parts.Length == 2 ? parts[1].LastIndexOf('/') : -1;
+        if (slash <= 0)
+        {
+            return null;
+        }
+
+        var knownTag = parts[1][..slash];
+        if (WithoutVersion(release.TagName, release.TagName) != WithoutVersion(knownTag, knownTag))
+        {
+            return null;
+        }
+
+        var wanted = WithoutVersion(parts[1][(slash + 1)..], knownTag);
+        var same = release.Assets.Where(asset => WithoutVersion(asset.Name, release.TagName) == wanted).Take(2).ToList();
+        return same.Count == 1 ? same[0] : null;
+    }
+
+    private static string WithoutVersion(string text, string tag)
+    {
+        // The tag's own version first: a file may write it without dots, or stuck to its name.
+        var version = VersionNumber().Match(tag).Value;
+        if (version.Length > 2)
+        {
+            text = text.Replace(version, "#", StringComparison.Ordinal)
+                .Replace(version.Replace(".", string.Empty, StringComparison.Ordinal), "#", StringComparison.Ordinal);
+        }
+
+        return LooseVersion().Replace(text.ToLowerInvariant(), "#");
+    }
+
+    [GeneratedRegex(@"\d+(?:[._]\d+)+|\d{3,}")]
+    private static partial Regex VersionNumber();
+
+    /// <summary>A version number, but not the 32, 64 and 86 that name a kind of processor, nor a digit in a word.</summary>
+    [GeneratedRegex(@"(?<![a-z0-9])v?(?!(?:32|64|86)(?![0-9]|[._]\d))(?:\d+(?:[._]\d+)*|#)")]
+    private static partial Regex LooseVersion();
+
     public static GitHubAssetKind SuggestAssetKind(GitHubAsset asset)
     {
         return asset.Extension switch
@@ -326,7 +372,10 @@ public sealed partial class GitHubReleaseService
         return asset.Extension is ".exe" or ".msi" or ".zip" or ".msix" or ".appx" or ".msixbundle";
     }
 
-    private static int Score(GitHubAsset asset)
+    private static int Score(GitHubAsset asset) =>
+        Score(asset, System.Runtime.InteropServices.RuntimeInformation.OSArchitecture);
+
+    internal static int Score(GitHubAsset asset, System.Runtime.InteropServices.Architecture osArchitecture)
     {
         var name = asset.Name.ToLowerInvariant();
         var score = asset.Extension switch
@@ -356,8 +405,8 @@ public sealed partial class GitHubReleaseService
         if (name.Contains("arm64", StringComparison.Ordinal) ||
             name.Contains("aarch64", StringComparison.Ordinal))
         {
-            score -= Environment.Is64BitOperatingSystem && System.Runtime.InteropServices.RuntimeInformation.OSArchitecture
-                == System.Runtime.InteropServices.Architecture.Arm64 ? 0 : 60;
+            // Ahead of the x64 file on an ARM64 PC, and never chosen on another one.
+            score += osArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? 10 : -60;
         }
 
         if (name.Contains("windows", StringComparison.Ordinal) ||

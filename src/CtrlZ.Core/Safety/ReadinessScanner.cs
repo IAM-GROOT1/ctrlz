@@ -63,7 +63,8 @@ public sealed class ReadinessScanner
             cancellationToken.ThrowIfCancellationRequested();
             Report(folder.Label);
 
-            var usage = _folders.Scan(folder.Path, folder.Options ?? request.FolderOptions, cancellationToken);
+            var wasCopied = request.FolderCopies.Any(record => IsCopyOf(record, folder));
+            var usage = _folders.Scan(folder.Path, folder.Options ?? (wasCopied ? CopiedFolderOptions : request.FolderOptions), cancellationToken);
             if (usage.AccessDenied)
             {
                 unreadableFolders++;
@@ -107,6 +108,44 @@ public sealed class ReadinessScanner
         return report;
     }
 
+    /// <summary>
+    /// A folder is only called "copied, unchanged" after looking at all of it, so one that was copied
+    /// gets far more time and depth than the others.
+    /// </summary>
+    private static readonly FolderUsageOptions CopiedFolderOptions =
+        new() { MaxDepth = 200, MaxFiles = 3_000_000, MaxDuration = TimeSpan.FromSeconds(45) };
+
+    private static bool IsCopyOf(FolderCopyRecord record, UserFolder folder) =>
+        string.Equals(record.Id, folder.Id ?? folder.Label, StringComparison.OrdinalIgnoreCase);
+
+    private static FolderCopyState StateOf(FolderCopyRecord copy, FolderUsage usage)
+    {
+        // Records made before 1.7 do not say which folder they were made from.
+        if (copy.Source is null)
+        {
+            return FolderCopyState.NotSure;
+        }
+
+        if (!string.Equals(Path.TrimEndingDirectorySeparator(copy.Source), Path.TrimEndingDirectorySeparator(usage.Path), StringComparison.OrdinalIgnoreCase) ||
+            usage.LastChangeUtc > copy.CopiedUtc)
+        {
+            return FolderCopyState.Changed;
+        }
+
+        if (usage.Truncated || usage.AccessDenied)
+        {
+            return FolderCopyState.NotSure;
+        }
+
+        if (File.Exists(Path.Combine(copy.Destination, FolderCopier.ManifestName)) &&
+            Directory.Exists(Path.Combine(copy.Destination, copy.Id)))
+        {
+            return FolderCopyState.Kept;
+        }
+
+        return Directory.Exists(Path.GetPathRoot(copy.Destination)) ? FolderCopyState.CopyGone : FolderCopyState.DriveAway;
+    }
+
     private static ReadinessCheck BuildFolderCheck(
         UserFolder folder,
         FolderUsage usage,
@@ -133,20 +172,21 @@ public sealed class ReadinessScanner
 
         // A copy made with "Keep your files" covers the folder while nothing in it has changed since.
         var copy = request.FolderCopies
-            .Where(record => string.Equals(record.Id, folder.Id ?? folder.Label, StringComparison.OrdinalIgnoreCase))
+            .Where(record => IsCopyOf(record, folder))
             .OrderByDescending(record => record.CopiedUtc)
             .FirstOrDefault();
         if (copy is not null)
         {
-            var changedSince = usage.LastWriteUtc is { } changed && changed > copy.CopiedUtc;
+            var state = StateOf(copy, usage);
             details.Add(CoreText.Format("ReadinessScanner_CopiedTo", copy.Destination, DescribeAge(now - copy.CopiedUtc)));
-            if (!changedSince)
+            if (state == FolderCopyState.Kept)
             {
                 return new ReadinessCheck
                 {
                     Id = id,
                     Title = folder.Label,
                     Status = ReadinessStatus.Pass,
+                    CopyState = state,
                     Summary = CoreText.Get("ReadinessScanner_CopiedWithCTRLZ"),
                     WhatItMeans = meaning,
                     Details = details
@@ -158,6 +198,7 @@ public sealed class ReadinessScanner
                 Id = id,
                 Title = folder.Label,
                 Status = ReadinessStatus.Warning,
+                CopyState = state,
                 Summary = CoreText.Get("ReadinessScanner_ChangedSinceYourCopy"),
                 WhatItMeans = meaning,
                 SuggestedAction = CoreText.Get("ReadinessScanner_CopyItAgain"),
@@ -225,7 +266,7 @@ public sealed class ReadinessScanner
             Title = CoreText.Get("ReadinessScanner_GamesAndLaunchers"),
             Status = detected.Count > 0 ? ReadinessStatus.Warning : ReadinessStatus.Pass,
             Summary = detected.Count > 0
-                ? string.Join(", ", detected.Select(library => library.Name)) + " detected"
+                ? CoreText.Format("ReadinessScanner_Found", string.Join(", ", detected.Select(library => library.Name)))
                 : CoreText.Get("ReadinessScanner_NoGameLaunchersDetected"),
             WhatItMeans =
                 CoreText.Get("ReadinessScanner_LauncherLibrariesAndGameSaves") +
@@ -299,7 +340,7 @@ public sealed class ReadinessScanner
             cancellationToken.ThrowIfCancellationRequested();
 
             var backup = FindBackup(newest, browser.Name);
-            var profiles = browser.ProfileCount == 1 ? "1 profile" : $"{browser.ProfileCount} profiles";
+            var profiles = CoreText.Plural("BrowserModels_Profiles", browser.ProfileCount);
 
             if (backup is null)
             {
@@ -311,7 +352,7 @@ public sealed class ReadinessScanner
                     Summary = CoreText.Get("ReadinessScanner_NoCTRLZBackupFound"),
                     WhatItMeans = CoreText.Get("ReadinessScanner_BookmarksHistoryAndProfileSettings"),
                     SuggestedAction = CoreText.Get("ReadinessScanner_CreateABackupOnThe"),
-                    Details = [$"{profiles} detected", CoreText.Get("ReadinessScanner_NoMatchingArchiveInThe")]
+                    Details = [CoreText.Format("ReadinessScanner_Found", profiles), CoreText.Get("ReadinessScanner_NoMatchingArchiveInThe")]
                 };
                 continue;
             }
@@ -335,7 +376,7 @@ public sealed class ReadinessScanner
                     : string.Empty,
                 Details =
                 [
-                    $"{profiles} detected",
+                    CoreText.Format("ReadinessScanner_Found", profiles),
                     CoreText.Format("ReadinessScanner_NewestArchive", Path.GetFileName(backup.ArchivePath)),
                     CoreText.Plural("ReadinessScanner_AgeDays", age)
                 ]

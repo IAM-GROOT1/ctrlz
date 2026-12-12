@@ -49,9 +49,25 @@ public class KeepFilesPageTests
             page.ShowDrives([new CopyDrive(@"E:\", "", 5 * Gb, 64 * Gb, Removable: true), disk]);
             Assert.True(rows.SequenceEqual(page.Targets));
 
-            // Pulled out again while chosen: another one is chosen instead.
+            // Pulled out again while chosen: no other one is chosen behind the user's back.
             page.ShowDrives([new CopyDrive(@"E:\", "", 5 * Gb, 64 * Gb, Removable: true)]);
-            Assert.True(Assert.Single(page.Targets).IsChosen);
+            Assert.False(Assert.Single(page.Targets).IsChosen);
+        });
+    }
+
+    [Fact]
+    public void A_place_the_reinstall_could_erase_is_marked_and_never_chosen_for_the_user()
+    {
+        WithPage(page =>
+        {
+            var partition = new CopyDrive(@"D:\", "Data", 10 * Gb, 100 * Gb, Removable: false, CopyRisk.SameDisk);
+            page.ShowDrives([partition, new CopyDrive(@"G:\", "Cloud", 10 * Gb, 100 * Gb, Removable: false, CopyRisk.Unknown)]);
+            Assert.All(page.Targets, row => Assert.False(row.IsChosen));
+            Assert.Contains("Same disk as Windows", page.Targets[0].Warning);
+            Assert.Contains("Virtual or cloud", page.Targets[1].ToString());
+
+            page.ShowDrives([new CopyDrive(@"E:\", "", 5 * Gb, 64 * Gb, Removable: true), partition]);
+            Assert.Equal(@"E:\", page.Targets.Single(row => row.IsChosen).Path);
         });
     }
 

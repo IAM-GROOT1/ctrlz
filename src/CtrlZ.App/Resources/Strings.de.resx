@@ -3129,7 +3129,7 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
     <value>Unfertige Installation ersetzen?</value>
   </data>
   <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
-    <value>Eine frühere Installation ist nicht abgeschlossen. Stattdessen jetzt diese Apps installieren? Die unfertige Warteschlange wird ersetzt; ihre Apps bleiben in Ihrem Profil.</value>
+    <value>Eine frühere Installation ist nicht abgeschlossen. Stattdessen jetzt diese Apps installieren? Die unfertige Liste wird ersetzt, und Apps daraus, die in keinem Profil gespeichert sind, gehen verloren.</value>
   </data>
   <data name="Install_InstallNow" xml:space="preserve">
     <value>Jetzt installieren</value>
@@ -3407,7 +3407,7 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
     <value>Damit wird das eigene Deinstallationsprogramm von {0} in einem eigenen Fenster geöffnet. Es kann Ihnen Fragen stellen. CTRL+Z kann das nicht rückgängig machen, aber Ihre gespeicherten Profile bleiben unverändert, sodass Sie die App von dort wieder installieren können.</value>
   </data>
   <data name="Scan_UninstallConfirmStore" xml:space="preserve">
-    <value>Windows entfernt {0} und die zugehörigen Einstellungen aus Ihrem Konto. CTRL+Z kann das nicht rückgängig machen, aber Sie können die App aus dem Microsoft Store wieder installieren.</value>
+    <value>Windows entfernt {0} und löscht alles, was die App auf diesem PC gespeichert hat: Einstellungen, Anmeldungen und in der App abgelegte Dateien. CTRL+Z kann das nicht rückgängig machen. Sie können die App aus dem Microsoft Store wieder installieren, diese Daten aber nicht zurückholen.</value>
   </data>
   <data name="Scan_UninstallStarts" xml:space="preserve">
     <value>Startet: {0}</value>
@@ -3467,7 +3467,7 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
     <value>CTRL+Z öffnet nacheinander das eigene Deinstallationsprogramm jeder App. Schließen Sie eines ab, öffnet sich das nächste. Windows fragt eventuell jedes Mal nach Ihrer Erlaubnis. CTRL+Z kann das nicht rückgängig machen, aber Ihre gespeicherten Profile bleiben unverändert.</value>
   </data>
   <data name="Scan_BulkStore" xml:space="preserve">
-    <value>Apps aus dem Microsoft Store werden sofort entfernt, zusammen mit ihren Einstellungen.</value>
+    <value>Apps aus dem Microsoft Store werden sofort entfernt, und alles, was sie auf diesem PC gespeichert haben, wird endgültig gelöscht.</value>
   </data>
   <data name="Scan_BulkWillGo" xml:space="preserve">
     <value>Wird deinstalliert:</value>
@@ -3498,5 +3498,62 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   </data>
   <data name="Scan_BulkRestart" xml:space="preserve">
     <value>Starten Sie Windows neu, um den Vorgang abzuschließen.</value>
+  </data>
+  <data name="Readiness_KeepMissingFolders" xml:space="preserve">
+    <value>Zurzeit nicht gefunden und daher nicht aufgeführt: {0}. Liegt ein Ordner auf einem anderen Laufwerk, schließen Sie es an und prüfen Sie erneut.</value>
+  </data>
+  <data name="Readiness_KeepOnSameDisk" xml:space="preserve">
+    <value>Auf {0}, derselben Festplatte wie Windows</value>
+  </data>
+  <data name="Readiness_KeepMayBeErased" xml:space="preserve">
+    <value>Auf {0}, wird eventuell mit Windows gelöscht</value>
+  </data>
+  <data name="Readiness_KeepDriveAway" xml:space="preserve">
+    <value>Früher kopiert; das Laufwerk ist nicht angeschlossen</value>
+  </data>
+  <data name="Readiness_KeepCopyGone" xml:space="preserve">
+    <value>Die frühere Kopie ist nicht mehr da</value>
+  </data>
+  <data name="Readiness_KeepNotSure" xml:space="preserve">
+    <value>Früher kopiert; Änderungen nicht prüfbar</value>
+  </data>
+  <data name="Readiness_KeepSameDisk" xml:space="preserve">
+    <value>Dieselbe Festplatte wie Windows: wird mit gelöscht, wenn Sie bei der Neuinstallation alle Partitionen löschen.</value>
+  </data>
+  <data name="Readiness_KeepUnknownDisk" xml:space="preserve">
+    <value>Virtuelles oder Cloud-Laufwerk: Seine Dateien liegen möglicherweise auf dem Windows-Laufwerk.</value>
+  </data>
+  <data name="Readiness_KeepRiskAdvice" xml:space="preserve">
+    <value>Ein USB-Laufwerk oder eine zweite Festplatte ist sicherer. Trotzdem hierhin kopieren?</value>
+  </data>
+  <data name="Readiness_KeepCopyAnyway" xml:space="preserve">
+    <value>Trotzdem kopieren</value>
+  </data>
+  <data name="Readiness_KeepNoRoomToPutBack" xml:space="preserve">
+    <value>Zum Zurücklegen werden {0} benötigt, auf {1} sind aber nur {2} frei. Geben Sie Speicherplatz frei und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Readiness_KeepDifferent" xml:space="preserve">
+    <value>Davon haben {0} eine andere Größe als in der Kopie. Vergleichen Sie sie, bevor Sie die Kopie löschen.</value>
+  </data>
+  <data name="Readiness_KeepTooLarge" xml:space="preserve">
+    <value>Dateien über 4 GB, die auf diesem FAT32-Laufwerk nicht möglich sind: {0}. Verwenden Sie dafür ein Laufwerk mit exFAT oder NTFS.</value>
+  </data>
+  <data name="Readiness_KeepLinks" xml:space="preserve">
+    <value>Verknüpfungen zu anderen Orten, nicht kopiert: {0}. Wenn Sie deren Inhalt brauchen, kopieren Sie ihn selbst.</value>
+  </data>
+  <data name="Readiness_KeepEncrypted" xml:space="preserve">
+    <value>Von Windows verschlüsselte Dateien: {0}. Nach einer Neuinstallation lassen sie sich ohne Ihr Verschlüsselungszertifikat nicht öffnen. Sichern Sie es vorher oder entschlüsseln Sie die Dateien.</value>
+  </data>
+  <data name="Readiness_KeepNoPlaceHere" xml:space="preserve">
+    <value>Nicht zurückgelegt, weil es diese Ordner auf diesem PC nicht gibt: {0}. Sie sind weiterhin in der Kopie.</value>
+  </data>
+  <data name="Readiness_KeepCopyWasIncomplete" xml:space="preserve">
+    <value>Diese Kopie war schon beim Erstellen nicht vollständig. Es können also Dateien fehlen.</value>
+  </data>
+  <data name="Readiness_KeepLook" xml:space="preserve">
+    <value>Fertig, aber bitte lesen Sie dies</value>
+  </data>
+  <data name="SourceFinder_SearchGitHub" xml:space="preserve">
+    <value>GitHub durchsuchen</value>
   </data>
 </root>

@@ -116,6 +116,10 @@ public sealed partial class ReadinessViewModel
     [ObservableProperty]
     private string _copyButtonText = Loc.Get("Readiness_KeepCopy");
 
+    /// <summary>Names the folders that could not be found, for example on a drive that is not plugged in.</summary>
+    [ObservableProperty]
+    private string _missingFoldersText = string.Empty;
+
     /// <summary>Shows the folders a check found, keeping the user's ticks from the last time.</summary>
     private void ShowKeepFolders(IReadOnlyList<UserFolder> folders)
     {
@@ -123,12 +127,16 @@ public sealed partial class ReadinessViewModel
         var rows = new List<KeepFolderRow>();
         foreach (var folder in folders.Where(folder => folder is { Id: not null, Exists: true }))
         {
-            // A folder that was moved to another drive is not erased with Windows, so it starts unticked.
-            var erased = CopyDrives.IsOnWindowsDrive(folder.Path, Environment.SystemDirectory);
+            // A folder that was moved to another disk is not erased with Windows, so it starts unticked.
+            var safe = !folder.OnWindowsDrive && folder.Risk == CopyRisk.None;
+            var drive = Path.GetPathRoot(folder.Path)?.TrimEnd('\\');
             var row = new KeepFolderRow(folder.Id!, folder.Label, folder.Path,
-                before.TryGetValue(folder.Id!, out var old) ? old.IsSelected : erased)
+                before.TryGetValue(folder.Id!, out var old) ? old.IsSelected : !safe)
             {
-                Note = erased ? string.Empty : Loc.Format("Readiness_KeepNotErased", Path.GetPathRoot(folder.Path)?.TrimEnd('\\'))
+                Note = folder.OnWindowsDrive ? string.Empty
+                    : safe ? Loc.Format("Readiness_KeepNotErased", drive)
+                    : folder.Risk == CopyRisk.SameDisk ? Loc.Format("Readiness_KeepOnSameDisk", drive)
+                    : Loc.Format("Readiness_KeepMayBeErased", drive)
             };
             row.PropertyChanged += (_, change) =>
             {
@@ -141,6 +149,8 @@ public sealed partial class ReadinessViewModel
         }
 
         KeepFolders = rows;
+        var missing = folders.Where(folder => !folder.Exists).Select(folder => folder.Label).ToList();
+        MissingFoldersText = missing.Count == 0 ? string.Empty : Loc.Format("Readiness_KeepMissingFolders", string.Join(", ", missing));
         DescribeSelection();
     }
 
@@ -155,8 +165,16 @@ public sealed partial class ReadinessViewModel
             }
 
             var check = report.Checks.FirstOrDefault(found => found.Id.Equals("folder." + row.Id, StringComparison.OrdinalIgnoreCase));
-            row.IsKept = check?.Status == ReadinessStatus.Pass;
-            row.Note = row.IsKept ? Loc.Get("Readiness_KeepCopied") : Loc.Get("Readiness_KeepChanged");
+            row.IsKept = check?.CopyState == FolderCopyState.Kept;
+            row.Note = check?.CopyState switch
+            {
+                FolderCopyState.Kept => Loc.Get("Readiness_KeepCopied"),
+                FolderCopyState.Changed => Loc.Get("Readiness_KeepChanged"),
+                FolderCopyState.DriveAway => Loc.Get("Readiness_KeepDriveAway"),
+                FolderCopyState.CopyGone => Loc.Get("Readiness_KeepCopyGone"),
+                FolderCopyState.NotSure => Loc.Get("Readiness_KeepNotSure"),
+                _ => row.Note
+            };
         }
     }
 
@@ -267,7 +285,11 @@ public sealed partial class ReadinessViewModel
                 Targets.Add(row);
             }
 
-            ChooseTarget(Targets.FirstOrDefault(row => row.Path == chosen) ?? Targets.FirstOrDefault());
+            // Never quietly swaps a drive that was pulled out for another one, and a place the
+            // reinstall could erase is only ever the user's own choice.
+            ChooseTarget(chosen is null
+                ? Targets.FirstOrDefault(row => row.Warning.Length == 0)
+                : Targets.FirstOrDefault(row => row.Path == chosen));
         }
 
         HasNoTargets = Targets.Count == 0;
@@ -279,8 +301,16 @@ public sealed partial class ReadinessViewModel
         var name = !string.IsNullOrWhiteSpace(drive.Name) ? drive.Name
             : (drive.Removable ? Loc.Get("Readiness_KeepUsbDrive") : Loc.Get("Readiness_KeepOtherDrive"));
         return new KeepTargetRow(drive.Root, $"{name} ({letter})",
-            Loc.Format("Readiness_KeepFree", FileUtil.FormatBytes(drive.FreeBytes), FileUtil.FormatBytes(drive.TotalBytes)), drive.Removable);
+            Loc.Format("Readiness_KeepFree", FileUtil.FormatBytes(drive.FreeBytes), FileUtil.FormatBytes(drive.TotalBytes)), drive.Removable,
+            warning: WarningFor(drive.Risk));
     }
+
+    private static string WarningFor(CopyRisk risk) => risk switch
+    {
+        CopyRisk.SameDisk => Loc.Get("Readiness_KeepSameDisk"),
+        CopyRisk.Unknown => Loc.Get("Readiness_KeepUnknownDisk"),
+        _ => string.Empty
+    };
 
     [RelayCommand]
     private void PickOtherPlace()
@@ -392,6 +422,15 @@ public sealed partial class ReadinessViewModel
                 return false;
             }
 
+            var risk = await Task.Run(() => CopyDrives.RiskOf(target.Path, Environment.SystemDirectory), token);
+            if (risk != CopyRisk.None && !_dialogs.Confirm(
+                    Loc.Get("Readiness_KeepTitle"),
+                    WarningFor(risk) + "\n\n" + Loc.Get("Readiness_KeepRiskAdvice"),
+                    Loc.Get("Readiness_KeepCopyAnyway"), Loc.Get("Readiness_Cancel")))
+            {
+                return false;
+            }
+
             var total = await MeasureAsync(rows, folders, token);
             var free = await Task.Run(() => FreeSpace(target.Path), token);
             if (free is { } available && available < total)
@@ -426,11 +465,11 @@ public sealed partial class ReadinessViewModel
     {
         var state = _stateStore.Load();
 
-        // A folder with files that could not be copied must not count as safe to erase.
-        foreach (var folder in report.Folders.Where(folder => folder.Skipped == 0))
+        // A folder with anything the copy does not fully hold must not count as safe to erase.
+        foreach (var folder in report.Folders.Where(folder => folder.IsClean))
         {
             state.FolderCopies.RemoveAll(record => string.Equals(record.Id, folder.Id, StringComparison.OrdinalIgnoreCase));
-            state.FolderCopies.Add(new FolderCopyRecord(folder.Id, report.Destination, started));
+            state.FolderCopies.Add(new FolderCopyRecord(folder.Id, report.Destination, started, folder.Source));
         }
 
         _stateStore.Save(state);
@@ -468,6 +507,14 @@ public sealed partial class ReadinessViewModel
         await RunAsync(rows, Loc.Get("Readiness_KeepPuttingBackActivity"), async token =>
         {
             var total = await MeasureAsync(rows, matching, token);
+            if (await Task.Run(() => ShortOfSpace(matching, targets, token), token) is { } shortOf)
+            {
+                _dialogs.Error(
+                    Loc.Format("Readiness_KeepNoRoomToPutBack", FileUtil.FormatBytes(shortOf.Needed), shortOf.Drive, FileUtil.FormatBytes(shortOf.Free)),
+                    Loc.Get("Readiness_KeepPutBackTitle"));
+                return false;
+            }
+
             var progress = TrackCopy(label => Loc.Format("Readiness_KeepPuttingBack", label), total);
             var report = await Task.Run(() => _copier.PutBack(copy, targets, progress, token), CancellationToken.None);
             _services.Log.Write(LogLevel.Info,
@@ -624,15 +671,45 @@ public sealed partial class ReadinessViewModel
 
         // Putting back skips files that are already there on purpose; only real failures are named.
         var alreadyThere = report.Skipped - report.Failed;
-        var notCopied = report.Failed;
+        var inUse = report.Failed - report.TooLarge;
         if (alreadyThere > 0)
         {
             lines.Add(Loc.Format("Readiness_KeepAlreadyThere", alreadyThere));
         }
 
-        if (notCopied > 0)
+        if (report.Different > 0)
         {
-            lines.Add(Loc.Format("Readiness_KeepSkipped", notCopied));
+            lines.Add(Loc.Format("Readiness_KeepDifferent", report.Different));
+        }
+
+        if (inUse > 0)
+        {
+            lines.Add(Loc.Format("Readiness_KeepSkipped", inUse));
+        }
+
+        if (report.TooLarge > 0)
+        {
+            lines.Add(Loc.Format("Readiness_KeepTooLarge", report.TooLarge));
+        }
+
+        if (report.Links > 0)
+        {
+            lines.Add(Loc.Format("Readiness_KeepLinks", report.Links));
+        }
+
+        if (report.Encrypted > 0)
+        {
+            lines.Add(Loc.Format("Readiness_KeepEncrypted", report.Encrypted));
+        }
+
+        if (report.NoPlace.Count > 0)
+        {
+            lines.Add(Loc.Format("Readiness_KeepNoPlaceHere", string.Join(", ", report.NoPlace)));
+        }
+
+        if (report.CopyWasIncomplete)
+        {
+            lines.Add(Loc.Get("Readiness_KeepCopyWasIncomplete"));
         }
 
         if (report.OnlineOnly > 0)
@@ -641,7 +718,7 @@ public sealed partial class ReadinessViewModel
         }
 
         var names = report.Folders.SelectMany(folder => folder.NotCopied).Take(MostFilesNamed).ToList();
-        NotCopied = notCopied > names.Count ? [.. names, "…"] : names;
+        NotCopied = report.Failed + report.Links + report.Encrypted + report.Different > names.Count ? [.. names, "…"] : names;
         KeepDetail = string.Join(" ", lines);
         if (report.Cancelled)
         {
@@ -656,17 +733,34 @@ public sealed partial class ReadinessViewModel
             row.Progress = 100;
         }
 
-        Outcome = notCopied > 0 ? KeepOutcome.Attention : KeepOutcome.Done;
-        KeepStatus = notCopied > 0 ? Loc.Get("Readiness_KeepSomeLeft")
+        Outcome = report.IsClean ? KeepOutcome.Done : KeepOutcome.Attention;
+        KeepStatus = report.Failed > 0 ? Loc.Get("Readiness_KeepSomeLeft")
+            : !report.IsClean ? Loc.Get("Readiness_KeepLook")
             : putBack ? Loc.Get("Readiness_KeepBackTitle")
             : Loc.Get("Readiness_KeepSafeTitle");
+    }
+
+    /// <summary>The first drive that has too little room for what is missing on it, or null.</summary>
+    private static (long Needed, string Drive, long Free)? ShortOfSpace(
+        IReadOnlyList<FolderToCopy> folders, IReadOnlyDictionary<string, string> targets, CancellationToken cancellationToken)
+    {
+        foreach (var drive in folders.GroupBy(folder => Path.GetPathRoot(targets[folder.Id]) ?? string.Empty, StringComparer.OrdinalIgnoreCase))
+        {
+            var needed = drive.Sum(folder => FolderCopier.Measure(folder.Source, cancellationToken, notIn: targets[folder.Id]));
+            if (FreeSpace(drive.Key) is { } free && free < needed)
+            {
+                return (needed, drive.Key.TrimEnd('\\'), free);
+            }
+        }
+
+        return null;
     }
 
     private static long? FreeSpace(string folder)
     {
         try
         {
-            var root = Path.GetPathRoot(Path.GetFullPath(folder));
+            var root = string.IsNullOrEmpty(folder) ? null : Path.GetPathRoot(Path.GetFullPath(folder));
             return string.IsNullOrEmpty(root) || root.StartsWith(@"\\", StringComparison.Ordinal)
                 ? null
                 : new DriveInfo(root).AvailableFreeSpace;

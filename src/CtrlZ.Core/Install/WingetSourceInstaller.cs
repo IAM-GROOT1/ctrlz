@@ -51,6 +51,11 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
 
         if (!await _winget.IsAvailableAsync(cancellationToken).ConfigureAwait(false))
         {
+            if (_winget.IsBlockedByPolicy)
+            {
+                return InstallResult.NeedsAction(CoreText.Get("Winget_BlockedByPolicy"));
+            }
+
             if (direct is not null)
             {
                 context.Line(CoreText.Get("WingetDirect_WingetMissing"));
@@ -159,9 +164,17 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
                 0x8A150049 or // the MSI ran and failed
                 0x8A150052 or // the portable install ran and failed
                 0x8A15001B or 0x8A15001C or 0x8A15003A or // blocked by policy
+                0x8A15002D or 0x8A150060 or // refused by a security check or a malware scan
+                0x8A15004F or 0x8A150054 or // this or a newer version is already there
                 0x8A150041 or 0x8A150046 or // agreements not accepted
                 0x8A150056 or 0x8A15007D or // must not run as administrator
                 0x8A150077); // sign-in cancelled
+        }
+
+        // Windows tried to install the package and refused, for example because the app is open.
+        if (code is >= 0x80073CF0 and <= 0x80073DFF)
+        {
+            return false;
         }
 
         // Other HRESULTs mean winget itself broke (a missing DLL, a crash), except "cancelled".

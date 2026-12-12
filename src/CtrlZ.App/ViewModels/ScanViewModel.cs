@@ -352,7 +352,18 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return;
         }
 
-        var profile = _services.State.CreateProfile(name);
+        AppProfile profile;
+        try
+        {
+            profile = _services.State.CreateProfile(name);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _services.Log.Write(LogLevel.Warning, "Could not save a profile. " + LogPrivacy.Describe(ex));
+            _dialogs.Error(Loc.Format("Main_ChangesNotSaved", ex.Message));
+            return;
+        }
+
         var (added, _) = _services.State.AddApps(selected.Select(i => i.App.ToProfileEntry()));
         var dialog = new Microsoft.Win32.SaveFileDialog
         {

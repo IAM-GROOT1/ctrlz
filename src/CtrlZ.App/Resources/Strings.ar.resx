@@ -3246,7 +3246,7 @@
     <value>استبدال التثبيت غير المكتمل؟</value>
   </data>
   <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
-    <value>لم يكتمل تثبيت سابق. هل تريد تثبيت هذه التطبيقات الآن بدلاً منه؟ سيتم استبدال قائمة الانتظار غير المكتملة، وتبقى تطبيقاتها في ملف التعريف.</value>
+    <value>لم يكتمل تثبيت سابق. هل تريد تثبيت هذه التطبيقات الآن بدلاً منه؟ ستُستبدل القائمة غير المكتملة، وستُنسى تطبيقاتها غير المحفوظة في ملف تعريف.</value>
   </data>
   <data name="Install_InstallNow" xml:space="preserve">
     <value>تثبيت الآن</value>
@@ -3524,7 +3524,7 @@
     <value>يفتح هذا برنامج الإزالة الخاص بـ {0} في نافذته الخاصة، وقد يطرح عليك أسئلة. لا يستطيع CTRL+Z التراجع عن ذلك، لكن ملفاتك الشخصية المحفوظة لا تتغيّر، فيمكنك تثبيت التطبيق منها مجددًا.</value>
   </data>
   <data name="Scan_UninstallConfirmStore" xml:space="preserve">
-    <value>سيزيل ويندوز {0} وإعداداته من حسابك. لا يستطيع CTRL+Z التراجع عن ذلك، لكن يمكنك تثبيت التطبيق مجددًا من Microsoft Store.</value>
+    <value>سيزيل ويندوز {0} ويحذف كل ما خزّنه التطبيق على هذا الكمبيوتر: الإعدادات وبيانات تسجيل الدخول وأي ملفات محفوظة داخله. لا يستطيع CTRL+Z التراجع عن ذلك. يمكنك تثبيت التطبيق مجددًا من Microsoft Store، لكن لا يمكنك استعادة هذه البيانات.</value>
   </data>
   <data name="Scan_UninstallStarts" xml:space="preserve">
     <value>يشغّل: {0}</value>
@@ -3584,7 +3584,7 @@
     <value>يفتح CTRL+Z برنامج الإزالة الخاص بكل تطبيق، واحدًا تلو الآخر. عند إنهاء أحدها يُفتح التالي. قد يطلب Windows إذنك في كل مرة. لا يستطيع CTRL+Z التراجع عن ذلك، لكن ملفات التعريف المحفوظة لا تتغير.</value>
   </data>
   <data name="Scan_BulkStore" xml:space="preserve">
-    <value>تُزال تطبيقات Microsoft Store فورًا مع إعداداتها.</value>
+    <value>تُزال تطبيقات Microsoft Store فورًا، ويُحذف نهائيًا كل ما خزّنته على هذا الكمبيوتر.</value>
   </data>
   <data name="Scan_BulkWillGo" xml:space="preserve">
     <value>ستتم إزالة:</value>
@@ -3615,5 +3615,62 @@
   </data>
   <data name="Scan_BulkRestart" xml:space="preserve">
     <value>أعد تشغيل Windows لإكمال العملية.</value>
+  </data>
+  <data name="Readiness_KeepMissingFolders" xml:space="preserve">
+    <value>غير موجودة الآن، لذلك لا تظهر في القائمة: {0}. إذا كان أحد هذه المجلدات على قرص آخر، فوصّله ثم أعد الفحص.</value>
+  </data>
+  <data name="Readiness_KeepOnSameDisk" xml:space="preserve">
+    <value>على {0}، القرص نفسه الذي عليه Windows</value>
+  </data>
+  <data name="Readiness_KeepMayBeErased" xml:space="preserve">
+    <value>على {0}، وقد يُمسح مع Windows</value>
+  </data>
+  <data name="Readiness_KeepDriveAway" xml:space="preserve">
+    <value>نُسخ سابقًا؛ ذلك القرص غير موصول</value>
+  </data>
+  <data name="Readiness_KeepCopyGone" xml:space="preserve">
+    <value>النسخة السابقة لم تعد موجودة</value>
+  </data>
+  <data name="Readiness_KeepNotSure" xml:space="preserve">
+    <value>نُسخ سابقًا؛ تعذّر التحقق من التغييرات</value>
+  </data>
+  <data name="Readiness_KeepSameDisk" xml:space="preserve">
+    <value>القرص نفسه الذي عليه Windows: سيُمسح أيضًا إذا حذفت كل الأقسام أثناء إعادة التثبيت.</value>
+  </data>
+  <data name="Readiness_KeepUnknownDisk" xml:space="preserve">
+    <value>قرص افتراضي أو سحابي: قد تكون ملفاته موجودة فعليًا على قرص Windows.</value>
+  </data>
+  <data name="Readiness_KeepRiskAdvice" xml:space="preserve">
+    <value>قرص USB أو قرص ثانٍ أكثر أمانًا. هل تريد النسخ إلى هنا رغم ذلك؟</value>
+  </data>
+  <data name="Readiness_KeepCopyAnyway" xml:space="preserve">
+    <value>النسخ رغم ذلك</value>
+  </data>
+  <data name="Readiness_KeepNoRoomToPutBack" xml:space="preserve">
+    <value>تحتاج إعادة الملفات إلى {0}، لكن المساحة الحرة على {1} هي {2} فقط. وفّر مساحة ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Readiness_KeepDifferent" xml:space="preserve">
+    <value>منها {0} يختلف حجمها عمّا في النسخة. قارنها قبل أن تحذف النسخة.</value>
+  </data>
+  <data name="Readiness_KeepTooLarge" xml:space="preserve">
+    <value>ملفات أكبر من 4 غيغابايت لا يتسع لها تنسيق FAT32 على هذا القرص: {0}. استخدم لها قرصًا بتنسيق exFAT أو NTFS.</value>
+  </data>
+  <data name="Readiness_KeepLinks" xml:space="preserve">
+    <value>روابط إلى أماكن أخرى لم تُنسخ: {0}. إذا كنت تحتاج إلى محتواها فانسخه بنفسك.</value>
+  </data>
+  <data name="Readiness_KeepEncrypted" xml:space="preserve">
+    <value>ملفات مشفّرة بواسطة Windows: {0}. بعد إعادة التثبيت لا يمكن فتحها بدون شهادة التشفير الخاصة بك، فاحفظها أولًا أو فك تشفير الملفات.</value>
+  </data>
+  <data name="Readiness_KeepNoPlaceHere" xml:space="preserve">
+    <value>لم تُعَد لأن هذا الكمبيوتر لا يحتوي على هذه المجلدات: {0}. ما زالت في النسخة.</value>
+  </data>
+  <data name="Readiness_KeepCopyWasIncomplete" xml:space="preserve">
+    <value>لم تكن هذه النسخة كاملة عند إنشائها، لذلك قد تنقصها بعض الملفات.</value>
+  </data>
+  <data name="Readiness_KeepLook" xml:space="preserve">
+    <value>انتهى، لكن يُرجى قراءة ما يلي</value>
+  </data>
+  <data name="SourceFinder_SearchGitHub" xml:space="preserve">
+    <value>البحث في GitHub</value>
   </data>
 </root>

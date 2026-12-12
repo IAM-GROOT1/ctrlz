@@ -18,7 +18,14 @@ public sealed record WingetInstaller(
     string? SilentSwitch,
     string? CustomSwitch,
     string? NestedType,
-    string? NestedFile);
+    string? NestedFile)
+{
+    /// <summary>Processors the publisher says this installer does not work on, although Windows could emulate it.</summary>
+    public IReadOnlyList<string> NotFor { get; init; } = [];
+
+    /// <summary>The installer refuses to run as administrator.</summary>
+    public bool NotAsAdministrator { get; init; }
+}
 
 /// <summary>The parts of a merged winget manifest that CTRL+Z needs to install an app without winget.</summary>
 public sealed record WingetManifest(
@@ -77,12 +84,16 @@ public sealed record WingetManifest(
     /// The installer to use on this PC, or null. Order: an architecture this PC runs natively, then
     /// neutral, then one it emulates; within that, the user's language, then English, then any.
     /// </summary>
-    public WingetInstaller? Choose(Architecture? osArchitecture = null, CultureInfo? culture = null)
+    /// <param name="asAdministrator">True when the installer would run as administrator.</param>
+    public WingetInstaller? Choose(Architecture? osArchitecture = null, CultureInfo? culture = null, bool asAdministrator = false)
     {
-        var architectures = ArchitectureOrder(osArchitecture ?? RuntimeInformation.OSArchitecture);
+        var thisPc = osArchitecture ?? RuntimeInformation.OSArchitecture;
+        var architectures = ArchitectureOrder(thisPc);
         var languages = LanguageOrder(culture ?? CultureInfo.CurrentUICulture);
         return Installers
             .Where(i => SupportedTypes.Contains(i.Type) && Rank(architectures, i.Architecture) >= 0)
+            .Where(i => !i.NotFor.Contains(thisPc.ToString(), StringComparer.OrdinalIgnoreCase))
+            .Where(i => !asAdministrator || !i.NotAsAdministrator)
             .Where(i => !i.Type.Equals("zip", StringComparison.OrdinalIgnoreCase) || i.NestedType is not null)
             .OrderBy(i => Rank(architectures, i.Architecture))
             .ThenBy(i => LanguageRank(languages, i.Locale))
@@ -118,8 +129,15 @@ public sealed record WingetManifest(
             Switch("Silent"),
             Switch("Custom"),
             Get("NestedInstallerType")?.ToLowerInvariant(),
-            nestedFile);
+            nestedFile)
+        {
+            NotFor = List(item, "UnsupportedOSArchitectures") ?? List(root, "UnsupportedOSArchitectures") ?? [],
+            NotAsAdministrator = string.Equals(Get("ElevationRequirement"), "elevationProhibited", StringComparison.OrdinalIgnoreCase)
+        };
     }
+
+    private static List<string>? List(IDictionary<object, object> map, string key) =>
+        map.TryGetValue(key, out var value) && value is IList<object> items ? items.OfType<string>().ToList() : null;
 
     private static string[] ArchitectureOrder(Architecture os) => os switch
     {

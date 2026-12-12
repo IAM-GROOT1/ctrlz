@@ -25,8 +25,17 @@ public sealed class WingetCli
     public string Executable => _executable ?? "winget";
     public string? Version => _version;
 
+    /// <summary>
+    /// True when an administrator turned winget off by policy. It then looks missing, but must not be
+    /// replaced or worked around. Known after the first search for winget.
+    /// </summary>
+    public bool IsBlockedByPolicy { get; private set; }
+
+    private const int BlockedByPolicy = unchecked((int)0x8A15003A);
+
     public void ResetDiscovery()
     {
+        IsBlockedByPolicy = false;
         _executable = null;
         _version = null;
     }
@@ -66,8 +75,16 @@ public sealed class WingetCli
                     _log.Write(LogLevel.Info, $"winget {_version} found at {_executable}.");
                     return _executable;
                 }
+
+                if (result.ExitCode == BlockedByPolicy)
+                {
+                    IsBlockedByPolicy = true;
+                    _log.Write(LogLevel.Warning, "winget is turned off by policy on this PC.");
+                    return null;
+                }
             }
 
+            IsBlockedByPolicy = false;
             _log.Write(LogLevel.Warning, "winget was not found on PATH or in the WindowsApps alias folder.");
             return null;
         }

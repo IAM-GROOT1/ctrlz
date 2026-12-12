@@ -1522,4 +1522,25 @@
   <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
     <value>استغرق تنزيل App Installer وقتًا طويلًا، لذلك يتابع CTRL+Z بدون winget.</value>
   </data>
+  <data name="Winget_BlockedByPolicy" xml:space="preserve">
+    <value>أوقف مسؤول النظام winget على هذا الكمبيوتر، لذلك لا يثبّت CTRL+Z تطبيقات winget هنا. تواصل مع من يدير هذا الكمبيوتر.</value>
+  </data>
+  <data name="BrowserModels_Profiles_One" xml:space="preserve">
+    <value>{0} ملف تعريف</value>
+  </data>
+  <data name="BrowserModels_Profiles_Two" xml:space="preserve">
+    <value>{0} ملفا تعريف</value>
+  </data>
+  <data name="BrowserModels_Profiles_Few" xml:space="preserve">
+    <value>{0} ملفات تعريف</value>
+  </data>
+  <data name="BrowserModels_Profiles_Many" xml:space="preserve">
+    <value>{0} ملف تعريف</value>
+  </data>
+  <data name="BrowserModels_Profiles_Other" xml:space="preserve">
+    <value>{0} ملف تعريف</value>
+  </data>
+  <data name="ReadinessScanner_Found" xml:space="preserve">
+    <value>تم العثور على: {0}</value>
+  </data>
 </root>

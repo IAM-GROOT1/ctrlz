@@ -203,13 +203,20 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
         {
             if (!string.IsNullOrWhiteSpace(path))
             {
-                folders.Add(new UserFolder(label, path, Id: id) { Exists = Directory.Exists(path) });
+                var exists = Directory.Exists(path);
+                var erased = !exists || CopyDrives.IsOnWindowsDrive(path, Environment.SystemDirectory);
+                folders.Add(new UserFolder(label, path, Id: id)
+                {
+                    Exists = exists,
+                    OnWindowsDrive = erased,
+                    Risk = erased ? CopyRisk.None : CopyDrives.RiskOf(path, Environment.SystemDirectory)
+                });
             }
         }
 
         Add("Desktop", Loc.Get("Readiness_Desktop"), SafeFolder(Environment.SpecialFolder.Desktop));
         Add("Documents", Loc.Get("Readiness_Documents"), SafeFolder(Environment.SpecialFolder.MyDocuments));
-        Add("Downloads", Loc.Get("Readiness_Downloads"), Path.Combine(environment.HomeDirectory, "Downloads"));
+        Add("Downloads", Loc.Get("Readiness_Downloads"), environment.Downloads);
         Add("Pictures", Loc.Get("Readiness_Pictures"), SafeFolder(Environment.SpecialFolder.MyPictures));
         Add("Videos", Loc.Get("Readiness_Videos"), SafeFolder(Environment.SpecialFolder.MyVideos));
         Add("Music", Loc.Get("Readiness_Music"), SafeFolder(Environment.SpecialFolder.MyMusic));

@@ -1495,4 +1495,16 @@
   <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
     <value>Der Download des App-Installers hat zu lange gedauert. CTRL+Z macht daher ohne winget weiter.</value>
   </data>
+  <data name="Winget_BlockedByPolicy" xml:space="preserve">
+    <value>Ein Administrator hat winget auf diesem PC deaktiviert, daher installiert CTRL+Z hier keine winget-Apps. Wenden Sie sich an die Person, die diesen PC verwaltet.</value>
+  </data>
+  <data name="BrowserModels_Profiles_One" xml:space="preserve">
+    <value>{0} Profil</value>
+  </data>
+  <data name="BrowserModels_Profiles_Other" xml:space="preserve">
+    <value>{0} Profile</value>
+  </data>
+  <data name="ReadinessScanner_Found" xml:space="preserve">
+    <value>Gefunden: {0}</value>
+  </data>
 </root>

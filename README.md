@@ -152,10 +152,12 @@ the fresh install) and opens the right page. Open it again with **Settings → W
 - Scan three sources: **winget**, **Windows registry Uninstall keys**, and **Microsoft Store
   (Appx)** apps.
 - Match installed names to winget package ids with a conservative, tested matcher.
-  Unmatched entries are grouped for manual fixing with a winget search dialog.
-- Searchable, filterable lists; filter by **All apps / Matched / Unmatched**, filter by category,
+  Apps without a match are grouped, and **Find source** on their row searches winget and GitHub,
+  opens the app's website, or lets you add the app by hand.
+- Searchable, filterable lists; filter by **All apps / Has a source / No source**, filter by category,
   group by category or source, and multi-select. **Select all** selects every app visible under the
-  active filter; **Select matched** is the matched-only shortcut.
+  active filter; **Select with a source** skips the apps that cannot be installed again.
+- **Save all as a profile** keeps everything the scan found that has an install source, in one click.
 - **Uninstall** an app from the Scan page. CTRL+Z asks first and then starts the app's own
   uninstaller in its own window: no silent removal, and Windows still asks for permission when it
   is needed. The app leaves the list once Windows no longer has it, and your profiles do not change.
@@ -183,6 +185,12 @@ the fresh install) and opens the right page. Open it again with **Settings → W
   embedded snapshot + cached fallback for offline use.
 - Silent, ordered installation with **per-app status, progress, live logs, retry, pause,
   resume after reboot, failed-app isolation, and UAC relaunch**.
+- **Install now** in the Catalog and Add App installs without saving a profile first, with the same
+  preview and checks.
+- **winget is not required.** When winget is missing or fails, CTRL+Z reads winget's public catalog
+  itself, checks Microsoft's signature on it, and checks the SHA-256 of each installer before it
+  runs. Microsoft Store apps still need winget, and where an administrator turned winget off,
+  CTRL+Z does not work around it.
 - winget bootstrap: if winget is missing, CTRL+Z downloads Microsoft App Installer; if it
   is old, it attempts an App Installer upgrade. If Microsoft's short link fails, the same bundle
   is fetched from Microsoft's own winget-cli releases.
@@ -327,8 +335,11 @@ Three checks help make sure a clean install does not lose anything.
 steps: choose the folders (Desktop, Documents, Downloads, Pictures, Videos and Music, with their
 sizes), choose another drive, and copy. It shows the progress per folder, names files that could
 not be copied, and can be stopped at any time. After the reinstall, the same page puts the files
-back; a file that is already there is never replaced. Cloud files that are not downloaded are left
-out and counted.
+back; a file that is already there is never replaced. Cloud files that are not downloaded, links to
+other folders and files too large for the drive's format are left out and counted. Files encrypted
+by Windows become normal files on a drive that does not support encryption, such as most USB sticks;
+on other drives they stay encrypted and need your key to open. CTRL+Z warns when the drive you pick
+is on the same disk as Windows, or is virtual, shared or cloud storage.
 
 Below the steps it lists what else goes: game launchers and their save folders, developer material
 such as `~/.ssh`, `.gitconfig`, `.env` files and WSL distributions, how old each browser backup is,
@@ -409,8 +420,11 @@ CTRL+Z is local-first: no account, no telemetry, no analytics.
   local state only — directory listings, registry keys, file timestamps and the app list.
 - **The install dry run is the only safety check that touches the network, and only when you
   press Dry run.** It performs read-only lookups (a winget search, the GitHub release API, and a
-  HEAD request for direct links) to confirm each source exists. Opening the preview, or viewing
+  HEAD request for direct links) to confirm each source exists. Without winget it reads winget's
+  public catalog instead. Opening the preview, or viewing
   the checklist, never triggers a request.
+- **Find source searches when its window opens.** It sends the app's name to winget's search or to
+  GitHub's, and nothing else.
 - **Logs contain counts and sizes only.** No file or folder name from your personal folders is
   written to the application log or to the diagnostics copy. Every log line, including install
   logs, writes your personal folders as `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%` or `%TEMP%`
@@ -629,8 +643,8 @@ Help with winget, apps that do not install silently, locked browser files, GitHu
 <summary>Common problems and fixes</summary>
 
 - **winget missing/outdated on a fresh PC** — CTRL+Z offers to install/update Microsoft App
-  Installer. If the automatic bootstrap fails, install it manually from
-  <https://aka.ms/getwinget> and retry.
+  Installer. If that fails, apps are installed from winget's public catalog without it. Only
+  Microsoft Store apps then need winget: install it from <https://aka.ms/getwinget> and retry.
 - **A winget app opens a GUI instead of installing silently** — some packages ignore
   `--silent`. Test the installer switches from **Add App**, or use the vendor's direct
   installer with the correct switches in the profile.

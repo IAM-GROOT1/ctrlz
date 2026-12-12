@@ -3129,7 +3129,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>¿Reemplazar la instalación sin terminar?</value>
   </data>
   <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
-    <value>Una instalación anterior no ha terminado. ¿Instalar estas aplicaciones ahora en su lugar? La cola sin terminar se reemplaza; sus aplicaciones siguen en tu perfil.</value>
+    <value>Una instalación anterior no ha terminado. ¿Instalar estas aplicaciones ahora en su lugar? La lista sin terminar se reemplaza, y las aplicaciones que no estén guardadas en un perfil se olvidan.</value>
   </data>
   <data name="Install_InstallNow" xml:space="preserve">
     <value>Instalar ahora</value>
@@ -3407,7 +3407,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Esto abre el desinstalador propio de {0} en su propia ventana. Puede hacerle preguntas. CTRL+Z no puede deshacerlo, pero sus perfiles guardados no cambian, así que puede volver a instalar la aplicación desde allí.</value>
   </data>
   <data name="Scan_UninstallConfirmStore" xml:space="preserve">
-    <value>Windows quita {0} y su configuración de su cuenta. CTRL+Z no puede deshacerlo, pero puede volver a instalar la aplicación desde Microsoft Store.</value>
+    <value>Windows quita {0} y elimina todo lo que la aplicación ha guardado en este PC: configuración, inicios de sesión y los archivos que conserve dentro. CTRL+Z no puede deshacerlo. Puede volver a instalar la aplicación desde Microsoft Store, pero no recuperar esos datos.</value>
   </data>
   <data name="Scan_UninstallStarts" xml:space="preserve">
     <value>Inicia: {0}</value>
@@ -3467,7 +3467,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>CTRL+Z abre el desinstalador propio de cada aplicación, uno tras otro. Al terminar uno, se abre el siguiente. Es posible que Windows le pida permiso cada vez. CTRL+Z no puede deshacerlo, pero sus perfiles guardados no cambian.</value>
   </data>
   <data name="Scan_BulkStore" xml:space="preserve">
-    <value>Las aplicaciones de Microsoft Store se quitan de inmediato, junto con su configuración.</value>
+    <value>Las aplicaciones de Microsoft Store se quitan de inmediato y todo lo que han guardado en este PC se elimina definitivamente.</value>
   </data>
   <data name="Scan_BulkWillGo" xml:space="preserve">
     <value>Se desinstalará:</value>
@@ -3498,5 +3498,62 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   </data>
   <data name="Scan_BulkRestart" xml:space="preserve">
     <value>Reinicie Windows para terminar.</value>
+  </data>
+  <data name="Readiness_KeepMissingFolders" xml:space="preserve">
+    <value>No se encuentran ahora, por eso no aparecen: {0}. Si alguna de esas carpetas está en otra unidad, conéctela y vuelva a comprobar.</value>
+  </data>
+  <data name="Readiness_KeepOnSameDisk" xml:space="preserve">
+    <value>En {0}, el mismo disco que Windows</value>
+  </data>
+  <data name="Readiness_KeepMayBeErased" xml:space="preserve">
+    <value>En {0}, puede borrarse junto con Windows</value>
+  </data>
+  <data name="Readiness_KeepDriveAway" xml:space="preserve">
+    <value>Copiada antes; esa unidad no está conectada</value>
+  </data>
+  <data name="Readiness_KeepCopyGone" xml:space="preserve">
+    <value>La copia anterior ya no está</value>
+  </data>
+  <data name="Readiness_KeepNotSure" xml:space="preserve">
+    <value>Copiada antes; no se pudo comprobar si hay cambios</value>
+  </data>
+  <data name="Readiness_KeepSameDisk" xml:space="preserve">
+    <value>Mismo disco que Windows: también se borra si elimina todas las particiones durante la reinstalación.</value>
+  </data>
+  <data name="Readiness_KeepUnknownDisk" xml:space="preserve">
+    <value>Unidad virtual o en la nube: sus archivos pueden estar en realidad en la unidad de Windows.</value>
+  </data>
+  <data name="Readiness_KeepRiskAdvice" xml:space="preserve">
+    <value>Una unidad USB o un segundo disco es más seguro. ¿Copiar aquí de todos modos?</value>
+  </data>
+  <data name="Readiness_KeepCopyAnyway" xml:space="preserve">
+    <value>Copiar de todos modos</value>
+  </data>
+  <data name="Readiness_KeepNoRoomToPutBack" xml:space="preserve">
+    <value>Para devolver los archivos se necesitan {0}, pero {1} solo tiene {2} libres. Libere espacio e inténtelo de nuevo.</value>
+  </data>
+  <data name="Readiness_KeepDifferent" xml:space="preserve">
+    <value>De ellos, {0} tienen un tamaño distinto al de la copia. Compárelos antes de eliminar la copia.</value>
+  </data>
+  <data name="Readiness_KeepTooLarge" xml:space="preserve">
+    <value>Archivos de más de 4 GB, que el formato FAT32 de esta unidad no admite: {0}. Use para ellos una unidad con formato exFAT o NTFS.</value>
+  </data>
+  <data name="Readiness_KeepLinks" xml:space="preserve">
+    <value>Enlaces a otros lugares, no copiados: {0}. Si necesita su contenido, cópielo usted mismo.</value>
+  </data>
+  <data name="Readiness_KeepEncrypted" xml:space="preserve">
+    <value>Archivos cifrados por Windows: {0}. Tras reinstalar no se podrán abrir sin su certificado de cifrado: guárdelo antes o descifre los archivos.</value>
+  </data>
+  <data name="Readiness_KeepNoPlaceHere" xml:space="preserve">
+    <value>No se han devuelto porque este PC no tiene esas carpetas: {0}. Siguen en la copia.</value>
+  </data>
+  <data name="Readiness_KeepCopyWasIncomplete" xml:space="preserve">
+    <value>Esta copia no estaba completa cuando se hizo, así que pueden faltar archivos.</value>
+  </data>
+  <data name="Readiness_KeepLook" xml:space="preserve">
+    <value>Terminado, pero lea esto</value>
+  </data>
+  <data name="SourceFinder_SearchGitHub" xml:space="preserve">
+    <value>Buscar en GitHub</value>
   </data>
 </root>

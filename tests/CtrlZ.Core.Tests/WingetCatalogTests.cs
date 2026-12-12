@@ -231,6 +231,78 @@ public class WingetCatalogTests
     }
 
     [Fact]
+    public void An_installer_the_publisher_rules_out_for_this_PC_is_not_chosen()
+    {
+        var manifest = WingetManifest.Parse("""
+            PackageIdentifier: A.B
+            PackageVersion: 1.0
+            InstallerType: inno
+            Installers:
+            - Architecture: x64
+              InstallerUrl: https://example.org/x64.exe
+              InstallerSha256: aa
+              UnsupportedOSArchitectures:
+              - arm64
+            - Architecture: x86
+              InstallerUrl: https://example.org/x86.exe
+              InstallerSha256: bb
+              ElevationRequirement: elevationProhibited
+            """);
+
+        Assert.EndsWith("x64.exe", manifest.Choose(Architecture.X64)!.Url);
+        Assert.EndsWith("x86.exe", manifest.Choose(Architecture.Arm64)!.Url);
+        Assert.Null(manifest.Choose(Architecture.Arm64, asAdministrator: true));
+    }
+
+    private const string Releases = "https://github.com/o/r/releases/download/";
+
+    [Theory]
+    [InlineData("v1.2.0/App-1.2.0-x64.exe", "v1.3", "App-1.3-x64.exe", "App-1.3-x64.exe")]
+    [InlineData("25.01/7z2501-x64.exe", "26.00", "7z2600.exe|7z2600-x64.exe|7z2600-arm64.exe", "7z2600-x64.exe")]
+    [InlineData("v1.0/App-Setup.exe", "v2.0", "App-Setup.exe|App-Portable.zip", "App-Setup.exe")]
+    [InlineData("desktop-v2026.10.0/App-Installer-2026.10.0.exe", "web-v2026.11.3", "web-2026.11.3.zip", null)]
+    [InlineData("desktop-v2026.10.0/App-Installer-2026.10.0.exe", "cli-v2026.11.0", "App-Installer-2026.11.0.exe", null)]
+    [InlineData("v1.0/App-1.0.exe", "v2.0", "Other-2.0.exe|app-2.0-x64.zip", null)]
+    [InlineData("v1.0/App-win-32.exe", "v2.0", "App-win-64.exe", null)]
+    public void Only_the_new_version_of_the_same_download_replaces_a_dead_link(string known, string tag, string files, string? expected)
+    {
+        var assets = files.Split('|').Select(name => new CtrlZ.Core.Services.GitHubAsset(name, Releases + tag + "/" + name, 1, null, null)).ToList();
+        var release = new CtrlZ.Core.Services.GitHubRelease("o/r", tag, tag, "https://github.com/o/r", null, assets);
+
+        Assert.Equal(expected, CtrlZ.Core.Services.GitHubReleaseService.SameDownload(release, Releases + known)?.Name);
+    }
+
+    [Fact]
+    public void An_ARM64_PC_gets_the_ARM64_file()
+    {
+        static int Score(string name, Architecture pc) =>
+            CtrlZ.Core.Services.GitHubReleaseService.Score(new(name, "https://example.org", 1, null, null), pc);
+
+        Assert.True(Score("app-win-arm64.exe", Architecture.Arm64) > Score("app-win-x64.exe", Architecture.Arm64));
+        Assert.True(Score("app-win-x64.exe", Architecture.X64) > 0);
+        Assert.True(Score("app-win-arm64.exe", Architecture.X64) < Score("app-win-x64.exe", Architecture.X64));
+    }
+
+    [Fact]
+    public void Only_something_named_like_an_installer_is_run_from_a_ZIP()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("app/Tool.exe", "x");
+        temp.Write("app/uninstall.exe", "x");
+        Assert.Null(CtrlZ.Core.Install.FileInstallService.FindBundledInstaller(temp.PathOf("app")));
+        var setup = temp.Write("app/sub/Tool-Setup.exe", "x");
+        Assert.Equal(setup, CtrlZ.Core.Install.FileInstallService.FindBundledInstaller(temp.PathOf("app")), ignoreCase: true);
+    }
+
+    [Fact]
+    public void A_long_download_name_keeps_its_extension()
+    {
+        var name = CtrlZ.Core.Infrastructure.FileUtil.SafeFileName(new string('a', 120) + ".msi");
+        Assert.EndsWith(".msi", name);
+        Assert.Equal(80, name.Length);
+    }
+
+    [Fact]
     public async Task A_changed_version_list_is_refused()
     {
         using var temp = new TestDirectory();
@@ -355,6 +427,10 @@ public class WingetCatalogTests
     [InlineData(0x8A150006u, false)] // the installer ran and failed
     [InlineData(0x8A150109u, false)] // restart needed
     [InlineData(0x8A15010Du, false)] // already installed
+    [InlineData(0x8A15002Du, false)] // refused by a security check
+    [InlineData(0x8A150060u, false)] // malware scan failed
+    [InlineData(0x8A15004Fu, false)] // a newer version is installed
+    [InlineData(0x80073D02u, false)] // the app is open
     [InlineData(1602u, false)]
     [InlineData(1u, false)]
     public void The_direct_download_follows_only_failures_before_an_installer_ran(uint exitCode, bool expected)

@@ -174,6 +174,19 @@ public class AppUninstallerTests
         Assert.Null(windows.ReadEntry(Key + "-that-does-not-exist"));
     }
 
+    [Fact]
+    public async Task A_program_that_was_already_running_is_not_waited_for()
+    {
+        // 200 was started long ago by a process whose number, 100, the uninstaller now has.
+        var windows = new FakeWindows
+        {
+            Others = [(200, 100)],
+            Ticks = [new Tick([(100, 1)], true), new Tick([], true)]
+        };
+
+        Assert.Equal(UninstallOutcome.StillInstalled, (await RunAsync(windows)).Outcome);
+    }
+
     private static ScannedApp App() => new() { Name = "App", RegistryKey = Key, UninstallString = "MsiExec.exe /X" + Guid };
 
     private static Task<UninstallResult> RunAsync(FakeWindows windows, CancellationToken stop = default)
@@ -194,9 +207,19 @@ public class AppUninstallerTests
         public int Id => 100;
         public int? ExitCode { get; init; }
 
-        public IUninstallProcess? Start(UninstallCommand command) => Refused ? null : this;
+        /// <summary>What runs before the uninstaller is started, and all the time after.</summary>
+        public (int Id, int ParentId)[] Others { get; init; } = [];
 
-        public IReadOnlyList<(int Id, int ParentId)> Processes() => Ticks[Math.Min(_tick, Ticks.Length - 1)].Running;
+        private bool _started;
+
+        public IUninstallProcess? Start(UninstallCommand command)
+        {
+            _started = true;
+            return Refused ? null : this;
+        }
+
+        public IReadOnlyList<(int Id, int ParentId)> Processes() =>
+            _started ? [.. Others, .. Ticks[Math.Min(_tick, Ticks.Length - 1)].Running] : Others;
 
         public UninstallEntry? ReadEntry(string registryKey) =>
             Ticks[Math.Min(_tick++, Ticks.Length - 1)].Listed ? new UninstallEntry("App", "MsiExec.exe /X" + Guid, false) : null;

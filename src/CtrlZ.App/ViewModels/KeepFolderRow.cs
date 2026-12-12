@@ -82,19 +82,23 @@ public sealed partial class KeepStepRow(int number, string label) : ObservableOb
 /// <summary>A place the folders can be copied to: a drive, or a folder the user picked.</summary>
 public sealed partial class KeepTargetRow : ObservableObject
 {
-    public KeepTargetRow(string path, string title, string detail, bool removable, bool isPicked = false)
+    public KeepTargetRow(string path, string title, string detail, bool removable, bool isPicked = false, string warning = "")
     {
         Path = path;
         Title = title;
         Detail = detail;
         Glyph = isPicked ? "" : removable ? "" : "";
         IsPicked = isPicked;
+        Warning = warning;
     }
 
     public string Path { get; }
     public string Title { get; }
     public string Detail { get; }
     public string Glyph { get; }
+
+    /// <summary>Why the reinstall could erase this place too; empty for a safe one.</summary>
+    public string Warning { get; }
 
     /// <summary>True for a folder the user picked; the drive list does not take it away again.</summary>
     public bool IsPicked { get; }
@@ -103,5 +107,5 @@ public sealed partial class KeepTargetRow : ObservableObject
     private bool _isChosen;
 
     /// <summary>What screen readers announce for this row.</summary>
-    public override string ToString() => Title + ", " + Detail;
+    public override string ToString() => Title + ", " + Detail + (Warning.Length > 0 ? ". " + Warning : string.Empty);
 }

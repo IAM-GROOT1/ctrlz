@@ -257,6 +257,7 @@ public sealed partial class CatalogViewModel : PageViewModelBase
         {
             var catalog = await _services.Catalog.LoadAsync(force, _services.State.Settings.AutoRefreshCatalog);
             Items.Clear();
+            SelectedCount = 0;
             foreach (var item in catalog.Items)
             {
                 var row = new CatalogItemViewModel(item);

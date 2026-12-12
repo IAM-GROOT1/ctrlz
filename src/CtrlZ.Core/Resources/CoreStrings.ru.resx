@@ -1511,4 +1511,22 @@
   <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
     <value>загрузка установщика приложений заняла слишком много времени, поэтому CTRL+Z продолжает без winget.</value>
   </data>
+  <data name="Winget_BlockedByPolicy" xml:space="preserve">
+    <value>Администратор отключил winget на этом компьютере, поэтому CTRL+Z не устанавливает здесь приложения из winget. Обратитесь к тому, кто управляет этим компьютером.</value>
+  </data>
+  <data name="BrowserModels_Profiles_One" xml:space="preserve">
+    <value>{0} профиль</value>
+  </data>
+  <data name="BrowserModels_Profiles_Few" xml:space="preserve">
+    <value>{0} профиля</value>
+  </data>
+  <data name="BrowserModels_Profiles_Many" xml:space="preserve">
+    <value>{0} профилей</value>
+  </data>
+  <data name="BrowserModels_Profiles_Other" xml:space="preserve">
+    <value>{0} профиля</value>
+  </data>
+  <data name="ReadinessScanner_Found" xml:space="preserve">
+    <value>Найдено: {0}</value>
+  </data>
 </root>

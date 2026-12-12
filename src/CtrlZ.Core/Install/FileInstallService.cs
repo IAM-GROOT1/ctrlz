@@ -323,15 +323,18 @@ public sealed class FileInstallService
             var installer = FindBundledInstaller(staging);
             if (installer is null)
             {
-                return InstallResult.NeedsAction(
-                    CoreText.Get("FileInstallService_ZipHasNoInstaller"));
+                // Just the program itself: running it as if it were an installer would open the app
+                // and wait for it to be closed. Unpack it to a folder of its own instead.
+                return FindPortableExecutable(staging) is null
+                    ? InstallResult.NeedsAction(CoreText.Get("FileInstallService_ZipHasNoInstaller"))
+                    : ExtractPortable(app, archivePath, context);
             }
 
             context.Line(CoreText.Format("FileInstallService_FoundBundledInstaller", Path.GetFileName(installer)));
             var result = await RunInstallerAsync(app, installer, context, cancellationToken).ConfigureAwait(false);
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return InstallResult.Fail(CoreText.Format("FileInstallService_CouldNotUnpackTheInstaller", ex.Message));
         }
@@ -378,12 +381,13 @@ public sealed class FileInstallService
         }
     }
 
-    private static string? FindBundledInstaller(string directory)
+    /// <summary>An MSI, or a program whose name says it installs something; null when there is none.</summary>
+    internal static string? FindBundledInstaller(string directory)
     {
         var files = Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).ToArray();
         return files
             .Where(path => path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ||
-                           path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                           (path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && IsInstallerName(Path.GetFileNameWithoutExtension(path))))
             .OrderByDescending(path =>
             {
                 var name = Path.GetFileNameWithoutExtension(path);
@@ -394,6 +398,10 @@ public sealed class FileInstallService
             .ThenBy(path => path.Length)
             .FirstOrDefault();
     }
+
+    private static bool IsInstallerName(string name) =>
+        !name.Contains("unins", StringComparison.OrdinalIgnoreCase) &&
+        (name.Contains("setup", StringComparison.OrdinalIgnoreCase) || name.Contains("install", StringComparison.OrdinalIgnoreCase));
 
     private static string? FindPortableExecutable(string directory)
     {

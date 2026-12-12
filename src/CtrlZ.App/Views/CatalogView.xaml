@@ -177,16 +177,21 @@
 
         <!-- footer -->
         <Grid Grid.Row="3" Margin="0,12,0,0">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Secondary}" />
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <WrapPanel>
+                <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
                 <Button Content="{l:Tr Catalog_SelectAll}" Style="{StaticResource Button.Link}" Margin="14,0,0,0"
                         Command="{Binding SelectAllVisibleCommand}" />
                 <Button Content="{l:Tr Catalog_Clear}" Style="{StaticResource Button.Link}" Margin="10,0,0,0"
                         Command="{Binding ClearSelectionCommand}" />
+            </WrapPanel>
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
-                           Margin="0,0,12,0" MaxWidth="440" TextTrimming="CharacterEllipsis" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="{l:Tr Scan_AddToMyApps}" Style="{StaticResource Button.Secondary}" MinWidth="118"
                         Margin="0,0,8,0" Command="{Binding AddSelectedCommand}" IsEnabled="{Binding CanAdd}"
                         ToolTip="{l:Tr Catalog_AddToMyAppsTooltip}" />

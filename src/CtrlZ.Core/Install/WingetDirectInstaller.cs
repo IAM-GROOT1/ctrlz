@@ -70,7 +70,7 @@ public sealed partial class WingetDirectInstaller
             return InstallResult.NeedsAction(WebsiteHint(app, null, CoreText.Format("WingetDirect_NotInCatalog", app.PackageId)));
         }
 
-        var installer = manifest.Choose();
+        var installer = manifest.Choose(asAdministrator: context.IsElevated);
         if (installer is null)
         {
             return InstallResult.NeedsAction(WebsiteHint(app, manifest, CoreText.Get("WingetDirect_NoUsableInstaller")));
@@ -107,7 +107,7 @@ public sealed partial class WingetDirectInstaller
             {
                 context.Line(CoreText.Format("WingetDirect_TryingGitHub", repo));
                 // A newer release than the manifest's: only with a SHA-256 GitHub or the release publishes.
-                var viaGitHub = await _github.InstallAsync(GitHubCopy(app, repo, installer), context, cancellationToken, requireHash: true).ConfigureAwait(false);
+                var viaGitHub = await _github.InstallAsync(GitHubCopy(app, repo, installer), context, cancellationToken, requireHash: true, sameAs: installer.Url).ConfigureAwait(false);
                 if (viaGitHub.Success || viaGitHub.Status == InstallStatus.RebootRequired)
                 {
                     return viaGitHub;

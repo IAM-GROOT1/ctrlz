@@ -33,7 +33,7 @@ public static class MicrosoftSignature
             }
 
             using var chain = new X509Chain();
-            // Revocation was already checked by WinVerifyTrust; this only walks to the root.
+            // Like the check of installers, this asks no revocation server; it only walks to the root.
             chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
             chain.ChainPolicy.VerificationFlags = X509VerificationFlags.IgnoreNotTimeValid;
             if (!chain.Build(signer))

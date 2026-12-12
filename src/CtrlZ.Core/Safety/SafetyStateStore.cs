@@ -26,7 +26,7 @@ public sealed class SafetyState
 }
 
 /// <summary>A personal folder (by its fixed id) copied to <see cref="Destination"/> at <see cref="CopiedUtc"/>.</summary>
-public sealed record FolderCopyRecord(string Id, string Destination, DateTimeOffset CopiedUtc);
+public sealed record FolderCopyRecord(string Id, string Destination, DateTimeOffset CopiedUtc, string? Source = null);
 
 /// <summary>Reads and writes <see cref="SafetyState"/> with the same atomic-write rules as settings.</summary>
 public sealed class SafetyStateStore
