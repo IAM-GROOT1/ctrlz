@@ -3383,4 +3383,25 @@
   <data name="Browsers_Measuring" xml:space="preserve">
     <value>Определение размера…</value>
   </data>
+  <data name="Scan_SaveAllAsProfile" xml:space="preserve">
+    <value>Сохранить все как профиль…</value>
+  </data>
+  <data name="Scan_SaveAllTip" xml:space="preserve">
+    <value>Сохранить все приложения с источником установки, ничего не отмечая</value>
+  </data>
+  <data name="Scan_NothingToSaveYet" xml:space="preserve">
+    <value>Ни у одного приложения в этом списке пока нет источника установки. Нажмите «Найти источник» у тех, которые хотите сохранить.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_One" xml:space="preserve">
+    <value>Приложений с источником установки будет сохранено: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_Other" xml:space="preserve">
+    <value>Приложений с источником установки будет сохранено: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_One" xml:space="preserve">
+    <value>Без источника, не войдёт: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
+    <value>Без источника, не войдут: {0}.</value>
+  </data>
 </root>

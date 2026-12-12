@@ -353,7 +353,12 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="{l:Tr Scan_SaveAsProfile}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0"
-                            Command="{Binding SaveAsProfileCommand}" />
+                            Command="{Binding SaveAsProfileCommand}"
+                            Visibility="{Binding CanAddSelection, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="{l:Tr Scan_SaveAllAsProfile}" Style="{StaticResource Button.Primary}" Margin="0,0,8,0"
+                            Command="{Binding SaveAllAsProfileCommand}" IsEnabled="{Binding HasApps}"
+                            ToolTip="{l:Tr Scan_SaveAllTip}"
+                            Visibility="{Binding CanAddSelection, Converter={StaticResource InverseBoolToVisibility}}" />
                     <Button Content="{l:Tr Scan_AddToMyApps}" Style="{StaticResource Button.Primary}" MinWidth="122"
                             Command="{Binding AddSelectedCommand}" IsEnabled="{Binding CanAddSelection}" />
                 </StackPanel>

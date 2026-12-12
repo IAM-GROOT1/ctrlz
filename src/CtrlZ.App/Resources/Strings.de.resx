@@ -3305,4 +3305,25 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Browsers_Measuring" xml:space="preserve">
     <value>Größe wird ermittelt…</value>
   </data>
+  <data name="Scan_SaveAllAsProfile" xml:space="preserve">
+    <value>Alle als Profil speichern…</value>
+  </data>
+  <data name="Scan_SaveAllTip" xml:space="preserve">
+    <value>Alle Apps mit Installationsquelle speichern, ohne etwas anzuhaken</value>
+  </data>
+  <data name="Scan_NothingToSaveYet" xml:space="preserve">
+    <value>Noch keine App in diesem Scan hat eine Installationsquelle. Nutze „Quelle finden“ bei den Apps, die du behalten möchtest.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_One" xml:space="preserve">
+    <value>Speichert die {0} App mit Installationsquelle.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_Other" xml:space="preserve">
+    <value>Speichert alle {0} Apps mit Installationsquelle.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_One" xml:space="preserve">
+    <value>{0} App ohne Quelle wird ausgelassen.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
+    <value>{0} Apps ohne Quelle werden ausgelassen.</value>
+  </data>
 </root>

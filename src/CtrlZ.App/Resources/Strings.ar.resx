@@ -3422,4 +3422,25 @@
   <data name="Browsers_Measuring" xml:space="preserve">
     <value>جارٍ حساب الحجم…</value>
   </data>
+  <data name="Scan_SaveAllAsProfile" xml:space="preserve">
+    <value>حفظ الكل كملف تعريف…</value>
+  </data>
+  <data name="Scan_SaveAllTip" xml:space="preserve">
+    <value>حفظ كل التطبيقات التي لها مصدر تثبيت دون تحديد أي شيء</value>
+  </data>
+  <data name="Scan_NothingToSaveYet" xml:space="preserve">
+    <value>لا يوجد بعد مصدر تثبيت لأي تطبيق في هذا الفحص. استخدم البحث عن مصدر للتطبيقات التي تريد الاحتفاظ بها.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_One" xml:space="preserve">
+    <value>سيتم حفظ التطبيقات التي لها مصدر تثبيت: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_Other" xml:space="preserve">
+    <value>سيتم حفظ التطبيقات التي لها مصدر تثبيت: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_One" xml:space="preserve">
+    <value>التطبيقات بلا مصدر التي لن تُحفظ: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
+    <value>التطبيقات بلا مصدر التي لن تُحفظ: {0}.</value>
+  </data>
 </root>

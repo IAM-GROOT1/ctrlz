@@ -1500,4 +1500,10 @@
   <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
     <value>winget is not available, so CTRL+Z installs {0} (version {1}) from winget’s public catalog.</value>
   </data>
+  <data name="WingetBootstrapService_NotTriedAgain" xml:space="preserve">
+    <value>setting it up failed on this PC recently, so CTRL+Z goes on without it and tries again after {0:d}. To try now, use Update winget in Settings.</value>
+  </data>
+  <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
+    <value>downloading App Installer took too long, so CTRL+Z goes on without winget.</value>
+  </data>
 </root>

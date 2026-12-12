@@ -1505,4 +1505,10 @@
   <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
     <value>winget недоступен, поэтому CTRL+Z установит {0} (версия {1}) из открытого каталога winget.</value>
   </data>
+  <data name="WingetBootstrapService_NotTriedAgain" xml:space="preserve">
+    <value>недавно его не удалось установить на этом компьютере, поэтому CTRL+Z продолжает без него и повторит попытку после {0:d}. Чтобы попробовать сейчас, обновите winget в настройках.</value>
+  </data>
+  <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
+    <value>загрузка установщика приложений заняла слишком много времени, поэтому CTRL+Z продолжает без winget.</value>
+  </data>
 </root>

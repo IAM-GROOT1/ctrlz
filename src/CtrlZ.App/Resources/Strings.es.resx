@@ -3305,4 +3305,25 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Browsers_Measuring" xml:space="preserve">
     <value>Calculando el tamaño…</value>
   </data>
+  <data name="Scan_SaveAllAsProfile" xml:space="preserve">
+    <value>Guardar todo como perfil…</value>
+  </data>
+  <data name="Scan_SaveAllTip" xml:space="preserve">
+    <value>Guarda todas las aplicaciones con origen de instalación, sin marcar nada</value>
+  </data>
+  <data name="Scan_NothingToSaveYet" xml:space="preserve">
+    <value>Ninguna aplicación de este análisis tiene todavía un origen de instalación. Usa Buscar origen en las que quieras conservar.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_One" xml:space="preserve">
+    <value>Guarda la {0} aplicación con origen de instalación.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_Other" xml:space="preserve">
+    <value>Guarda las {0} aplicaciones con origen de instalación.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_One" xml:space="preserve">
+    <value>Se omite {0} aplicación sin origen.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
+    <value>Se omiten {0} aplicaciones sin origen.</value>
+  </data>
 </root>

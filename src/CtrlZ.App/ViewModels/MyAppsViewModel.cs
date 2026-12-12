@@ -454,7 +454,6 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
     private void RefreshProfileList()
     {
         var activeId = _services.State.ActiveProfile.Id;
-        var selectedId = SelectedProfile?.Id ?? activeId;
         _suppressProfileChange = true;
         try
         {
@@ -464,9 +463,8 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
                 Profiles.Add(summary);
             }
 
-            SelectedProfile = Profiles.FirstOrDefault(p => p.Id == selectedId)
-                              ?? Profiles.FirstOrDefault(p => p.Id == activeId)
-                              ?? Profiles.FirstOrDefault();
+            // Always the profile whose apps are listed: Delete acts on the selected one.
+            SelectedProfile = Profiles.FirstOrDefault(p => p.Id == activeId);
         }
         finally
         {
