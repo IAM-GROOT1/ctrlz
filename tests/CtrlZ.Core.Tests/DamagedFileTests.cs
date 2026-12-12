@@ -55,8 +55,6 @@ public class DamagedFileTests : IDisposable
     {
         var state = new SafetyStateStore(Write(json), NullAppLog.Instance).Load();
 
-        Assert.NotNull(state.HandledChecks);
-        Assert.NotNull(state.IgnoredChecks);
         Assert.NotNull(state.IgnoredDriftKeys);
         Assert.NotNull(state.FolderCopies);
     }

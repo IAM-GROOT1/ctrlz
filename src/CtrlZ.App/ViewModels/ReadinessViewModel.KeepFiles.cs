@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 iam-groot1
 
+using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,19 +16,17 @@ namespace CtrlZ.App.ViewModels;
 /// <summary>One personal folder in "Keep your files", ticked to be copied.</summary>
 public sealed partial class KeepFolderRow : ObservableObject
 {
-    public KeepFolderRow(string id, string label, string path)
+    public KeepFolderRow(string id, string label, string path, bool isSelected = true)
     {
         Id = id;
         Label = label;
         Path = path;
-        Exists = Directory.Exists(path);
-        _isSelected = Exists;
+        _isSelected = isSelected;
     }
 
     public string Id { get; }
     public string Label { get; }
     public string Path { get; }
-    public bool Exists { get; }
 
     [ObservableProperty]
     private bool _isSelected;
@@ -44,14 +43,21 @@ public sealed partial class ReadinessViewModel
 {
     private readonly FolderCopier _copier = new();
     private CancellationTokenSource? _keepCts;
-    private List<KeepFolderRow>? _keepFolders;
 
-    public IReadOnlyList<KeepFolderRow> KeepFolders =>
-        _keepFolders ??= BuildUserFolders(SafetyEnvironment.Detect())
-            .Where(folder => folder.Id is not null && !folder.Id.StartsWith("Drive ", StringComparison.Ordinal))
-            .Select(folder => new KeepFolderRow(folder.Id!, folder.Label, folder.Path))
-            .Where(row => row.Exists)
-            .ToList();
+    /// <summary>The personal folders on this PC; filled by the check, which finds them in the background.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasKeepFolders))]
+    private IReadOnlyList<KeepFolderRow> _keepFolders = [];
+
+    public bool HasKeepFolders => KeepFolders.Count > 0;
+
+    /// <summary>How far the copy is, 0 to 100.</summary>
+    [ObservableProperty]
+    private double _keepProgress;
+
+    /// <summary>The line under the progress bar: percent, size so far and time left.</summary>
+    [ObservableProperty]
+    private string _keepDetail = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanKeep))]
@@ -60,7 +66,63 @@ public sealed partial class ReadinessViewModel
     [ObservableProperty]
     private string _keepStatus = Loc.Get("Readiness_KeepIntro");
 
-    public bool CanKeep => !IsKeeping;
+    public bool CanKeep => !IsKeeping && !IsScanning;
+
+    /// <summary>Shows the folders a check found, keeping the user's ticks from the last time.</summary>
+    private void ShowKeepFolders(IReadOnlyList<UserFolder> folders)
+    {
+        var unticked = KeepFolders.Where(row => !row.IsSelected).Select(row => row.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        KeepFolders = folders
+            .Where(folder => folder is { Id: not null, Exists: true } && !folder.Id.StartsWith("Drive ", StringComparison.Ordinal))
+            .Select(folder => new KeepFolderRow(folder.Id!, folder.Label, folder.Path, !unticked.Contains(folder.Id!)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Shows progress against <paramref name="total"/> bytes, with a guess of the time left once a
+    /// few seconds have shown how fast the drive is.
+    /// </summary>
+    private IProgress<FolderCopyProgress> TrackCopy(Func<string, string> status, long total)
+    {
+        KeepProgress = 0;
+        var clock = Stopwatch.StartNew();
+        return new Progress<FolderCopyProgress>(update =>
+        {
+            if (!IsKeeping || total <= 0)
+            {
+                return;
+            }
+
+            // Files can grow or appear while the copy runs, so never past 100 %.
+            var done = Math.Min(update.Bytes, total);
+            KeepProgress = 100.0 * done / total;
+            KeepStatus = status(update.Label);
+            var detail = Loc.Format("Readiness_KeepDetail", (int)KeepProgress, FileUtil.FormatBytes(done), FileUtil.FormatBytes(total), update.Files);
+            KeepDetail = TimeLeft(clock.Elapsed, done, total) is { } left ? detail + " · " + left : detail;
+        });
+    }
+
+    /// <summary>"About 5 min left", or null while it is too early to tell.</summary>
+    public static string? TimeLeft(TimeSpan elapsed, long done, long total)
+    {
+        if (elapsed < TimeSpan.FromSeconds(3) || done <= 0 || done >= total)
+        {
+            return null;
+        }
+
+        var minutes = elapsed.TotalMinutes * (total - done) / done;
+        return minutes < 1 ? Loc.Get("Readiness_KeepUnderAMinute")
+            : minutes < 90 ? Loc.Format("Readiness_KeepMinutesLeft", (int)Math.Ceiling(minutes))
+            : Loc.Format("Readiness_KeepHoursLeft", Math.Round(minutes / 60, 1));
+    }
+
+    private void StartKeeping()
+    {
+        KeepProgress = 0;
+        KeepDetail = string.Empty;
+        IsKeeping = true;
+        KeepStatus = Loc.Get("Readiness_KeepMeasuring");
+    }
 
     [RelayCommand]
     private void CancelKeep() => _keepCts?.Cancel();
@@ -84,7 +146,9 @@ public sealed partial class ReadinessViewModel
         }
 
         var destination = dialog.FolderName;
-        switch (FolderCopier.ProblemWith(destination, folders, Environment.SystemDirectory))
+
+        // A chosen network folder or sleeping disk can take seconds to answer.
+        switch (await Task.Run(() => FolderCopier.ProblemWith(destination, folders, Environment.SystemDirectory)))
         {
             case "windows-drive":
                 _dialogs.Error(Loc.Get("Readiness_KeepWindowsDrive"), Loc.Get("Readiness_KeepTitle"));
@@ -96,15 +160,19 @@ public sealed partial class ReadinessViewModel
                 return;
         }
 
+        if (IsKeeping)
+        {
+            return;
+        }
+
         _keepCts?.Dispose();
         _keepCts = new CancellationTokenSource();
         var token = _keepCts.Token;
-        IsKeeping = true;
+        StartKeeping();
         try
         {
-            KeepStatus = Loc.Get("Readiness_KeepMeasuring");
-            var needed = await Task.Run(() => folders.Sum(folder => FolderCopier.Measure(folder.Source, token)), token);
-            var free = FreeSpace(destination);
+            var (needed, free) = await Task.Run(
+                () => (folders.Sum(folder => FolderCopier.Measure(folder.Source, token)), FreeSpace(destination)), token);
             if (free is { } available && available < needed)
             {
                 KeepStatus = Loc.Get("Readiness_KeepIntro");
@@ -124,15 +192,16 @@ public sealed partial class ReadinessViewModel
             }
 
             var started = DateTimeOffset.UtcNow;
-            var progress = new Progress<FolderCopyProgress>(update =>
-                KeepStatus = Loc.Format("Readiness_KeepCopying", update.Label, update.Files, FileUtil.FormatBytes(update.Bytes)));
+            var progress = TrackCopy(label => Loc.Format("Readiness_KeepCopying", label), needed);
             var report = await Task.Run(
                 () => _copier.Copy(folders, destination, Environment.MachineName, progress, token), CancellationToken.None);
 
             if (!report.Cancelled)
             {
                 var state = _stateStore.Load();
-                foreach (var folder in report.Folders)
+
+                // A folder with files that could not be copied must not count as safe to erase.
+                foreach (var folder in report.Folders.Where(folder => folder.Skipped == 0))
                 {
                     state.FolderCopies.RemoveAll(record => string.Equals(record.Id, folder.Id, StringComparison.OrdinalIgnoreCase));
                     state.FolderCopies.Add(new FolderCopyRecord(folder.Id, report.Destination, started));
@@ -172,8 +241,9 @@ public sealed partial class ReadinessViewModel
         }
 
         var copy = dialog.FolderName;
-        var inCopy = FolderCopier.ReadCopy(copy);
-        var targets = KeepFolders.ToDictionary(row => row.Id, row => row.Path, StringComparer.OrdinalIgnoreCase);
+        var (inCopy, folders) = await Task.Run(() => (FolderCopier.ReadCopy(copy), BuildUserFolders(SafetyEnvironment.Detect())));
+        var targets = folders.Where(folder => folder is { Id: not null, Exists: true })
+            .ToDictionary(folder => folder.Id!, folder => folder.Path, StringComparer.OrdinalIgnoreCase);
         var matching = inCopy.Where(folder => targets.ContainsKey(folder.Id)).ToList();
         if (matching.Count == 0)
         {
@@ -189,18 +259,27 @@ public sealed partial class ReadinessViewModel
             return;
         }
 
+        if (IsKeeping)
+        {
+            return;
+        }
+
         _keepCts?.Dispose();
         _keepCts = new CancellationTokenSource();
         var token = _keepCts.Token;
-        IsKeeping = true;
+        StartKeeping();
         try
         {
-            var progress = new Progress<FolderCopyProgress>(update =>
-                KeepStatus = Loc.Format("Readiness_KeepPuttingBack", update.Label, update.Files, FileUtil.FormatBytes(update.Bytes)));
+            var total = await Task.Run(() => matching.Sum(folder => FolderCopier.Measure(folder.Source, token)), token);
+            var progress = TrackCopy(label => Loc.Format("Readiness_KeepPuttingBack", label), total);
             var report = await Task.Run(() => _copier.PutBack(copy, targets, progress, token), CancellationToken.None);
             _services.Log.Write(LogLevel.Info,
                 $"Folder put-back {(report.Cancelled ? "cancelled" : "finished")}: {report.Folders.Count} folders, {report.Files} files, {report.Skipped} kept as they were.");
             KeepStatus = Describe(report, putBack: true);
+        }
+        catch (OperationCanceledException)
+        {
+            KeepStatus = Loc.Get("Readiness_KeepCancelled");
         }
         catch (Exception ex)
         {

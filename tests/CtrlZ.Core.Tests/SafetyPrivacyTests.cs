@@ -130,8 +130,6 @@ public class SafetyPrivacyTests
 
         var store = new SafetyStateStore(statePath, NullAppLog.Instance);
         var state = store.Load();
-        state.HandledChecks.Add("folder.desktop");
-        state.IgnoredChecks.Add(ReadinessReminders.IdPrefix + "export-password-manager");
         state.IgnoredDriftKeys.Add(DriftAnalyzer.BuildKey(DriftKind.Extra, "Vendor.App", "App"));
         store.Save(state);
 
@@ -141,10 +139,9 @@ public class SafetyPrivacyTests
         // guarantee is "no drive-qualified or user-profile path", not "no backslash".
         AssertNoPersonalPath(json);
 
-        // And the ids that are stored are the checklist's own synthetic ids.
         var reloaded = JsonSerializer.Deserialize<SafetyState>(json, JsonDefaults.Profile);
         Assert.NotNull(reloaded);
-        Assert.Contains("folder.desktop", reloaded!.HandledChecks);
+        Assert.Single(reloaded!.IgnoredDriftKeys);
     }
 
     [Fact]

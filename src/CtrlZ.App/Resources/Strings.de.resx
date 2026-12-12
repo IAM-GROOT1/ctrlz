@@ -714,15 +714,6 @@
   <data name="Preview_InstallNow" xml:space="preserve">
     <value>Jetzt installieren</value>
   </data>
-  <data name="Readiness_Handled" xml:space="preserve">
-    <value>Erledigt</value>
-  </data>
-  <data name="Readiness_Ignore" xml:space="preserve">
-    <value>Ignorieren</value>
-  </data>
-  <data name="Readiness_UnIgnore" xml:space="preserve">
-    <value>Nicht mehr ignorieren</value>
-  </data>
   <data name="Readiness_ReviewDriftInMyApps" xml:space="preserve">
     <value>Abweichungen in „Meine Apps“ prüfen</value>
   </data>
@@ -732,14 +723,8 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
-  <data name="Readiness_ShowHandledAndIgnored" xml:space="preserve">
-    <value>Erledigte und ignorierte anzeigen</value>
-  </data>
   <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
     <value>Hier wird nichts hochgeladen und keine Datei geändert.</value>
-  </data>
-  <data name="Readiness_NothingToShowRunA" xml:space="preserve">
-    <value>Nichts anzuzeigen. Starten Sie eine Prüfung oder aktivieren Sie „Erledigte und ignorierte anzeigen“, um bereits bearbeitete Punkte zu sehen.</value>
   </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
     <value>Was hier nicht abgedeckt ist: CTRL+Z sieht keine Dateien in passwortgeschützten Sicherungsprogrammen, keine nur in der Cloud liegenden, nicht heruntergeladenen Dateien und keine Daten, die nur ein Online-Konto speichert. Auf dieser Seite wird außerdem nichts gesichert – nutzen Sie dafür die Seite „Browser“ und Ihre eigenen externen Kopien.</value>
@@ -2362,9 +2347,6 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
   <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
     <value>{0} in Ordnung · {1} zu prüfen · {2} mit Handlungsbedarf</value>
   </data>
-  <data name="Readiness_HandledOrIgnored" xml:space="preserve">
-    <value> · {0} erledigt oder ignoriert</value>
-  </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>Wird geprüft…</value>
   </data>
@@ -2385,17 +2367,8 @@ Nicht zugeordnet ({0}), fügen Sie diese bei Bedarf von Hand hinzu:
 
 </value>
   </data>
-  <data name="Readiness_ReadyToWipe2" xml:space="preserve">
-    <value>Bereit zum Löschen</value>
-  </data>
-  <data name="Readiness_EverythingOnTheListIs" xml:space="preserve">
-    <value>Alles auf der Liste ist erledigt oder ignoriert. Kopieren Sie vorher alles, was Sie noch brauchen, auf externe Medien.</value>
-  </data>
   <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
     <value>Bereit zum Löschen – alle {0} Punkte sehen gut aus</value>
-  </data>
-  <data name="Readiness_ItemsYouMarkHandledOr" xml:space="preserve">
-    <value>Punkte, die Sie als erledigt markieren oder ignorieren, verschwinden von dieser Liste und werden auf diesem PC gemerkt.</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>Desktop</value>
@@ -3123,7 +3096,7 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
     <value>Kopieren</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
-    <value>{0} wird kopiert: {1} Dateien, {2}</value>
+    <value>{0} wird kopiert…</value>
   </data>
   <data name="Readiness_KeepCancelled" xml:space="preserve">
     <value>Kopieren abgebrochen.</value>
@@ -3147,7 +3120,7 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
     <value>Zurückspielen</value>
   </data>
   <data name="Readiness_KeepPuttingBack" xml:space="preserve">
-    <value>{0} wird zurückgespielt: {1} Dateien, {2}</value>
+    <value>{0} wird zurückgespielt…</value>
   </data>
   <data name="Readiness_KeepStopped" xml:space="preserve">
     <value>Angehalten. Die bisher kopierten Dateien bleiben erhalten.</value>
@@ -3345,5 +3318,20 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   </data>
   <data name="Settings_SupportOnKofi" xml:space="preserve">
     <value>Auf Ko-fi unterstützen</value>
+  </data>
+  <data name="Readiness_LoadingTitle" xml:space="preserve">
+    <value>Ihre Ordner werden durchgesehen</value>
+  </data>
+  <data name="Readiness_KeepDetail" xml:space="preserve">
+    <value>{0} % · {1} von {2} · Dateien: {3}</value>
+  </data>
+  <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
+    <value>weniger als eine Minute</value>
+  </data>
+  <data name="Readiness_KeepMinutesLeft" xml:space="preserve">
+    <value>noch etwa {0} Min.</value>
+  </data>
+  <data name="Readiness_KeepHoursLeft" xml:space="preserve">
+    <value>noch etwa {0} Std.</value>
   </data>
 </root>

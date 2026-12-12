@@ -714,15 +714,6 @@
   <data name="Preview_InstallNow" xml:space="preserve">
     <value>التثبيت الآن</value>
   </data>
-  <data name="Readiness_Handled" xml:space="preserve">
-    <value>تمت معالجته</value>
-  </data>
-  <data name="Readiness_Ignore" xml:space="preserve">
-    <value>تجاهل</value>
-  </data>
-  <data name="Readiness_UnIgnore" xml:space="preserve">
-    <value>إلغاء التجاهل</value>
-  </data>
   <data name="Readiness_ReviewDriftInMyApps" xml:space="preserve">
     <value>مراجعة الاختلافات في «تطبيقاتي»</value>
   </data>
@@ -732,14 +723,8 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
-  <data name="Readiness_ShowHandledAndIgnored" xml:space="preserve">
-    <value>إظهار ما تمت معالجته وما تم تجاهله</value>
-  </data>
   <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
     <value>لا يُرفع أي شيء هنا، ولا يُغيَّر أي ملف.</value>
-  </data>
-  <data name="Readiness_NothingToShowRunA" xml:space="preserve">
-    <value>لا يوجد ما يُعرض. شغّل فحصًا، أو فعّل «إظهار ما تمت معالجته وما تم تجاهله» لرؤية العناصر التي تعاملت معها من قبل.</value>
   </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
     <value>ما لا يشمله هذا: لا يستطيع CTRL+Z رؤية الملفات داخل تطبيقات النسخ الاحتياطي المحمية بكلمة مرور، أو ملفات السحابة غير المنزَّلة، أو البيانات المحفوظة في حساب على الإنترنت فقط. كما أنه لا ينسخ أي شيء احتياطيًا بنفسه في هذه الصفحة — استخدم صفحة «المتصفحات» ونسخك الخارجية الخاصة لذلك.</value>
@@ -2362,9 +2347,6 @@
   <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
     <value>{0} جيد · {1} للتحقق · {2} يحتاج إلى إجراء</value>
   </data>
-  <data name="Readiness_HandledOrIgnored" xml:space="preserve">
-    <value> · {0} تمت معالجته أو تجاهله</value>
-  </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>جارٍ الفحص…</value>
   </data>
@@ -2385,17 +2367,8 @@
 
 </value>
   </data>
-  <data name="Readiness_ReadyToWipe2" xml:space="preserve">
-    <value>جاهز للمسح</value>
-  </data>
-  <data name="Readiness_EverythingOnTheListIs" xml:space="preserve">
-    <value>كل ما في القائمة تمت معالجته أو تجاهله. انسخ أي شيء لا تزال تحتاج إليه إلى وسائط خارجية أولاً.</value>
-  </data>
   <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
     <value>جاهز للمسح — كل العناصر ({0}) تبدو جيدة</value>
-  </data>
-  <data name="Readiness_ItemsYouMarkHandledOr" xml:space="preserve">
-    <value>العناصر التي تضع عليها علامة «تمت معالجته» أو تتجاهلها تختفي من هذه القائمة ويُحتفظ بها على هذا الكمبيوتر.</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>سطح المكتب</value>
@@ -3240,7 +3213,7 @@
     <value>نسخ</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
-    <value>جارٍ نسخ {0}: {1} ملف، {2}</value>
+    <value>جارٍ نسخ {0}…</value>
   </data>
   <data name="Readiness_KeepCancelled" xml:space="preserve">
     <value>أُلغي النسخ.</value>
@@ -3264,7 +3237,7 @@
     <value>إرجاع</value>
   </data>
   <data name="Readiness_KeepPuttingBack" xml:space="preserve">
-    <value>جارٍ إرجاع {0}: {1} ملف، {2}</value>
+    <value>جارٍ إرجاع {0}…</value>
   </data>
   <data name="Readiness_KeepStopped" xml:space="preserve">
     <value>توقف. تبقى الملفات التي نُسخت حتى الآن.</value>
@@ -3462,5 +3435,20 @@
   </data>
   <data name="Settings_SupportOnKofi" xml:space="preserve">
     <value>ادعمني على Ko-fi</value>
+  </data>
+  <data name="Readiness_LoadingTitle" xml:space="preserve">
+    <value>جارٍ تفقّد مجلداتك</value>
+  </data>
+  <data name="Readiness_KeepDetail" xml:space="preserve">
+    <value>{0}% · {1} من {2} · الملفات: {3}</value>
+  </data>
+  <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
+    <value>بقي أقل من دقيقة</value>
+  </data>
+  <data name="Readiness_KeepMinutesLeft" xml:space="preserve">
+    <value>بقي نحو {0} د</value>
+  </data>
+  <data name="Readiness_KeepHoursLeft" xml:space="preserve">
+    <value>بقي نحو {0} س</value>
   </data>
 </root>

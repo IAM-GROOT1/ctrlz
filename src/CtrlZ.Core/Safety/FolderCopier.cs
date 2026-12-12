@@ -8,8 +8,12 @@ namespace CtrlZ.Core.Safety;
 /// <summary>One folder to copy: a fixed id (Desktop, Documents…), what to call it, and where it is.</summary>
 public sealed record FolderToCopy(string Id, string Label, string Source);
 
-/// <summary>Progress of a copy: the folder being copied, files done so far and bytes done so far.</summary>
-public sealed record FolderCopyProgress(string Label, long Files, long Bytes);
+/// <summary>
+/// Progress of a copy, counted over all its folders. <paramref name="Bytes"/> is everything dealt
+/// with so far, files that were skipped included, so it reaches the measured total at the end.
+/// <paramref name="FolderBytes"/> is the same for the folder being copied now.
+/// </summary>
+public sealed record FolderCopyProgress(string Id, string Label, long Files, long Bytes, long FolderBytes);
 
 /// <summary>What one copy did, per folder.</summary>
 public sealed record FolderCopyResult(string Id, string Label, string Source, string Target, long Files, long Bytes, int Skipped, int OnlineOnly);
@@ -38,6 +42,9 @@ public sealed class FolderCopier
     private const FileAttributes OnlineOnlyMask = (FileAttributes)0x00400000 /* RECALL_ON_DATA_ACCESS */ |
                                                   (FileAttributes)0x00040000 /* RECALL_ON_OPEN */ |
                                                   FileAttributes.Offline;
+
+    private const int DiskFull = 112;
+    private const int HandleDiskFull = 39;
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
@@ -125,6 +132,7 @@ public sealed class FolderCopier
         var target = UniqueFolder(Path.Combine(destinationRoot, NewCopyFolderName(computerName)));
         Directory.CreateDirectory(target);
         var results = new List<FolderCopyResult>();
+        var tally = new Tally(progress);
         var cancelled = false;
         try
         {
@@ -132,7 +140,7 @@ public sealed class FolderCopier
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var into = Path.Combine(target, Clean(folder.Id));
-                results.Add(CopyTree(folder, folder.Source, into, overwriteNothingExisting: false, progress, cancellationToken));
+                CopyTree(folder, folder.Source, into, overwriteNothingExisting: false, tally, results, cancellationToken);
             }
         }
         catch (OperationCanceledException)
@@ -176,6 +184,7 @@ public sealed class FolderCopier
         CancellationToken cancellationToken = default)
     {
         var results = new List<FolderCopyResult>();
+        var tally = new Tally(progress);
         var cancelled = false;
         try
         {
@@ -184,7 +193,7 @@ public sealed class FolderCopier
                 cancellationToken.ThrowIfCancellationRequested();
                 if (targets.TryGetValue(folder.Id, out var into) && !string.IsNullOrWhiteSpace(into))
                 {
-                    results.Add(CopyTree(folder, folder.Source, into, overwriteNothingExisting: true, progress, cancellationToken));
+                    CopyTree(folder, folder.Source, into, overwriteNothingExisting: true, tally, results, cancellationToken);
                 }
             }
         }
@@ -196,90 +205,154 @@ public sealed class FolderCopier
         return new FolderCopyReport(copyFolder, results, cancelled);
     }
 
-    private static FolderCopyResult CopyTree(
+    /// <summary>
+    /// Copies one folder and adds what happened to <paramref name="results"/>, also when it is
+    /// stopped half-way, so the report and the manifest name the files that did get copied.
+    /// </summary>
+    private static void CopyTree(
         FolderToCopy folder,
         string source,
         string target,
         bool overwriteNothingExisting,
-        IProgress<FolderCopyProgress>? progress,
+        Tally tally,
+        List<FolderCopyResult> results,
         CancellationToken cancellationToken)
     {
         long files = 0, bytes = 0;
         int skipped = 0, onlineOnly = 0;
         var pending = new Stack<(string From, string To)>();
         pending.Push((source, target));
-        var lastReport = DateTime.MinValue;
+        tally.Start(folder);
 
-        while (pending.Count > 0)
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var (from, to) = pending.Pop();
-            Directory.CreateDirectory(to);
-
-            IEnumerable<FileSystemInfo> entries;
-            try
-            {
-                entries = new DirectoryInfo(from).EnumerateFileSystemInfos().ToList();
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                skipped++;
-                continue;
-            }
-
-            foreach (var entry in entries)
+            while (pending.Count > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var attributes = entry.Attributes;
+                var (from, to) = pending.Pop();
+                Directory.CreateDirectory(to);
 
-                // Links and junctions point somewhere else (often back up the tree): never follow.
-                // (OneDrive files are reparse points too, but not links, so they are copied.) Not
-                // counted as skipped: Windows puts such links in Documents ("My Music"…) itself.
-                if (IsLink(entry))
-                {
-                    continue;
-                }
-
-                var destination = Path.Combine(to, entry.Name);
-                if (entry is DirectoryInfo)
-                {
-                    pending.Push((entry.FullName, destination));
-                    continue;
-                }
-
-                if ((attributes & OnlineOnlyMask) != 0)
-                {
-                    onlineOnly++;
-                    continue;
-                }
-
-                if (overwriteNothingExisting && File.Exists(destination))
-                {
-                    skipped++;
-                    continue;
-                }
-
+                List<FileSystemInfo> entries;
                 try
                 {
-                    File.Copy(entry.FullName, destination, overwrite: false);
-                    files++;
-                    bytes += ((FileInfo)entry).Length;
+                    entries = new DirectoryInfo(from).EnumerateFileSystemInfos().ToList();
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     skipped++;
+                    continue;
                 }
 
-                if (progress is not null && (DateTime.UtcNow - lastReport).TotalMilliseconds > 150)
+                foreach (var entry in entries)
                 {
-                    lastReport = DateTime.UtcNow;
-                    progress.Report(new FolderCopyProgress(folder.Label, files, bytes));
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var attributes = entry.Attributes;
+
+                    // Links and junctions point somewhere else (often back up the tree): never follow.
+                    // (OneDrive files are reparse points too, but not links, so they are copied.) Not
+                    // counted as skipped: Windows puts such links in Documents ("My Music"…) itself.
+                    if (IsLink(entry))
+                    {
+                        continue;
+                    }
+
+                    var destination = Path.Combine(to, entry.Name);
+                    if (entry is DirectoryInfo)
+                    {
+                        pending.Push((entry.FullName, destination));
+                        continue;
+                    }
+
+                    if ((attributes & OnlineOnlyMask) != 0)
+                    {
+                        onlineOnly++;
+                        continue;
+                    }
+
+                    var length = ((FileInfo)entry).Length;
+                    if (overwriteNothingExisting && File.Exists(destination))
+                    {
+                        skipped++;
+                        tally.FileDone(length, copied: false);
+                        continue;
+                    }
+
+                    var copied = false;
+                    try
+                    {
+                        FileCopyWithProgress.Copy(entry.FullName, destination, tally.Within, cancellationToken);
+                        copied = true;
+                        files++;
+                        bytes += length;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // One unreadable file is skipped. A full or unplugged drive stops the copy:
+                        // going on would skip every file that is left and still look finished.
+                        if ((ex.HResult & 0xFFFF) is DiskFull or HandleDiskFull || !Directory.Exists(to))
+                        {
+                            throw;
+                        }
+
+                        skipped++;
+                    }
+
+                    tally.FileDone(length, copied);
                 }
             }
         }
+        finally
+        {
+            tally.Report();
+            results.Add(new FolderCopyResult(folder.Id, folder.Label, source, target, files, bytes, skipped, onlineOnly));
+        }
+    }
 
-        progress?.Report(new FolderCopyProgress(folder.Label, files, bytes));
-        return new FolderCopyResult(folder.Id, folder.Label, source, target, files, bytes, skipped, onlineOnly);
+    /// <summary>Adds up a copy over its folders and reports it, at most about ten times a second.</summary>
+    private sealed class Tally(IProgress<FolderCopyProgress>? progress)
+    {
+        private const long ReportEveryMilliseconds = 100;
+
+        private FolderToCopy? _folder;
+        private long _files, _bytes, _folderBytes, _within, _lastReport;
+
+        public void Start(FolderToCopy folder)
+        {
+            _folder = folder;
+            _folderBytes = 0;
+            _within = 0;
+            Report();
+        }
+
+        /// <summary>The bytes copied so far of the file being copied now.</summary>
+        public void Within(long bytes)
+        {
+            _within = bytes;
+            ReportSometimes();
+        }
+
+        public void FileDone(long length, bool copied)
+        {
+            _within = 0;
+            _bytes += length;
+            _folderBytes += length;
+            _files += copied ? 1 : 0;
+            ReportSometimes();
+        }
+
+        public void Report()
+        {
+            _lastReport = Environment.TickCount64;
+            progress?.Report(new FolderCopyProgress(_folder!.Id, _folder.Label, _files, _bytes + _within, _folderBytes + _within));
+        }
+
+        private void ReportSometimes()
+        {
+            if (Environment.TickCount64 - _lastReport >= ReportEveryMilliseconds)
+            {
+                Report();
+            }
+        }
     }
 
     private void WriteManifest(string target, string computerName, IReadOnlyList<FolderCopyResult> results, bool cancelled)

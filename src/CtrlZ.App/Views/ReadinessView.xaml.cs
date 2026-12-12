@@ -16,22 +16,6 @@ public partial class ReadinessView : UserControl
 
     private ReadinessViewModel? ViewModel => DataContext as ReadinessViewModel;
 
-    private void Handled_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: ReadinessRow row } && ViewModel is { } viewModel)
-        {
-            viewModel.ToggleHandledCommand.Execute(row);
-        }
-    }
-
-    private void Ignore_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: ReadinessRow row } && ViewModel is { } viewModel)
-        {
-            viewModel.ToggleIgnoredCommand.Execute(row);
-        }
-    }
-
     private void Drift_Click(object sender, RoutedEventArgs e)
     {
         if (ViewModel is { } viewModel)

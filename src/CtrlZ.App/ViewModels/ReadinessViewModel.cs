@@ -3,9 +3,8 @@
 
 using CtrlZ.App.Localization;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.IO;
-using System.Windows.Data;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CtrlZ.App.Services;
@@ -15,8 +14,8 @@ using CtrlZ.Core.Safety;
 namespace CtrlZ.App.ViewModels;
 
 /// <summary>
-/// The "Ready to wipe?" page: a read-only pass/warning/fail report with a re-scan button,
-/// per-item handled/ignored state saved locally, and a link to drift detection.
+/// The "Ready to wipe?" page: a read-only pass/warning/fail report with a re-scan button, the
+/// folder copy (see KeepFiles), and a link to drift detection.
 /// </summary>
 public sealed partial class ReadinessViewModel : PageViewModelBase
 {
@@ -42,17 +41,17 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
 
         // The scanner logs a counts-only summary itself; the page adds nothing path-bearing.
         _scanner = new ReadinessScanner(log: services.Log);
-
-        RowsView = CollectionViewSource.GetDefaultView(Rows);
-        RowsView.Filter = FilterRow;
     }
 
     public ObservableCollection<ReadinessRow> Rows { get; } = new();
 
-    public ICollectionView RowsView { get; }
-
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanKeep))]
     private bool _isScanning;
+
+    /// <summary>How far the check is, 0 to 100.</summary>
+    [ObservableProperty]
+    private double _scanProgress;
 
     [ObservableProperty]
     private string _statusLine = Loc.Get("Readiness_RunACheckToSee");
@@ -67,9 +66,6 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
     private ReadinessStatus _overallStatus = ReadinessStatus.Pass;
 
     [ObservableProperty]
-    private bool _showHandled;
-
-    [ObservableProperty]
     private int _passCount;
 
     [ObservableProperty]
@@ -78,18 +74,12 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
     [ObservableProperty]
     private int _failCount;
 
-    [ObservableProperty]
-    private int _resolvedCount;
-
     public bool HasRows => Rows.Count > 0;
-
-    public bool HasVisibleRows => !RowsView.IsEmpty;
 
     public bool CanCancel => IsScanning;
 
     public string CountsText =>
-        Loc.Format("Readiness_FineToCheckNeedingAction", PassCount, WarningCount, FailCount) +
-        (ResolvedCount > 0 ? Loc.Format("Readiness_HandledOrIgnored", ResolvedCount) : string.Empty);
+        Loc.Format("Readiness_FineToCheckNeedingAction", PassCount, WarningCount, FailCount);
 
     public override async Task ActivateAsync()
     {
@@ -101,19 +91,11 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
 
     partial void OnIsScanningChanged(bool value) => OnPropertyChanged(nameof(CanCancel));
 
-    partial void OnShowHandledChanged(bool value)
-    {
-        RowsView.Refresh();
-        OnPropertyChanged(nameof(HasVisibleRows));
-    }
-
     partial void OnPassCountChanged(int value) => NotifyCounts();
 
     partial void OnWarningCountChanged(int value) => NotifyCounts();
 
     partial void OnFailCountChanged(int value) => NotifyCounts();
-
-    partial void OnResolvedCountChanged(int value) => NotifyCounts();
 
     private void NotifyCounts() => OnPropertyChanged(nameof(CountsText));
 
@@ -129,22 +111,38 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
         _cts = new CancellationTokenSource();
         IsScanning = true;
         StatusLine = Loc.Get("Readiness_Scanning");
+        ScanProgress = 0;
         Rows.Clear();
+        OnPropertyChanged(nameof(HasRows));
 
         try
         {
-            var request = await BuildRequestAsync(_cts.Token);
+            // The loading view has to be on screen before any work starts.
+            await LetWindowDrawAsync();
+
+            // Off the window's thread: asking Windows about its drives and folders can take seconds
+            // when a hard disk is asleep.
+            var token = _cts.Token;
+            var request = await Task.Run(() => BuildRequestAsync(token), token);
+            ShowKeepFolders(request.UserFolders);
             var progress = new Progress<ReadinessProgress>(update =>
-                StatusLine = Loc.Format("Readiness_Scanning2", update.Step, update.Index, update.Total));
+            {
+                if (IsScanning)
+                {
+                    StatusLine = Loc.Format("Readiness_Scanning2", update.Step, update.Index, update.Total);
+                    ScanProgress = 100.0 * update.Index / Math.Max(1, update.Total);
+                }
+            });
 
             var report = await _scanner.ScanAsync(request, progress, _cts.Token);
-            ApplyReport(report);
+            await ApplyReportAsync(report, _cts.Token);
             StatusLine = Loc.Get("Readiness_CheckComplete");
         }
         catch (OperationCanceledException)
         {
             StatusLine = Loc.Get("Readiness_CheckCancelled");
-            SummaryTitle = Rows.Count == 0 ? Loc.Get("Readiness_NotCheckedYet") : SummaryTitle;
+            Rows.Clear();
+            RefreshSummary();
         }
         catch (Exception ex)
         {
@@ -156,7 +154,6 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
         {
             IsScanning = false;
             OnPropertyChanged(nameof(HasRows));
-            OnPropertyChanged(nameof(HasVisibleRows));
         }
     }
 
@@ -164,103 +161,39 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
     private void CancelScan() => _cts?.Cancel();
 
     [RelayCommand]
-    private void ToggleHandled(ReadinessRow? row)
-    {
-        if (row is null)
-        {
-            return;
-        }
-
-        row.IsHandled = !row.IsHandled;
-        if (row.IsHandled)
-        {
-            row.IsIgnored = false;
-        }
-
-        Persist(row);
-    }
-
-    [RelayCommand]
-    private void ToggleIgnored(ReadinessRow? row)
-    {
-        if (row is null)
-        {
-            return;
-        }
-
-        row.IsIgnored = !row.IsIgnored;
-        if (row.IsIgnored)
-        {
-            row.IsHandled = false;
-        }
-
-        Persist(row);
-    }
-
-    [RelayCommand]
-    private void ToggleDetails(ReadinessRow? row)
-    {
-        if (row is not null)
-        {
-            row.IsExpanded = !row.IsExpanded;
-        }
-    }
-
-    [RelayCommand]
-    private void ToggleShowHandled() => ShowHandled = !ShowHandled;
-
-    [RelayCommand]
     private void OpenDrift() => _dialogs.ShowDrift(_services, _main);
 
-    private void Persist(ReadinessRow row)
+    private async Task ApplyReportAsync(ReadinessReport report, CancellationToken cancellationToken)
     {
-        var state = _stateStore.Load();
-
-        if (row.IsHandled)
+        // Drawing every card in one go holds up the window, so they are added a few at a time.
+        const int cardsAtOnce = 3;
+        foreach (var check in report.Checks)
         {
-            SafetyStateStore.Add(state.HandledChecks, row.Id);
-        }
-        else
-        {
-            SafetyStateStore.Remove(state.HandledChecks, row.Id);
-        }
-
-        if (row.IsIgnored)
-        {
-            SafetyStateStore.Add(state.IgnoredChecks, row.Id);
-        }
-        else
-        {
-            SafetyStateStore.Remove(state.IgnoredChecks, row.Id);
+            Rows.Add(new ReadinessRow(check));
+            if (Rows.Count % cardsAtOnce == 0)
+            {
+                await LetWindowDrawAsync();
+                cancellationToken.ThrowIfCancellationRequested();
+            }
         }
 
-        _stateStore.Save(state);
         RefreshSummary();
     }
 
-    private void ApplyReport(ReadinessReport report)
+    /// <summary>Gives the window time to draw and to handle clicks before the next piece of work.</summary>
+    private static async Task LetWindowDrawAsync()
     {
-        var state = _stateStore.Load();
-        Rows.Clear();
-
-        foreach (var check in report.Checks)
+        if (Dispatcher.FromThread(Thread.CurrentThread) is not null)
         {
-            Rows.Add(new ReadinessRow(
-                check,
-                SafetyStateStore.Contains(state.HandledChecks, check.Id),
-                SafetyStateStore.Contains(state.IgnoredChecks, check.Id)));
+            await Dispatcher.Yield(DispatcherPriority.Background);
         }
-
-        RefreshSummary();
     }
 
     private void RefreshSummary()
     {
-        var open = Rows.Where(row => !row.IsResolved).ToList();
-        PassCount = open.Count(row => row.Status == ReadinessStatus.Pass);
-        WarningCount = open.Count(row => row.Status == ReadinessStatus.Warning);
-        FailCount = open.Count(row => row.Status == ReadinessStatus.Fail);
-        ResolvedCount = Rows.Count - open.Count;
+        PassCount = Rows.Count(row => row.Status == ReadinessStatus.Pass);
+        WarningCount = Rows.Count(row => row.Status == ReadinessStatus.Warning);
+        FailCount = Rows.Count(row => row.Status == ReadinessStatus.Fail);
 
         OverallStatus = FailCount > 0 ? ReadinessStatus.Fail
             : WarningCount > 0 ? ReadinessStatus.Warning
@@ -271,29 +204,19 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
             SummaryTitle = Loc.Get("Readiness_NotCheckedYet");
             SummaryDetail = NoScanSummary;
         }
-        else if (open.Count == 0)
-        {
-            SummaryTitle = Loc.Get("Readiness_ReadyToWipe2");
-            SummaryDetail = Loc.Get("Readiness_EverythingOnTheListIs");
-        }
         else
         {
             // Only warnings and failures need action; a passing row should not be counted as
             // something to look at, even though it still appears in the list.
             var needing = WarningCount + FailCount;
             SummaryTitle = needing == 0
-                ? Loc.Format("Readiness_ReadyToWipeAllItems", open.Count)
+                ? Loc.Format("Readiness_ReadyToWipeAllItems", Rows.Count)
                 : Loc.Plural("Readiness_NeedAttention", needing);
-            SummaryDetail = Loc.Get("Readiness_ItemsYouMarkHandledOr");
+            SummaryDetail = Loc.Get("Readiness_NothingHereIsUploadedAnd");
         }
 
-        RowsView.Refresh();
-        OnPropertyChanged(nameof(HasVisibleRows));
         OnPropertyChanged(nameof(HasRows));
     }
-
-    private bool FilterRow(object item) =>
-        ShowHandled || item is not ReadinessRow row || !row.IsResolved;
 
     private async Task<ReadinessRequest> BuildRequestAsync(CancellationToken cancellationToken)
     {
@@ -318,13 +241,13 @@ public sealed partial class ReadinessViewModel : PageViewModelBase
     {
         var folders = new List<UserFolder>();
 
-        // The id stays English so items marked handled or ignored are still recognised after the
+        // The id stays English so folders copied earlier are still recognised after the
         // language changes; only the label is translated.
         void Add(string id, string label, string path)
         {
             if (!string.IsNullOrWhiteSpace(path))
             {
-                folders.Add(new UserFolder(label, path, Id: id));
+                folders.Add(new UserFolder(label, path, Id: id) { Exists = Directory.Exists(path) });
             }
         }
 

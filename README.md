@@ -408,8 +408,8 @@ CTRL+Z is local-first: no account, no telemetry, no analytics.
   logs, writes your personal folders as `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%` or `%TEMP%`
   and replaces your Windows account and PC names, and `state/install-state.json` stores the same
   tokens.
-- **Checklist state contains no paths.** `state/safety-state.json` holds only checklist item ids,
-  handled/ignored flags and ignored drift keys.
+- **Very little is remembered.** `state/safety-state.json` holds only ignored drift keys and, for
+  folders you copied with CTRL+Z, which folder it was, when, and where the copy went.
 - **Private material is never read.** The developer check counts `.env` files and `~/.ssh`
   entries by listing directories; it never opens them. A test holds those files open
   exclusively and still expects the scan to succeed, which proves no read is attempted.

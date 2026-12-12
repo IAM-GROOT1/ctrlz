@@ -714,15 +714,6 @@
   <data name="Preview_InstallNow" xml:space="preserve">
     <value>Instalar ahora</value>
   </data>
-  <data name="Readiness_Handled" xml:space="preserve">
-    <value>Resuelto</value>
-  </data>
-  <data name="Readiness_Ignore" xml:space="preserve">
-    <value>Omitir</value>
-  </data>
-  <data name="Readiness_UnIgnore" xml:space="preserve">
-    <value>Dejar de omitir</value>
-  </data>
   <data name="Readiness_ReviewDriftInMyApps" xml:space="preserve">
     <value>Revisar diferencias en Mis aplicaciones</value>
   </data>
@@ -732,14 +723,8 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="Readiness_ShowHandledAndIgnored" xml:space="preserve">
-    <value>Mostrar resueltos y omitidos</value>
-  </data>
   <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
     <value>Aquí no se sube nada y no se cambia ningún archivo.</value>
-  </data>
-  <data name="Readiness_NothingToShowRunA" xml:space="preserve">
-    <value>No hay nada que mostrar. Ejecute una comprobación o active «Mostrar resueltos y omitidos» para ver los elementos que ya trató.</value>
   </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
     <value>Lo que esto no cubre: CTRL+Z no puede ver archivos dentro de aplicaciones de copia de seguridad protegidas con contraseña, archivos solo en la nube que no están descargados ni datos guardados solo en una cuenta en línea. Además, esta página no hace ninguna copia de seguridad por sí misma: use la página Navegadores y sus propias copias externas para ello.</value>
@@ -2362,9 +2347,6 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
   <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
     <value>{0} correctos · {1} por comprobar · {2} requieren acción</value>
   </data>
-  <data name="Readiness_HandledOrIgnored" xml:space="preserve">
-    <value> · {0} resueltos u omitidos</value>
-  </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>Analizando…</value>
   </data>
@@ -2385,17 +2367,8 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
 
 </value>
   </data>
-  <data name="Readiness_ReadyToWipe2" xml:space="preserve">
-    <value>Listo para borrar</value>
-  </data>
-  <data name="Readiness_EverythingOnTheListIs" xml:space="preserve">
-    <value>Todo lo de la lista está resuelto u omitido. Antes, copie a un medio externo lo que todavía necesite.</value>
-  </data>
   <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
     <value>Listo para borrar: los {0} elementos parecen correctos</value>
-  </data>
-  <data name="Readiness_ItemsYouMarkHandledOr" xml:space="preserve">
-    <value>Los elementos que marque como resueltos u omita desaparecen de esta lista y se recuerdan en este equipo.</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>Escritorio</value>
@@ -3123,7 +3096,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Copiar</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
-    <value>Copiando {0}: {1} archivos, {2}</value>
+    <value>Copiando {0}…</value>
   </data>
   <data name="Readiness_KeepCancelled" xml:space="preserve">
     <value>Copia cancelada.</value>
@@ -3147,7 +3120,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Restaurar</value>
   </data>
   <data name="Readiness_KeepPuttingBack" xml:space="preserve">
-    <value>Restaurando {0}: {1} archivos, {2}</value>
+    <value>Restaurando {0}…</value>
   </data>
   <data name="Readiness_KeepStopped" xml:space="preserve">
     <value>Detenido. Se conservan los archivos copiados hasta ahora.</value>
@@ -3345,5 +3318,20 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   </data>
   <data name="Settings_SupportOnKofi" xml:space="preserve">
     <value>Apoyar en Ko-fi</value>
+  </data>
+  <data name="Readiness_LoadingTitle" xml:space="preserve">
+    <value>Revisando sus carpetas</value>
+  </data>
+  <data name="Readiness_KeepDetail" xml:space="preserve">
+    <value>{0} % · {1} de {2} · archivos: {3}</value>
+  </data>
+  <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
+    <value>queda menos de un minuto</value>
+  </data>
+  <data name="Readiness_KeepMinutesLeft" xml:space="preserve">
+    <value>quedan unos {0} min</value>
+  </data>
+  <data name="Readiness_KeepHoursLeft" xml:space="preserve">
+    <value>quedan unas {0} h</value>
   </data>
 </root>
