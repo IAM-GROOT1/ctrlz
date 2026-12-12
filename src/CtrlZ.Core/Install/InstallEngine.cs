@@ -168,7 +168,11 @@ public sealed partial class InstallEngine
             sessionLog.Line(CoreText.Get("InstallEngine_CheckingWingetAvailability"));
             try
             {
-                await _wingetBootstrap.EnsureReadyAsync(sessionLog.Line, cancellationToken).ConfigureAwait(false);
+                // Only winget can install Store products; everything else also installs without it.
+                var apps = profile.AppsById();
+                var needsWinget = state.Items.Any(i => i.Status == InstallStatus.Queued &&
+                    apps.TryGetValue(i.AppId, out var app) && WingetSourceInstaller.IsStoreProduct(app));
+                await _wingetBootstrap.EnsureReadyAsync(sessionLog.Line, cancellationToken, giveUpSoon: !needsWinget).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {

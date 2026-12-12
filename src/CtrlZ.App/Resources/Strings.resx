@@ -3307,4 +3307,25 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Browsers_Measuring" xml:space="preserve">
     <value>Measuring the size…</value>
   </data>
+  <data name="Scan_SaveAllAsProfile" xml:space="preserve">
+    <value>Save all as a profile…</value>
+  </data>
+  <data name="Scan_SaveAllTip" xml:space="preserve">
+    <value>Save every app that has an install source, without ticking anything</value>
+  </data>
+  <data name="Scan_NothingToSaveYet" xml:space="preserve">
+    <value>No app in this scan has an install source yet. Use Find source on the apps you want to keep.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_One" xml:space="preserve">
+    <value>Saves the {0} app that has an install source.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_Other" xml:space="preserve">
+    <value>Saves all {0} apps that have an install source.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_One" xml:space="preserve">
+    <value>{0} app without a source is left out.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
+    <value>{0} apps without a source are left out.</value>
+  </data>
 </root>

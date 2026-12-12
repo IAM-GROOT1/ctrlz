@@ -1516,4 +1516,10 @@
   <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
     <value>winget غير متوفر، لذلك سيثبّت CTRL+Z الحزمة {0} (الإصدار {1}) من كتالوج winget العام.</value>
   </data>
+  <data name="WingetBootstrapService_NotTriedAgain" xml:space="preserve">
+    <value>فشل إعداده على هذا الكمبيوتر مؤخرًا، لذلك يتابع CTRL+Z بدونه ويحاول مجددًا بعد {0:d}. للمحاولة الآن، استخدم تحديث winget في الإعدادات.</value>
+  </data>
+  <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
+    <value>استغرق تنزيل App Installer وقتًا طويلًا، لذلك يتابع CTRL+Z بدون winget.</value>
+  </data>
 </root>

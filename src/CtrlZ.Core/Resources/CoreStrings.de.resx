@@ -1489,4 +1489,10 @@
   <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
     <value>winget ist nicht verfügbar. CTRL+Z installiert {0} (Version {1}) daher aus dem öffentlichen winget-Katalog.</value>
   </data>
+  <data name="WingetBootstrapService_NotTriedAgain" xml:space="preserve">
+    <value>Die Einrichtung ist auf diesem PC vor Kurzem fehlgeschlagen. CTRL+Z macht daher ohne winget weiter und versucht es nach dem {0:d} erneut. In den Einstellungen kannst du es mit „winget aktualisieren“ sofort versuchen.</value>
+  </data>
+  <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
+    <value>Der Download des App-Installers hat zu lange gedauert. CTRL+Z macht daher ohne winget weiter.</value>
+  </data>
 </root>

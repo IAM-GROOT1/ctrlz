@@ -312,6 +312,25 @@ public sealed partial class ScanViewModel : PageViewModelBase
     }
 
     [RelayCommand]
+    private Task SaveAllAsProfileAsync()
+    {
+        // Every app, whatever the search and filters show.
+        var apps = Items.Where(i => i.HasSource).ToArray();
+        if (apps.Length == 0)
+        {
+            _dialogs.Info(Loc.Get("Scan_NothingToSaveYet"));
+            return Task.CompletedTask;
+        }
+
+        return SaveProfileAsync(apps, SaveAllText(apps.Length, Items.Count - apps.Length));
+    }
+
+    /// <summary>What "Save all" keeps, and what it has to leave out.</summary>
+    public static string SaveAllText(int withSource, int withoutSource) =>
+        Loc.Plural("Scan_SaveAllKeeps", withSource) +
+        (withoutSource > 0 ? " " + Loc.Plural("Scan_SaveAllLeavesOut", withoutSource) : string.Empty);
+
+    [RelayCommand]
     private async Task SaveAsProfileAsync()
     {
         var selected = Items.Where(i => i.IsSelected && i.HasSource).ToArray();
@@ -321,7 +340,12 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return;
         }
 
-        var name = _dialogs.Prompt(Loc.Get("Scan_SaveProfile"), Loc.Get("Scan_CreateANewProfileFrom"), Loc.Get("Scan_ProfileName"),
+        await SaveProfileAsync(selected, Loc.Get("Scan_CreateANewProfileFrom"));
+    }
+
+    private async Task SaveProfileAsync(IReadOnlyList<ScanItemViewModel> selected, string message)
+    {
+        var name = _dialogs.Prompt(Loc.Get("Scan_SaveProfile"), message, Loc.Get("Scan_ProfileName"),
             $"{(Environment.MachineName.Length > 0 ? Environment.MachineName : "My")} PC");
         if (string.IsNullOrWhiteSpace(name))
         {
