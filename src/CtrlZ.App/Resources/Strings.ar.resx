@@ -3443,4 +3443,21 @@
   <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
     <value>التطبيقات بلا مصدر التي لن تُحفظ: {0}.</value>
   </data>
+  <data name="Main_SupportCtrlZ" xml:space="preserve">
+    <value>ادعم CTRL+Z</value>
+  </data>
+  <data name="Main_SupportOpensKofi" xml:space="preserve">
+    <value>يفتح ko-fi.com في متصفحك</value>
+  </data>
+  <data name="Settings_SupportTheProject" xml:space="preserve">
+    <value>ادعم المشروع</value>
+  </data>
+  <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
+    <value>CTRL+Z مجاني ومفتوح المصدر. إذا وفّر عليك الوقت، يمكنك أن تدعوني إلى فنجان قهوة.</value>
+  </data>
+  <data name="Settings_CouldNotOpenTheSupport" xml:space="preserve">
+    <value>تعذّر فتح صفحة الدعم.
+
+</value>
+  </data>
 </root>

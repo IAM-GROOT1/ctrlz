@@ -31,7 +31,7 @@
     <value>БРАУЗЕРЫ</value>
   </data>
   <data name="Main_LocalFirstNoAccount" xml:space="preserve">
-    <value>Всё локально · без учётной записи</value>
+    <value>Локально · без аккаунта</value>
   </data>
   <data name="AddApp_DirectLink" xml:space="preserve">
     <value>Прямая ссылка</value>
@@ -3403,5 +3403,22 @@
   </data>
   <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
     <value>Без источника, не войдут: {0}.</value>
+  </data>
+  <data name="Main_SupportCtrlZ" xml:space="preserve">
+    <value>Поддержать CTRL+Z</value>
+  </data>
+  <data name="Main_SupportOpensKofi" xml:space="preserve">
+    <value>Откроет ko-fi.com в браузере</value>
+  </data>
+  <data name="Settings_SupportTheProject" xml:space="preserve">
+    <value>Поддержать проект</value>
+  </data>
+  <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
+    <value>CTRL+Z — бесплатная программа с открытым исходным кодом. Если она сэкономила вам время, можете угостить меня кофе.</value>
+  </data>
+  <data name="Settings_CouldNotOpenTheSupport" xml:space="preserve">
+    <value>Не удалось открыть страницу поддержки.
+
+</value>
   </data>
 </root>

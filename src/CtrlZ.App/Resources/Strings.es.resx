@@ -3326,4 +3326,21 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
     <value>Se omiten {0} aplicaciones sin origen.</value>
   </data>
+  <data name="Main_SupportCtrlZ" xml:space="preserve">
+    <value>Apoyar CTRL+Z</value>
+  </data>
+  <data name="Main_SupportOpensKofi" xml:space="preserve">
+    <value>Abre ko-fi.com en el navegador</value>
+  </data>
+  <data name="Settings_SupportTheProject" xml:space="preserve">
+    <value>Apoyar el proyecto</value>
+  </data>
+  <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
+    <value>CTRL+Z es gratuito y de código abierto. Si le ha ahorrado tiempo, puede invitarme a un café.</value>
+  </data>
+  <data name="Settings_CouldNotOpenTheSupport" xml:space="preserve">
+    <value>No se pudo abrir la página de apoyo.
+
+</value>
+  </data>
 </root>

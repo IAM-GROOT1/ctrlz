@@ -3328,4 +3328,21 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
     <value>{0} apps without a source are left out.</value>
   </data>
+  <data name="Main_SupportCtrlZ" xml:space="preserve">
+    <value>Support CTRL+Z</value>
+  </data>
+  <data name="Main_SupportOpensKofi" xml:space="preserve">
+    <value>Opens ko-fi.com in your browser</value>
+  </data>
+  <data name="Settings_SupportTheProject" xml:space="preserve">
+    <value>Support the project</value>
+  </data>
+  <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
+    <value>CTRL+Z is free and open source. If it saved you time, you can buy me a coffee.</value>
+  </data>
+  <data name="Settings_CouldNotOpenTheSupport" xml:space="preserve">
+    <value>Could not open the support page.
+
+</value>
+  </data>
 </root>
