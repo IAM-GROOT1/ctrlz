@@ -211,7 +211,7 @@
 
                         <Button Content="{l:Tr Browsers_BackUpSelected}" Style="{StaticResource Button.Primary}" Margin="0,18,0,0"
                                 Command="{Binding BackupCommand}" IsEnabled="{Binding CanBackup}" MinHeight="38" />
-                        <ProgressBar Value="{Binding BackupProgress}" Maximum="100" Margin="0,12,0,0"
+                        <ProgressBar controls:Motion.Value="{Binding BackupProgress}" Maximum="100" Margin="0,12,0,0"
                                      Visibility="{Binding IsBackingUp, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock Text="{Binding BackupStatus}" Style="{StaticResource Text.Caption}" Margin="0,7,0,0"
                                    TextWrapping="Wrap" />
@@ -365,7 +365,7 @@
 
                         <Button Content="{l:Tr Browsers_RestoreSelectedProfiles}" Style="{StaticResource Button.Primary}" Margin="0,18,0,0"
                                 Command="{Binding RestoreCommand}" IsEnabled="{Binding CanRestore}" MinHeight="38" />
-                        <ProgressBar Value="{Binding RestoreProgress}" Maximum="100" Margin="0,12,0,0"
+                        <ProgressBar controls:Motion.Value="{Binding RestoreProgress}" Maximum="100" Margin="0,12,0,0"
                                      Visibility="{Binding IsRestoring, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock Text="{Binding RestoreStatus}" Style="{StaticResource Text.Caption}" Margin="0,7,0,0"
                                    TextWrapping="Wrap" />

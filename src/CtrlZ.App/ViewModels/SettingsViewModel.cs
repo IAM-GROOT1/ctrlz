@@ -19,6 +19,9 @@ public sealed partial class SettingsViewModel : PageViewModelBase
     /// <summary>Canonical public source location, surfaced in About for AGPL compliance.</summary>
     public const string SourceUrl = "https://github.com/IAM-GROOT1/ctrlz";
 
+    /// <summary>The maintainer's tip page. Only ever opened in the user's browser, and only when they click it.</summary>
+    public const string SupportUrl = "https://ko-fi.com/iamgroot1";
+
     private readonly AppServices _services;
     private readonly DialogService _dialogs;
     private readonly MainViewModel _main;
@@ -447,6 +450,19 @@ public sealed partial class SettingsViewModel : PageViewModelBase
         catch (Exception ex)
         {
             _dialogs.Error(Loc.Get("Settings_CouldNotOpenTheSource") + ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenSupportPage()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(SupportUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            _dialogs.Error(Loc.Get("Settings_CouldNotOpenTheSupport") + ex.Message);
         }
     }
 

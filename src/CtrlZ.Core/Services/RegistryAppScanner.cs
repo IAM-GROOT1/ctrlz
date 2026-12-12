@@ -124,6 +124,7 @@ public sealed class RegistryAppScanner
             Category = AppClassifier.Classify(name, publisher),
             InstallLocation = installLocation,
             UninstallString = GetString(key, "UninstallString"),
+            NoRemove = GetInt(key, "NoRemove") == 1,
             IconPath = icon,
             RegistryKey = $"{hive}\\{view}\\{UninstallKey}\\{subKeyName}",
             Links = WebLinks(GetString(key, "URLInfoAbout"), GetString(key, "HelpLink"), GetString(key, "URLUpdateInfo"))

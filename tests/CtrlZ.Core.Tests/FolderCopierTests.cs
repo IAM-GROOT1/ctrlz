@@ -70,6 +70,7 @@ public class FolderCopierTests
         Assert.Equal("b", File.ReadAllText(temp.PathOf("new", "Desktop", "sub", "b.txt")));
         Assert.Equal(1, report.Files);
         Assert.Equal(1, report.Skipped);
+        Assert.Equal(0, report.Failed);
     }
 
     [Fact]
@@ -135,6 +136,122 @@ public class FolderCopierTests
         Assert.True(report.Cancelled);
         Assert.True(Directory.Exists(report.Destination));
         Assert.True(File.Exists(Path.Combine(report.Destination, FolderCopier.ManifestName)));
+    }
+
+    private sealed class Seen : IProgress<FolderCopyProgress>
+    {
+        public List<FolderCopyProgress> Updates { get; } = [];
+
+        public void Report(FolderCopyProgress value) => Updates.Add(value);
+    }
+
+    [Fact]
+    public void Progress_adds_up_over_the_folders_and_ends_at_the_measured_size()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("pc/Desktop/a.txt", "aaa");
+        temp.Write("pc/Documents/b.txt", "bbbbb");
+        Directory.CreateDirectory(temp.PathOf("usb"));
+        FolderToCopy[] folders = [new("Desktop", "Desktop", temp.PathOf("pc", "Desktop")), new("Documents", "Documents", temp.PathOf("pc", "Documents"))];
+        var seen = new Seen();
+
+        Copier().Copy(folders, temp.PathOf("usb"), "PC", seen);
+
+        var last = seen.Updates[^1];
+        Assert.Equal(folders.Sum(folder => FolderCopier.Measure(folder.Source)), last.Bytes);
+        Assert.Equal(2, last.Files);
+        Assert.Equal("Documents", last.Id);
+        Assert.Equal(5, last.FolderBytes);
+        Assert.Equal(seen.Updates.Select(update => update.Bytes).Order(), seen.Updates.Select(update => update.Bytes));
+    }
+
+    [Fact]
+    public void Putting_back_reaches_the_full_size_even_when_every_file_is_already_there()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("pc/Desktop/a.txt", "aaa");
+        Directory.CreateDirectory(temp.PathOf("usb"));
+        var copy = Copier().Copy([new FolderToCopy("Desktop", "Desktop", temp.PathOf("pc", "Desktop"))], temp.PathOf("usb"), "PC");
+        var seen = new Seen();
+
+        var report = Copier().PutBack(copy.Destination, new Dictionary<string, string> { ["Desktop"] = temp.PathOf("pc", "Desktop") }, seen);
+
+        Assert.Equal(0, report.Files);
+        Assert.Equal(3, seen.Updates[^1].Bytes);
+        Assert.Equal(0, seen.Updates[^1].Files);
+    }
+
+    [Fact]
+    public void A_large_file_reports_on_the_way_and_stopping_leaves_no_half_file()
+    {
+        using var temp = new TestDirectory();
+        const long size = 64L * 1024 * 1024;
+        var source = temp.Write("pc/Videos/film.bin", "");
+        using (var stream = File.OpenWrite(source))
+        {
+            stream.SetLength(size);
+        }
+
+        var target = temp.PathOf("film-copy.bin");
+        var steps = new List<long>();
+        FileCopyWithProgress.Copy(source, target, steps.Add, CancellationToken.None);
+        Assert.Contains(steps, step => step > 0 && step < size);
+        Assert.Equal(size, new FileInfo(target).Length);
+
+        using var stop = new CancellationTokenSource();
+        var half = temp.PathOf("half.bin");
+        Assert.Throws<OperationCanceledException>(() =>
+            FileCopyWithProgress.Copy(source, half, done => { if (done > 0) { stop.Cancel(); } }, stop.Token));
+        Assert.False(File.Exists(half));
+    }
+
+    [Fact]
+    public void A_file_copy_keeps_the_date_never_replaces_and_takes_long_paths()
+    {
+        using var temp = new TestDirectory();
+        var source = temp.Write("a.txt", "new");
+        var date = new DateTime(2020, 2, 3, 4, 5, 6, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(source, date);
+        var existing = temp.Write("b.txt", "old");
+        Assert.Throws<IOException>(() => FileCopyWithProgress.Copy(source, existing, null, CancellationToken.None));
+        Assert.Equal("old", File.ReadAllText(existing));
+
+        var deep = temp.Root;
+        while (deep.Length < 300)
+        {
+            deep = Path.Combine(deep, new string('d', 40));
+        }
+
+        Directory.CreateDirectory(deep);
+        var target = Path.Combine(deep, "a.txt");
+        FileCopyWithProgress.Copy(source, target, null, CancellationToken.None);
+        Assert.Equal("new", File.ReadAllText(target));
+        Assert.Equal(date, File.GetLastWriteTimeUtc(target));
+    }
+
+    [Fact]
+    public void One_locked_file_is_skipped_and_counted()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("pc/Desktop/a.txt", "a");
+        var locked = temp.Write("pc/Desktop/locked.txt", "b");
+        Directory.CreateDirectory(temp.PathOf("usb"));
+        using var hold = new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.None);
+
+        var report = Copier().Copy([new FolderToCopy("Desktop", "Desktop", temp.PathOf("pc", "Desktop"))], temp.PathOf("usb"), "PC");
+
+        Assert.Equal(1, report.Files);
+        Assert.Equal(1, report.Failed);
+        Assert.Equal(locked, Assert.Single(Assert.Single(report.Folders).NotCopied));
+    }
+
+    [Fact]
+    public void The_Windows_drive_is_never_offered_for_a_copy()
+    {
+        var windows = Environment.SystemDirectory;
+        Assert.DoesNotContain(CopyDrives.Find(windows), drive => CopyDrives.IsOnWindowsDrive(drive.Root, windows));
+        Assert.True(CopyDrives.IsOnWindowsDrive(windows, windows));
+        Assert.False(CopyDrives.IsOnWindowsDrive(@"Q:\Photos", windows));
     }
 
     [Fact]

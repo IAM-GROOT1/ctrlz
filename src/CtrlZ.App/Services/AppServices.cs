@@ -51,6 +51,9 @@ public sealed class AppServices : IDisposable
     /// <summary>Installs (and updates) apps from GitHub releases, recording the release.</summary>
     public GitHubSourceInstaller GitHubInstaller { get; private init; } = null!;
     public AppScanner Scanner { get; private init; } = null!;
+
+    /// <summary>Removes one app with its own uninstaller.</summary>
+    public CtrlZ.Core.Uninstall.AppUninstaller Uninstaller { get; private init; } = null!;
     public InstallStateStore InstallStates { get; private init; } = null!;
     public InstallEngine InstallEngine { get; private init; } = null!;
     public WingetBootstrapService WingetBootstrap { get; private init; } = null!;
@@ -120,6 +123,7 @@ public sealed class AppServices : IDisposable
             GitHubInstaller = githubInstaller,
             FileInstaller = fileInstaller,
             Scanner = scanner,
+            Uninstaller = new CtrlZ.Core.Uninstall.AppUninstaller(new CtrlZ.Core.Uninstall.WindowsUninstallSystem(runner), log),
             InstallStates = installStates,
             InstallEngine = installEngine,
             WingetBootstrap = wingetBootstrap,

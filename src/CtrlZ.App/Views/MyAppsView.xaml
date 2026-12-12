@@ -134,26 +134,27 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10,0,0,0">
-                    <Button Style="{StaticResource Button.Icon}" Command="{Binding NewProfileCommand}"
+                    <Button Style="{StaticResource Button.ToolIcon}" Command="{Binding NewProfileCommand}"
                             ToolTip="{l:Tr MyApps_NewProfile}" AutomationProperties.Name="{l:Tr MyApps_NewProfile}">
-                        <TextBlock Text="{StaticResource Icon.Add}" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
+                        <TextBlock Text="{StaticResource Icon.Add}" FontFamily="{StaticResource Font.Icons}" FontSize="17" />
                     </Button>
-                    <Button Style="{StaticResource Button.Icon}" Command="{Binding RenameProfileCommand}"
+                    <Button Style="{StaticResource Button.ToolIcon}" Command="{Binding RenameProfileCommand}"
                             ToolTip="{l:Tr MyApps_RenameProfile}" AutomationProperties.Name="{l:Tr MyApps_RenameProfile}">
-                        <TextBlock Text="{StaticResource Icon.Edit}" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
+                        <TextBlock Text="{StaticResource Icon.Rename}" FontFamily="{StaticResource Font.Icons}" FontSize="17" />
                     </Button>
-                    <Button Style="{StaticResource Button.Icon}" Command="{Binding ImportProfileCommand}"
+                    <Button Style="{StaticResource Button.ToolIcon}" Command="{Binding ImportProfileCommand}"
                             ToolTip="{l:Tr MyApps_ImportProfile}" AutomationProperties.Name="{l:Tr MyApps_ImportProfile}">
-                        <TextBlock Text="{StaticResource Icon.Folder}" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
+                        <TextBlock Text="{StaticResource Icon.Import}" FontFamily="{StaticResource Font.Icons}" FontSize="17" />
                     </Button>
-                    <Button Style="{StaticResource Button.Icon}" Command="{Binding ExportProfileCommand}"
+                    <Button Style="{StaticResource Button.ToolIcon}" Command="{Binding ExportProfileCommand}"
                             ToolTip="{l:Tr MyApps_ExportProfile}" AutomationProperties.Name="{l:Tr MyApps_ExportProfile}">
-                        <TextBlock Text="{StaticResource Icon.Save}" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
+                        <TextBlock Text="{StaticResource Icon.Export}" FontFamily="{StaticResource Font.Icons}" FontSize="17" />
                     </Button>
-                    <Button Style="{StaticResource Button.Icon}" Command="{Binding DeleteProfileCommand}"
-                            Foreground="{DynamicResource Brush.Danger}" ToolTip="{l:Tr MyApps_DeleteProfile}"
+                    <Button Style="{StaticResource Button.ToolIcon}" Command="{Binding DeleteProfileCommand}"
+                            ToolTip="{l:Tr MyApps_DeleteProfile}"
                             AutomationProperties.Name="{l:Tr MyApps_DeleteProfile}">
-                        <TextBlock Text="{StaticResource Icon.Delete}" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
+                        <TextBlock Text="{StaticResource Icon.Delete}" FontFamily="{StaticResource Font.Icons}" FontSize="17"
+                                   Foreground="{DynamicResource Brush.Danger}" />
                     </Button>
                 </StackPanel>
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">

@@ -8,21 +8,15 @@ using CtrlZ.Core.Logging;
 namespace CtrlZ.Core.Safety;
 
 /// <summary>
-/// Local, per-user state for the readiness checklist: which items the user marked handled
-/// or ignored, and which drifted apps they never want to see again. Stored next to the
-/// other app state, never uploaded anywhere.
+/// Local, per-user state for the Ready to wipe page: which folders were copied, and which
+/// drifted apps the user never wants to see again. Stored next to the other app state, never
+/// uploaded anywhere.
 /// </summary>
 public sealed class SafetyState
 {
     public const int CurrentSchemaVersion = 1;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
-
-    /// <summary>Check ids the user marked as handled.</summary>
-    public List<string> HandledChecks { get; set; } = [];
-
-    /// <summary>Check ids the user chose to ignore.</summary>
-    public List<string> IgnoredChecks { get; set; } = [];
 
     /// <summary>Stable keys of drifted apps the user chose to ignore permanently.</summary>
     public List<string> IgnoredDriftKeys { get; set; } = [];
@@ -64,8 +58,6 @@ public sealed class SafetyStateStore
                     var json = File.ReadAllText(_path);
                     _cached = JsonSerializer.Deserialize<SafetyState>(json, JsonDefaults.Profile) ?? new SafetyState();
                     // A hand-edited "null" list must not break the page that reads it.
-                    _cached.HandledChecks ??= [];
-                    _cached.IgnoredChecks ??= [];
                     _cached.IgnoredDriftKeys ??= [];
                     _cached.FolderCopies ??= [];
                     return _cached;

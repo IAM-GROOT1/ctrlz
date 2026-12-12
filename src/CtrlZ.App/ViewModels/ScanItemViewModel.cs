@@ -4,12 +4,17 @@
 using CtrlZ.App.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CtrlZ.Core.Models;
+using CtrlZ.Core.Uninstall;
 
 namespace CtrlZ.App.ViewModels;
 
 public sealed partial class ScanItemViewModel : ObservableObject
 {
     private bool _isSelected;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowUninstall))]
+    private bool _isUninstalling;
 
     public ScanItemViewModel(ScannedApp app)
     {
@@ -31,6 +36,10 @@ public sealed partial class ScanItemViewModel : ObservableObject
     public bool IsMatched => App.IsMatched;
     public bool IsWeak => App.MatchKind == WingetMatchKind.Weak;
     public bool HasSource => App.HasSource;
+
+    /// <summary>False for apps Windows may not remove, and for CTRL+Z itself.</summary>
+    public bool ShowUninstall => !IsUninstalling && AppUninstaller.IsOffered(App);
+    public string UninstallName => Loc.Format("Scan_UninstallName", Name);
     public bool NeedsReview => !IsMatched || IsWeak;
 
     public string Meta => string.Join(" · ", new[] { App.Publisher, App.Version }

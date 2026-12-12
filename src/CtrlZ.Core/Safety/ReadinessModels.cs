@@ -12,8 +12,7 @@ public enum ReadinessStatus
 }
 
 /// <summary>
-/// One row of the "Ready to wipe?" report. The scanner produces these; handled/ignored
-/// flags are applied by the caller from <see cref="SafetyState"/> so the scan stays pure.
+/// One row of the "Ready to wipe?" report. The scanner produces these.
 /// </summary>
 public sealed record ReadinessCheck
 {
