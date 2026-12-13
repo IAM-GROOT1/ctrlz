@@ -286,10 +286,15 @@ public class WingetCatalogTests
     [InlineData("EnableAppInstaller", true, true)]
     [InlineData("EnableWindowsPackageManagerCommandLineInterfaces", true, true)]
     [InlineData("EnableDefaultSource", false, true)]
-    public void An_administrators_winget_policy_is_seen_even_without_winget(string? turnedOff, bool winget, bool catalog)
+    public async Task An_administrators_winget_policy_is_seen_even_without_winget(string? turnedOff, bool winget, bool catalog)
     {
         var cli = new CtrlZ.Core.Services.WingetCli(new CtrlZ.Core.Infrastructure.ProcessRunner(), TestFactory.Log) { ReadPolicy = name => name == turnedOff ? 0 : null };
         Assert.Equal(winget, cli.IsBlockedByPolicy);
+        if (winget)
+        {
+            Assert.False(await cli.IsAvailableAsync());
+        }
+
         Assert.Equal(catalog, cli.IsCatalogBlockedByPolicy);
     }
 

@@ -71,6 +71,12 @@ public sealed class WingetCli
 
     public async Task<string?> EnsureDiscoveredAsync(CancellationToken cancellationToken = default)
     {
+        // Under this policy winget still answers "--version" and refuses everything else.
+        if (IsBlockedByPolicy)
+        {
+            return null;
+        }
+
         if (_executable is not null)
         {
             return _executable;

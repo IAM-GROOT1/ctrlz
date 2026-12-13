@@ -406,7 +406,7 @@ public sealed class FolderCopier
                         var part = Path.Combine(to, PartName);
                         RemovePart(part);
                         FileCopyWithProgress.Copy(entry.FullName, part, tally.Within, cancellationToken);
-                        // On a USB drive the copy is a normal file; on an NTFS one it stays encrypted.
+                        // Windows keeps the encryption on NTFS and FAT32 drives, but not on every drive.
                         var wasEncrypted = (attributes & FileAttributes.Encrypted) != 0;
                         var staysEncrypted = wasEncrypted && (File.GetAttributes(part) & FileAttributes.Encrypted) != 0;
                         File.Move(part, destination);

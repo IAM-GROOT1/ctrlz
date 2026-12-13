@@ -60,6 +60,8 @@ function To-Front {
         $front = FrontProcess
         if ($front -and $front.Id -eq $p.Id) { return $true }
         Note "  in front of the app: $($front.ProcessName) '$(Front)'"
+        # Who opened it: proof that it was not CTRL+Z.
+        Get-CimInstance Win32_Process -Filter "Name='wsl.exe'" | ForEach-Object { $parent = Get-CimInstance Win32_Process -Filter "ProcessId=$($_.ParentProcessId)"; Note "  wsl was opened by: $($parent.Name) ($($_.CommandLine))"; if ($parent.ProcessId -eq $p.Id) { Check $false 'CTRL+Z does not open a WSL window' } }
         Get-Process | Where-Object ProcessName -match $covers | Stop-Process -Force -ErrorAction SilentlyContinue
         $null = [Native.U]::ShowWindow($p.MainWindowHandle, 6); $null = [Native.U]::ShowWindow($p.MainWindowHandle, 9); Start-Sleep 1
     }
@@ -70,7 +72,7 @@ function Keys($keys) { if (-not (To-Front)) { Check $false 'the app can be broug
 function Answer-Uninstaller {
     foreach ($window in $uia::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) {
         $name = (Get-Process -Id $window.Current.ProcessId -ErrorAction SilentlyContinue).ProcessName
-        if ($name -notmatch '^(_?unins|Un_|Au_|msiexec|uninstall)') { continue }
+        if ($window.Current.ProcessId -in $p.Id, $PID -or $name -match '^(explorer|WindowsTerminal|conhost|pwsh|powershell|cmd|wsl|msedge|ApplicationFrameHost|SystemSettings|ShellHost|ShellExperienceHost|TextInputHost|Widgets)$|' + $covers) { continue }
         $button = All $window $types::Button | Where-Object { $_.Current.IsEnabled -and ($_.Current.Name -replace '&') -match '^(Yes|Uninstall|Next( >)?|OK|Close|Finish|Remove)$' -and $_.Current.AutomationId -notin 'Close' } | Select-Object -First 1
         if ($button) { try { $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); return "$name '$($window.Current.Name)': $($button.Current.Name)" } catch { } }
     }
@@ -152,7 +154,7 @@ try {
     $disk = Join-Path $env:RUNNER_TEMP 'e2e-usb.vhdx'
     "create vdisk file=`"$disk`" maximum=12000 type=expandable", "select vdisk file=`"$disk`"", 'attach vdisk', 'create partition primary', 'format fs=fat32 quick label=E2EUSB', 'assign letter=U' | Set-Content "$env:RUNNER_TEMP\usb.txt"
     Note "  $((diskpart.exe /s "$env:RUNNER_TEMP\usb.txt" | Select-Object -Last 2) -join ' ')"
-    subst.exe V: $env:RUNNER_TEMP
+    $null = New-Item -ItemType Directory -Force 'C:\e2e-letter'; subst.exe V: 'C:\e2e-letter'
     if (-not (Test-Path 'U:\')) { Check $false 'the test drive could not be made' }
     else {
         Start-App; Keys '^7'; $null = Wait-For { Button $win 'Next' } 60; Start-Sleep 3
@@ -167,7 +169,7 @@ try {
         $null = Wait-For { (Texts $win) -match 'Some files were not copied|Finished, but|Your folders are copied|broke off' } 120; $texts = Texts $win; Shot 'copy-done'
         Note "  result: $($texts.Substring([Math]::Max(0, $texts.IndexOf('Copied '))))".Substring(0, 400)
         Check ($texts -match 'over 4 GB[^|]*: 1') 'the file that is too large is named'
-        Check ((-not $encrypted) -or $texts -match 'readable by anyone') 'the page says encrypted files are readable in the copy'
+        Check ((-not $encrypted) -or $texts -match 'readable by anyone|Files encrypted by Windows: 1') 'the page says what happened to the encrypted file'
         Check ($texts -match 'Links to other places[^|]*: 1') 'the link is named'
         $copy = Get-ChildItem 'U:\' -Directory -Filter 'CTRL+Z folders*' | Select-Object -First 1
         Check ((Get-Content "$($copy.FullName)\Desktop\e2e note.txt" -ErrorAction SilentlyContinue) -eq 'keep me') 'the note is in the copy'
@@ -179,7 +181,9 @@ try {
         $pressed = [powershell]::Create()
         # The folder window blocks the button press, so the press runs on its own thread.
         $null = $pressed.AddScript({ param($b) $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }).AddArgument((Button $win 'Already reinstalled*')); $null = $pressed.BeginInvoke()
-        Start-Sleep 4; [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot 'back-pick'; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
+        Start-Sleep 4; [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot 'back-pick'
+        # The first press opens the folder in the window, the second one chooses it.
+        foreach ($try in 1..4) { $select = All $uia::RootElement $types::Window | ForEach-Object { Button $_ 'Select Folder' } | Select-Object -First 1; if (-not $select) { break }; try { $select.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { }; Start-Sleep 3 }
         $dialog = Wait-For { $d = Dialog; if ($d -and (Button $d 'Put back')) { $d } } 15; Note "  asks: $(if ($dialog) { Texts $dialog })"; if ($dialog) { $null = Press $dialog 'Put back' }
         $null = Wait-For { (Texts $win) -match 'Put back \d+ files' } 60; Shot 'back-done'
         Check ((Get-Content "$desktop\e2e note.txt" -ErrorAction SilentlyContinue) -eq 'keep me') 'the note is back'
@@ -228,6 +232,7 @@ try {
         if ($step) {
             if ($step -ne $last) { Note "  $step"; $last = $step; Shot "uninstall-$(($step -split ' ')[0])" }
             $answer = Answer-Uninstaller; if ($answer) { Note "    pressed $answer" }
+            elseif ((FrontProcess).Id -ne $p.Id) { Note "    nothing to press, in front: $((FrontProcess).ProcessName) '$(Front)'" }
         }
         Start-Sleep 2
     }
@@ -241,6 +246,8 @@ try {
     else {
         $word = ($store.Name -split '\.')[-1] -replace '^Windows|^Microsoft|Collection$', ''
         Note "  $($store.Name), looking for '$word'"
+        $search = All $win $types::Edit | Select-Object -First 1
+        $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(($word -creplace '(?<=[a-z])(?=[A-Z])', ' ')); Start-Sleep 2
         $names = All $win $types::Button | Where-Object { $_.Current.Name -like 'Uninstall *' } | ForEach-Object { $_.Current.Name }
         Note "  rows: $($names -join ' / ')"
         $button = Wait-For { All $win $types::Button | Where-Object { ($_.Current.Name -replace ' ') -like "Uninstall*$word*" } | Select-Object -First 1 } 10

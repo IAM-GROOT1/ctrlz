@@ -63,8 +63,18 @@ public static class BrowserRegistryLookup
     public static RegistryBrowserInfo? Match(IReadOnlyList<RegistryBrowserInfo> entries, BrowserAppDefinition definition)
     {
         return entries.FirstOrDefault(entry =>
-            definition.RegistryNamePatterns.Any(pattern =>
-                entry.DisplayName.Contains(pattern, StringComparison.OrdinalIgnoreCase)));
+            definition.RegistryNamePatterns.Any(pattern => Names(entry.DisplayName, pattern)));
+    }
+
+    /// <summary>
+    /// Whole words only: "Arc" is not in "Firefox (AArch64)" or "Search", nor "Zen" in "Ryzen". The very
+    /// short names must also come first, so "Intel Arc Control" is not a browser.
+    /// </summary>
+    private static bool Names(string displayName, string pattern)
+    {
+        const int VeryShort = 3;
+        var before = pattern.Length <= VeryShort ? @"^" : @"(?<![\p{L}\p{Nd}])";
+        return Regex.IsMatch(displayName, before + Regex.Escape(pattern) + @"(?![\p{L}\p{Nd}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
     private static string? NormalizeExecutable(string? value)

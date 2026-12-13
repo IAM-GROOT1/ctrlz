@@ -15,7 +15,7 @@ internal static class FileCopyWithProgress
 {
     private const uint FailIfExists = 0x00000001;
 
-    /// <summary>A file encrypted by Windows can go to a USB drive, which then holds it readable.</summary>
+    /// <summary>A file encrypted by Windows can also go to a drive that cannot keep the encryption.</summary>
     private const uint AllowDecrypted = 0x00000008;
     private const uint ProgressContinue = 0;
     private const uint ProgressCancel = 1;

@@ -337,8 +337,8 @@ sizes), choose another drive, and copy. It shows the progress per folder, names 
 not be copied, and can be stopped at any time. After the reinstall, the same page puts the files
 back; a file that is already there is never replaced. Cloud files that are not downloaded, links to
 other folders and files too large for the drive's format are left out and counted. Files encrypted
-by Windows become normal files on a drive that does not support encryption, such as most USB sticks;
-on other drives they stay encrypted and need your key to open. CTRL+Z warns when the drive you pick
+by Windows usually stay encrypted in the copy and need your key to open; where the drive cannot keep
+the encryption they become normal files. The page says which of the two happened. CTRL+Z warns when the drive you pick
 is on the same disk as Windows, or is virtual, shared or cloud storage.
 
 Below the steps it lists what else goes: game launchers and their save folders, developer material
