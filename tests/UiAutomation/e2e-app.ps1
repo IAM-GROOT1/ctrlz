@@ -182,8 +182,9 @@ try {
         # The folder window blocks the button press, so the press runs on its own thread.
         $null = $pressed.AddScript({ param($b) $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }).AddArgument((Button $win 'Already reinstalled*')); $null = $pressed.BeginInvoke()
         Start-Sleep 4; [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot 'back-pick'
-        # The first press opens the folder in the window, the second one chooses it.
-        foreach ($try in 1..4) { $select = All $uia::RootElement $types::Window | ForEach-Object { Button $_ 'Select Folder' } | Select-Object -First 1; if (-not $select) { break }; try { $select.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { }; Start-Sleep 3 }
+        # With the whole path typed, "Select Folder" (the next field) chooses it. Enter would only open it.
+        [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
+        if ((Front) -like 'Choose the CTRL+Z folder*') { Note "  the folder window is still open"; Shot 'back-pick-2'; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3 }
         $dialog = Wait-For { $d = Dialog; if ($d -and (Button $d 'Put back')) { $d } } 15; Note "  asks: $(if ($dialog) { Texts $dialog })"; if ($dialog) { $null = Press $dialog 'Put back' }
         $null = Wait-For { (Texts $win) -match 'Put back \d+ files' } 60; Shot 'back-done'
         Check ((Get-Content "$desktop\e2e note.txt" -ErrorAction SilentlyContinue) -eq 'keep me') 'the note is back'
@@ -231,8 +232,17 @@ try {
         $step = if ($texts -match '\d+ of \d+ \S+ Waiting for [^|]*') { $Matches[0] } else { '' }
         if ($step) {
             if ($step -ne $last) { Note "  $step"; $last = $step; Shot "uninstall-$(($step -split ' ')[0])" }
-            $answer = Answer-Uninstaller; if ($answer) { Note "    pressed $answer" }
-            elseif ((FrontProcess).Id -ne $p.Id) { Note "    nothing to press, in front: $((FrontProcess).ProcessName) '$(Front)'" }
+            $answer = Answer-Uninstaller
+            if ($answer) { Note "    pressed $answer" }
+            else {
+                # UI Automation does not always see the uninstallers' own windows; the keyboard reaches them.
+                $front = FrontProcess; $title = Front
+                if ($front -and $front.Id -ne $p.Id -and $front.ProcessName -notmatch '^(explorer|WindowsTerminal|pwsh|powershell)$|' + $covers) {
+                    Note "    keys to $($front.ProcessName) '$title'"
+                    [System.Windows.Forms.SendKeys]::SendWait($(if ($title -match 'CPU-Z|Installer') { '%y' } else { '{ENTER}' })); Start-Sleep 1
+                    if ($title -match 'CPU-Z') { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') }
+                }
+            }
         }
         Start-Sleep 2
     }
@@ -253,7 +263,7 @@ try {
         $button = Wait-For { All $win $types::Button | Where-Object { ($_.Current.Name -replace ' ') -like "Uninstall*$word*" } | Select-Object -First 1 } 10
         if (-not $button) { Note '  it is not in the visible rows' }
         else {
-            $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); $dialog = Wait-For { Dialog } 15; Note "  asks: $(Texts $dialog)"; $null = Press $dialog 'Uninstall'
+            try { $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { Note "  the button could not be pressed: $($_.Exception.Message)" }; $dialog = Wait-For { Dialog } 15; Note "  asks: $(Texts $dialog)"; $null = Press $dialog 'Uninstall'
             $null = Wait-For { -not (Get-AppxPackage $store.Name) } 90; Start-Sleep 3; Shot 'store-result'
             Check (-not (Get-AppxPackage $store.Name)) "$($store.Name) is removed"
         }
