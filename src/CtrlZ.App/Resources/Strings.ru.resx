@@ -3679,4 +3679,58 @@
   <data name="Settings_InstallLanguageNote" xml:space="preserve">
     <value>Приложения, у которых есть установщик на этом языке, получат его; остальные установятся на языке по умолчанию, обычно английском. Firefox и Thunderbird получат свой пакет для этого языка. Уже установленные приложения не меняются.</value>
   </data>
+  <data name="ScanItem_ManagerChosen" xml:space="preserve">
+    <value>Выбрано вами: {0} {1}</value>
+  </data>
+  <data name="SourceFinder_ScoopApp" xml:space="preserve">
+    <value>Приложение Scoop (main/имя или extras/имя)</value>
+  </data>
+  <data name="SourceFinder_ChocolateyPackage" xml:space="preserve">
+    <value>Идентификатор пакета Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchScoop" xml:space="preserve">
+    <value>Поиск в Scoop</value>
+  </data>
+  <data name="SourceFinder_SearchChocolatey" xml:space="preserve">
+    <value>Поиск в Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchingScoop" xml:space="preserve">
+    <value>Поиск в Scoop…</value>
+  </data>
+  <data name="SourceFinder_SearchingChocolatey" xml:space="preserve">
+    <value>Поиск в Chocolatey…</value>
+  </data>
+  <data name="SourceFinder_NoScoopResults" xml:space="preserve">
+    <value>Приложений Scoop с таким именем нет. Попробуйте имя короче или введите ниже main/имя или extras/имя.</value>
+  </data>
+  <data name="SourceFinder_NoChocolateyResults" xml:space="preserve">
+    <value>Пакетов Chocolatey с таким именем нет. Попробуйте имя короче или введите ниже идентификатор пакета.</value>
+  </data>
+  <data name="SourceFinder_ManagerResults" xml:space="preserve">
+    <value>Найдено: {0}. Выберите то, что соответствует этому приложению.</value>
+  </data>
+  <data name="SourceFinder_BadScoopId" xml:space="preserve">
+    <value>Введите main/имя или extras/имя, например extras/obs-studio.</value>
+  </data>
+  <data name="SourceFinder_BadChocolateyId" xml:space="preserve">
+    <value>Введите идентификатор пакета Chocolatey, например vlc.</value>
+  </data>
+  <data name="SourceFinder_ScoopNote" xml:space="preserve">
+    <value>Scoop установлен, поэтому установку выполнит Scoop.</value>
+  </data>
+  <data name="SourceFinder_ScoopNoteMissing" xml:space="preserve">
+    <value>Scoop не установлен. CTRL+Z всё равно может установить приложения из одного переносимого файла с SHA-256; для остальных нужен Scoop с scoop.sh.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNote" xml:space="preserve">
+    <value>Chocolatey установлен. Ему нужны права администратора, поэтому Windows запросит разрешение.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNoteMissing" xml:space="preserve">
+    <value>Chocolatey не установлен. Приложения из него установятся, когда вы установите Chocolatey с chocolatey.org.</value>
+  </data>
+  <data name="SourceFinder_TabScoop" xml:space="preserve">
+    <value>Scoop</value>
+  </data>
+  <data name="SourceFinder_TabChocolatey" xml:space="preserve">
+    <value>Chocolatey</value>
+  </data>
 </root>

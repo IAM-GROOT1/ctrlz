@@ -349,6 +349,8 @@ public sealed class AppState : ObservableObject
             AppSource.GitHub => $"github:{app.GitHubRepo?.Trim().ToLowerInvariant()}:{app.GitHubAsset?.Trim().ToLowerInvariant()}",
             AppSource.DirectUrl => $"url:{app.DownloadUrl?.Trim().ToLowerInvariant()}",
             AppSource.LocalFile => $"file:{app.LocalPath?.Trim().ToLowerInvariant()}",
+            AppSource.Scoop => $"scoop:{app.PackageId?.Trim().ToLowerInvariant()}",
+            AppSource.Chocolatey => $"choco:{app.PackageId?.Trim().ToLowerInvariant()}",
             _ => $"name:{app.Name.Trim().ToLowerInvariant()}:{app.Source}"
         };
     }

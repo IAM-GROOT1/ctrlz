@@ -1516,4 +1516,103 @@
   <data name="InstallLanguage_NoInstallerInLanguage" xml:space="preserve">
     <value>Diese App hat kein Installationsprogramm in {0}; die Standardsprache wird installiert.</value>
   </data>
+  <data name="Scoop_BadId" xml:space="preserve">
+    <value>„{0}“ ist keine Scoop-App. Verwenden Sie main/Name oder extras/Name.</value>
+  </data>
+  <data name="Scoop_ReadingManifest" xml:space="preserve">
+    <value>Scoop-Manifest wird gelesen…</value>
+  </data>
+  <data name="Scoop_ManifestFailed" xml:space="preserve">
+    <value>Das Scoop-Manifest für {0} konnte nicht gelesen werden: {1}</value>
+  </data>
+  <data name="Scoop_NeedsScoop" xml:space="preserve">
+    <value>{0} lässt sich nur mit Scoop installieren. Installieren Sie Scoop von scoop.sh und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Scoop_InstallingWithoutScoop" xml:space="preserve">
+    <value>Scoop ist nicht installiert, daher installiert CTRL+Z {0} {1} selbst von {2}.</value>
+  </data>
+  <data name="Scoop_Downloading" xml:space="preserve">
+    <value>Wird heruntergeladen…</value>
+  </data>
+  <data name="Scoop_HashMismatch" xml:space="preserve">
+    <value>Der Download für {0} passt nicht zum SHA-256 im Scoop-Manifest und wurde nicht installiert.</value>
+  </data>
+  <data name="Scoop_DownloadFailed" xml:space="preserve">
+    <value>Der Download ist fehlgeschlagen: {0}</value>
+  </data>
+  <data name="Scoop_Installing" xml:space="preserve">
+    <value>Wird mit Scoop installiert…</value>
+  </data>
+  <data name="Scoop_Installed" xml:space="preserve">
+    <value>Mit Scoop installiert.</value>
+  </data>
+  <data name="Scoop_TimedOut" xml:space="preserve">
+    <value>Scoop hat zu lange gebraucht und wurde beendet.</value>
+  </data>
+  <data name="Scoop_Failed" xml:space="preserve">
+    <value>Scoop konnte es nicht installieren: {0}</value>
+  </data>
+  <data name="Chocolatey_BadId" xml:space="preserve">
+    <value>„{0}“ ist keine Chocolatey-Paket-ID.</value>
+  </data>
+  <data name="Chocolatey_NotInstalled" xml:space="preserve">
+    <value>{0} stammt aus Chocolatey, das nicht installiert ist. Installieren Sie Chocolatey von chocolatey.org und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Chocolatey_Installing" xml:space="preserve">
+    <value>Wird mit Chocolatey installiert…</value>
+  </data>
+  <data name="Chocolatey_TimedOut" xml:space="preserve">
+    <value>Chocolatey hat zu lange gebraucht und wurde beendet.</value>
+  </data>
+  <data name="Chocolatey_AsksPermission" xml:space="preserve">
+    <value>Chocolatey braucht Administratorrechte, daher fragt Windows nach. Die Ausgabe steht im Chocolatey-eigenen Protokoll.</value>
+  </data>
+  <data name="Chocolatey_PermissionRefused" xml:space="preserve">
+    <value>Die Windows-Berechtigungsabfrage wurde abgelehnt, daher lief Chocolatey nicht.</value>
+  </data>
+  <data name="Chocolatey_Installed" xml:space="preserve">
+    <value>Mit Chocolatey installiert.</value>
+  </data>
+  <data name="Chocolatey_Restart" xml:space="preserve">
+    <value>Mit Chocolatey installiert. Starten Sie Windows neu, um abzuschließen.</value>
+  </data>
+  <data name="Chocolatey_Failed" xml:space="preserve">
+    <value>Chocolatey konnte es nicht installieren (Exitcode {0}).</value>
+  </data>
+  <data name="InstallPlanner_Scoop" xml:space="preserve">
+    <value>Scoop {0}</value>
+  </data>
+  <data name="InstallPlanner_ScoopNote" xml:space="preserve">
+    <value>Mit Scoop installiert Scoop es für diesen Benutzer. Ohne Scoop installiert CTRL+Z es selbst, wenn es eine einzelne portable Datei mit SHA-256 ist.</value>
+  </data>
+  <data name="InstallPlanner_ScoopBadId" xml:space="preserve">
+    <value>Keine Scoop-App eingetragen. Verwenden Sie main/Name oder extras/Name.</value>
+  </data>
+  <data name="InstallPlanner_Chocolatey" xml:space="preserve">
+    <value>Chocolatey {0}</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyNote" xml:space="preserve">
+    <value>Benötigt Chocolatey. Es läuft mit Administratorrechten, daher fragt Windows nach.</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyBadId" xml:space="preserve">
+    <value>Keine gültige Chocolatey-Paket-ID eingetragen.</value>
+  </data>
+  <data name="DryRunRunner_ScoopReady" xml:space="preserve">
+    <value>Scoop hat Version {0}.</value>
+  </data>
+  <data name="DryRunRunner_ScoopWithout" xml:space="preserve">
+    <value>Version {0}. Scoop ist nicht installiert; CTRL+Z installiert es selbst und prüft das SHA-256.</value>
+  </data>
+  <data name="DryRunRunner_ScoopNeeded" xml:space="preserve">
+    <value>Version {0}. Diese App benötigt Scoop, das nicht installiert ist.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyMissing" xml:space="preserve">
+    <value>Im Chocolatey-Repository gibt es kein Paket {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyReady" xml:space="preserve">
+    <value>Chocolatey hat Version {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
+    <value>Version {0}. Chocolatey ist nicht installiert, daher kann diese App noch nicht installiert werden.</value>
+  </data>
 </root>

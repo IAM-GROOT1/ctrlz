@@ -12,7 +12,13 @@ public enum AppSource
     MicrosoftStore,
     GitHub,
     DirectUrl,
-    LocalFile
+    LocalFile,
+
+    /// <summary>An app in Scoop's main or extras bucket; PackageId is "bucket/name".</summary>
+    Scoop,
+
+    /// <summary>A package in the Chocolatey community repository; PackageId is its id.</summary>
+    Chocolatey
 }
 
 /// <summary>
@@ -110,6 +116,8 @@ public static class CategoryNames
         AppSource.GitHub => "GitHub",
         AppSource.DirectUrl => CoreText.Get("Source_DirectLink"),
         AppSource.LocalFile => CoreText.Get("Source_LocalFile"),
+        AppSource.Scoop => "Scoop",
+        AppSource.Chocolatey => "Chocolatey",
         _ => source.ToString()
     };
 

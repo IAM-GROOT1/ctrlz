@@ -3718,4 +3718,58 @@
   <data name="Settings_InstallLanguageNote" xml:space="preserve">
     <value>تحصل التطبيقات التي توفر مثبّتاً بهذه اللغة عليه؛ وتُثبَّت البقية بلغتها الافتراضية، وهي الإنجليزية عادةً. يحصل Firefox وThunderbird على حزمتهما لهذه اللغة. لا تتغير التطبيقات المثبتة مسبقاً.</value>
   </data>
+  <data name="ScanItem_ManagerChosen" xml:space="preserve">
+    <value>اخترته أنت: {0} {1}</value>
+  </data>
+  <data name="SourceFinder_ScoopApp" xml:space="preserve">
+    <value>تطبيق Scoop (main/الاسم أو extras/الاسم)</value>
+  </data>
+  <data name="SourceFinder_ChocolateyPackage" xml:space="preserve">
+    <value>معرّف حزمة Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchScoop" xml:space="preserve">
+    <value>البحث في Scoop</value>
+  </data>
+  <data name="SourceFinder_SearchChocolatey" xml:space="preserve">
+    <value>البحث في Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchingScoop" xml:space="preserve">
+    <value>جارٍ البحث في Scoop…</value>
+  </data>
+  <data name="SourceFinder_SearchingChocolatey" xml:space="preserve">
+    <value>جارٍ البحث في Chocolatey…</value>
+  </data>
+  <data name="SourceFinder_NoScoopResults" xml:space="preserve">
+    <value>لا توجد تطبيقات Scoop بهذا الاسم. جرّب اسمًا أقصر، أو اكتب main/الاسم أو extras/الاسم أدناه.</value>
+  </data>
+  <data name="SourceFinder_NoChocolateyResults" xml:space="preserve">
+    <value>لا توجد حزم Chocolatey بهذا الاسم. جرّب اسمًا أقصر، أو اكتب معرّف الحزمة أدناه.</value>
+  </data>
+  <data name="SourceFinder_ManagerResults" xml:space="preserve">
+    <value>تم العثور على: {0}. اختر ما يطابق هذا التطبيق.</value>
+  </data>
+  <data name="SourceFinder_BadScoopId" xml:space="preserve">
+    <value>اكتب main/الاسم أو extras/الاسم، مثل extras/obs-studio.</value>
+  </data>
+  <data name="SourceFinder_BadChocolateyId" xml:space="preserve">
+    <value>اكتب معرّف حزمة Chocolatey، مثل vlc.</value>
+  </data>
+  <data name="SourceFinder_ScoopNote" xml:space="preserve">
+    <value>Scoop مثبّت، لذا سيثبّته Scoop لك.</value>
+  </data>
+  <data name="SourceFinder_ScoopNoteMissing" xml:space="preserve">
+    <value>Scoop غير مثبّت. لا يزال CTRL+Z قادرًا على تثبيت التطبيقات التي هي ملف محمول واحد له SHA-256؛ أما غيرها فتحتاج إلى Scoop من scoop.sh.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNote" xml:space="preserve">
+    <value>Chocolatey مثبّت. يحتاج إلى صلاحيات المسؤول، لذا سيطلب Windows الإذن.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNoteMissing" xml:space="preserve">
+    <value>Chocolatey غير مثبّت. ستُثبَّت تطبيقاته بعد تثبيت Chocolatey من chocolatey.org.</value>
+  </data>
+  <data name="SourceFinder_TabScoop" xml:space="preserve">
+    <value>Scoop</value>
+  </data>
+  <data name="SourceFinder_TabChocolatey" xml:space="preserve">
+    <value>Chocolatey</value>
+  </data>
 </root>

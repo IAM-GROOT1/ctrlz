@@ -51,8 +51,11 @@
                     <StackPanel Orientation="Horizontal">
                         <ToggleButton x:Name="WingetTab" Content="{l:Tr SourceFinder_TabWinget}" Style="{StaticResource Toggle.Pill}" Click="WingetTab_Click" />
                         <ToggleButton x:Name="GitHubTab" Content="{l:Tr SourceFinder_TabGitHub}" Style="{StaticResource Toggle.Pill}" Click="GitHubTab_Click" />
+                        <ToggleButton x:Name="ScoopTab" Content="{l:Tr SourceFinder_TabScoop}" Style="{StaticResource Toggle.Pill}" Click="ScoopTab_Click" />
+                        <ToggleButton x:Name="ChocolateyTab" Content="{l:Tr SourceFinder_TabChocolatey}" Style="{StaticResource Toggle.Pill}" Click="ChocolateyTab_Click" />
                     </StackPanel>
                 </Border>
+                <TextBlock x:Name="ManagerNote" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

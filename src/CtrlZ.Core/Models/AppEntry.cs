@@ -122,6 +122,8 @@ public sealed class AppEntry
         AppSource.GitHub => $"{GitHubRepo} · " + CoreText.Get("AppEntry_LatestRelease") + $"{(string.IsNullOrWhiteSpace(GitHubAsset) ? string.Empty : " · " + GitHubAsset)}",
         AppSource.DirectUrl => DownloadUrl ?? CoreText.Get("AppEntry_MissingUrl"),
         AppSource.LocalFile => LocalPath ?? CoreText.Get("AppEntry_MissingFile"),
+        AppSource.Scoop => $"scoop install {PackageId}",
+        AppSource.Chocolatey => $"choco install {PackageId}",
         _ => CoreText.Get("AppEntry_UnknownSource")
     };
 }

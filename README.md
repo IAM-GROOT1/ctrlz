@@ -182,6 +182,11 @@ the fresh install) and opens the right page. Open it again with **Settings → W
   itself, checks Microsoft's signature on it, and checks the SHA-256 of each installer before it
   runs. Microsoft Store apps still need winget, and where an administrator turned winget off,
   CTRL+Z does not work around it.
+- **Scoop and Chocolatey.** **Find source** on the Scan page also searches Scoop's main and
+  extras buckets and the Chocolatey community repository. With Scoop installed, Scoop installs the
+  app. Without it, CTRL+Z installs the app itself when its manifest is one portable file with a
+  SHA-256 and no scripts, and asks for Scoop otherwise. Chocolatey apps need Chocolatey, which asks
+  for administrator rights; CTRL+Z never installs Scoop or Chocolatey for you.
 - winget bootstrap: if winget is missing, CTRL+Z downloads Microsoft App Installer; if it
   is old, it attempts an App Installer upgrade. If Microsoft's short link fails, the same bundle
   is fetched from Microsoft's own winget-cli releases.
@@ -570,6 +575,16 @@ Profiles are intentionally simple and diffable:
       "gitHubRepo": "obsidianmd/obsidian-releases",
       "gitHubAssetExtension": ".exe",
       "gitHubAssetKind": "installer"
+    },
+    {
+      "name": "OBS Studio",
+      "source": "scoop",
+      "packageId": "extras/obs-studio"
+    },
+    {
+      "name": "VLC",
+      "source": "chocolatey",
+      "packageId": "vlc"
     }
   ]
 }

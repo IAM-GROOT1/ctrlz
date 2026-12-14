@@ -201,7 +201,9 @@ public sealed partial class PreviewViewModel : ObservableObject
                 wingetAvailable: token => _services.Winget.IsAvailableAsync(token),
                 findInCatalog: _services.WingetCatalog.FindAsync)
             {
-                WingetBlocked = () => _services.Winget.IsCatalogBlockedByPolicy
+                WingetBlocked = () => _services.Winget.IsCatalogBlockedByPolicy,
+                FindScoop = _services.Scoop.ManifestAsync,
+                FindChocolatey = _services.Chocolatey.FindAsync
             };
 
             // The apps of this run: "Install now" runs apps that are not in the open profile.

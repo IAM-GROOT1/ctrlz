@@ -3601,4 +3601,58 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Settings_InstallLanguageNote" xml:space="preserve">
     <value>Las aplicaciones que ofrecen un instalador en este idioma lo reciben; las demás se instalan en su idioma predeterminado, normalmente inglés. Firefox y Thunderbird reciben su paquete para este idioma. Las aplicaciones ya instaladas no cambian.</value>
   </data>
+  <data name="ScanItem_ManagerChosen" xml:space="preserve">
+    <value>Elegido por usted: {0} {1}</value>
+  </data>
+  <data name="SourceFinder_ScoopApp" xml:space="preserve">
+    <value>Aplicación de Scoop (main/nombre o extras/nombre)</value>
+  </data>
+  <data name="SourceFinder_ChocolateyPackage" xml:space="preserve">
+    <value>Id del paquete de Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchScoop" xml:space="preserve">
+    <value>Buscar en Scoop</value>
+  </data>
+  <data name="SourceFinder_SearchChocolatey" xml:space="preserve">
+    <value>Buscar en Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchingScoop" xml:space="preserve">
+    <value>Buscando en Scoop…</value>
+  </data>
+  <data name="SourceFinder_SearchingChocolatey" xml:space="preserve">
+    <value>Buscando en Chocolatey…</value>
+  </data>
+  <data name="SourceFinder_NoScoopResults" xml:space="preserve">
+    <value>No hay aplicaciones de Scoop con ese nombre. Pruebe un nombre más corto o escriba main/nombre o extras/nombre abajo.</value>
+  </data>
+  <data name="SourceFinder_NoChocolateyResults" xml:space="preserve">
+    <value>No hay paquetes de Chocolatey con ese nombre. Pruebe un nombre más corto o escriba el id del paquete abajo.</value>
+  </data>
+  <data name="SourceFinder_ManagerResults" xml:space="preserve">
+    <value>Encontrados: {0}. Elija el que corresponde a esta aplicación.</value>
+  </data>
+  <data name="SourceFinder_BadScoopId" xml:space="preserve">
+    <value>Escriba main/nombre o extras/nombre, por ejemplo extras/obs-studio.</value>
+  </data>
+  <data name="SourceFinder_BadChocolateyId" xml:space="preserve">
+    <value>Escriba un id de paquete de Chocolatey, por ejemplo vlc.</value>
+  </data>
+  <data name="SourceFinder_ScoopNote" xml:space="preserve">
+    <value>Scoop está instalado, así que Scoop lo instalará.</value>
+  </data>
+  <data name="SourceFinder_ScoopNoteMissing" xml:space="preserve">
+    <value>Scoop no está instalado. CTRL+Z puede instalar igualmente las aplicaciones que son un solo archivo portátil con SHA-256; las demás necesitan Scoop desde scoop.sh.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNote" xml:space="preserve">
+    <value>Chocolatey está instalado. Necesita derechos de administrador, así que Windows pedirá permiso.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNoteMissing" xml:space="preserve">
+    <value>Chocolatey no está instalado. Sus aplicaciones se instalarán cuando instale Chocolatey desde chocolatey.org.</value>
+  </data>
+  <data name="SourceFinder_TabScoop" xml:space="preserve">
+    <value>Scoop</value>
+  </data>
+  <data name="SourceFinder_TabChocolatey" xml:space="preserve">
+    <value>Chocolatey</value>
+  </data>
 </root>

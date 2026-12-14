@@ -72,10 +72,10 @@
                               SelectionChanged="SourceBox_SelectionChanged" />
 
                     <StackPanel x:Name="WingetPanel" Margin="0,14,0,0">
-                        <TextBlock Text="{l:Tr AppEditor_WingetPackageId}" Style="{StaticResource Text.Label}" />
+                        <TextBlock x:Name="PackageIdLabel" Text="{l:Tr AppEditor_WingetPackageId}" Style="{StaticResource Text.Label}" />
                         <TextBox AutomationProperties.Name="{l:Tr AppEditor_WingetPackageId}" x:Name="PackageIdBox" FontFamily="{StaticResource Font.Mono}" FlowDirection="LeftToRight" />
-                        <TextBlock Text="{l:Tr AppEditor_UseTheExactIdFor}"
-                                   Style="{StaticResource Text.Caption}" Margin="0,5,0,0" />
+                        <TextBlock x:Name="PackageIdHint" Text="{l:Tr AppEditor_UseTheExactIdFor}"
+                                   Style="{StaticResource Text.Caption}" Margin="0,5,0,0" TextWrapping="Wrap" />
                     </StackPanel>
 
                     <StackPanel x:Name="DirectPanel" Margin="0,14,0,0" Visibility="Collapsed">
