@@ -33,7 +33,7 @@ sync, such as Helium and Zen.
 
 ## Topics
 
-| | |
+| Section | Topics |
 | --- | --- |
 | **Get started** | [Install](#install-from-the-built-artifacts) · [Removing CTRL+Z](#removing-ctrlz) · [On a fresh Windows install](#using-ctrlz-on-a-fresh-windows-install) |
 | **What it does** | [Rebuild apps](#rebuild-apps) · [Browser backup](#chromium-and-firefox-browser-backup) · [App updates](#app-updates) · [Everything else](#everything-else) |
@@ -927,8 +927,6 @@ The work is split into numbered sections, built one at a time and shipped as the
 
 See [ROADMAP.md](ROADMAP.md) for the detail behind each section.
 <!-- roadmap:end -->
-
-See [`ROADMAP.md`](ROADMAP.md) for the detail behind each section.
 
 [↑ Back to topics](#topics)
 
