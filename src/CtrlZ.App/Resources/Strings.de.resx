@@ -3592,4 +3592,13 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Scan_LeftoversMoved" xml:space="preserve">
     <value>Ordner in den Papierkorb verschoben: {0} von {1}.</value>
   </data>
+  <data name="Settings_InstallLanguage" xml:space="preserve">
+    <value>Apps installieren auf</value>
+  </data>
+  <data name="Settings_InstallLanguageWindows" xml:space="preserve">
+    <value>Wie Windows ({0})</value>
+  </data>
+  <data name="Settings_InstallLanguageNote" xml:space="preserve">
+    <value>Apps mit einem Installationsprogramm in dieser Sprache erhalten es; die anderen werden in ihrer Standardsprache installiert, meist Englisch. Firefox und Thunderbird erhalten ihr Paket für diese Sprache. Bereits installierte Apps ändern sich nicht.</value>
+  </data>
 </root>

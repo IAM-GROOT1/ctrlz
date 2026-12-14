@@ -24,6 +24,7 @@ public sealed partial class WingetDirectInstaller
     private readonly GitHubSourceInstaller? _github;
     private readonly IAppLog _log;
     private readonly Func<string, string?> _websiteFor;
+    private readonly Func<string?> _language;
 
     /// <param name="websiteFor">The app's website by winget id (from CTRL+Z's app list), named when nothing else works.</param>
     public WingetDirectInstaller(
@@ -32,8 +33,10 @@ public sealed partial class WingetDirectInstaller
         FileInstallService files,
         IAppLog log,
         GitHubSourceInstaller? github = null,
-        Func<string, string?>? websiteFor = null)
+        Func<string, string?>? websiteFor = null,
+        Func<string?>? language = null)
     {
+        _language = language ?? (() => null);
         _catalog = catalog;
         _downloads = downloads;
         _files = files;
@@ -53,7 +56,12 @@ public sealed partial class WingetDirectInstaller
         WingetManifest? manifest;
         try
         {
-            manifest = await _catalog.FindAsync(app.PackageId, cancellationToken).ConfigureAwait(false);
+            // The app's package in the install language first, such as Mozilla.Firefox.de.
+            var culture = InstallLanguage.For(app.InstallLanguage, _language());
+            manifest = InstallLanguage.LanguagePackage(app.PackageId, culture) is { } localized
+                ? await _catalog.FindAsync(localized, cancellationToken).ConfigureAwait(false)
+                : null;
+            manifest ??= await _catalog.FindAsync(app.PackageId, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -70,7 +78,7 @@ public sealed partial class WingetDirectInstaller
             return InstallResult.NeedsAction(WebsiteHint(app, null, CoreText.Format("WingetDirect_NotInCatalog", app.PackageId)));
         }
 
-        var installer = manifest.Choose(asAdministrator: context.IsElevated);
+        var installer = manifest.Choose(culture: InstallLanguage.For(app.InstallLanguage, _language()), asAdministrator: context.IsElevated);
         if (installer is null)
         {
             return InstallResult.NeedsAction(WebsiteHint(app, manifest, WhyNone(manifest)));

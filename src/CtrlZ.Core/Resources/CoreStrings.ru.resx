@@ -1532,4 +1532,10 @@
   <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
     <value>Установщик этого приложения не работает от имени администратора. Запустите CTRL+Z без прав администратора и установите приложение снова.</value>
   </data>
+  <data name="InstallLanguage_NoLanguagePackage" xml:space="preserve">
+    <value>{0} нет в каталоге winget; вместо этого устанавливается {1}.</value>
+  </data>
+  <data name="InstallLanguage_NoInstallerInLanguage" xml:space="preserve">
+    <value>У этого приложения нет установщика на языке «{0}»; устанавливается язык по умолчанию.</value>
+  </data>
 </root>

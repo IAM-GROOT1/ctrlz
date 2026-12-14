@@ -3594,4 +3594,13 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Scan_LeftoversMoved" xml:space="preserve">
     <value>Folders moved to the Recycle Bin: {0} of {1}.</value>
   </data>
+  <data name="Settings_InstallLanguage" xml:space="preserve">
+    <value>Install apps in</value>
+  </data>
+  <data name="Settings_InstallLanguageWindows" xml:space="preserve">
+    <value>Same as Windows ({0})</value>
+  </data>
+  <data name="Settings_InstallLanguageNote" xml:space="preserve">
+    <value>Apps that offer an installer in this language get it; the others install in their default language, usually English. Firefox and Thunderbird get their package for this language. Apps that are already installed do not change.</value>
+  </data>
 </root>

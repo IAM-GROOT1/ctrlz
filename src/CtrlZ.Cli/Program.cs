@@ -38,7 +38,7 @@ var engine = new InstallEngine(
     new ISourceInstaller[]
     {
         new WingetSourceInstaller(winget, new WingetDirectInstaller(
-            wingetCatalog, downloads, fileInstaller, log, githubInstaller, new WinUtilCatalogService(paths, downloads, log).WebsiteLookup())),
+            wingetCatalog, downloads, fileInstaller, log, githubInstaller, new WinUtilCatalogService(paths, downloads, log).WebsiteLookup(), () => settings.InstallLanguage), () => settings.InstallLanguage),
         new DirectUrlSourceInstaller(downloads, fileInstaller),
         githubInstaller,
         new LocalFileSourceInstaller(fileInstaller)

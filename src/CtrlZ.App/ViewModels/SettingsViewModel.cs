@@ -105,6 +105,45 @@ public sealed partial class SettingsViewModel : PageViewModelBase
     /// <summary>"Windows default" and each language CTRL+Z ships.</summary>
     public IReadOnlyList<LanguageOption> Languages { get; } = AppLanguage.Options();
 
+    /// <summary>"Same as Windows" first, then each language by its own name.</summary>
+    public IReadOnlyList<LanguageOption> InstallLanguages { get; } = InstallLanguageOptions();
+
+    private LanguageOption? _selectedInstallLanguage;
+
+    public LanguageOption? SelectedInstallLanguage
+    {
+        get => _selectedInstallLanguage;
+        set
+        {
+            if (value is null || ReferenceEquals(value, _selectedInstallLanguage))
+            {
+                return;
+            }
+
+            var changed = _selectedInstallLanguage is not null;
+            _selectedInstallLanguage = value;
+            OnPropertyChanged();
+            if (changed)
+            {
+                _services.State.Settings.InstallLanguage = value.Code.Length == 0 ? null : value.Code;
+                _services.State.SaveSettings();
+            }
+        }
+    }
+
+    public static IReadOnlyList<LanguageOption> InstallLanguageOptions()
+    {
+        static string Name(System.Globalization.CultureInfo culture) =>
+            culture.NativeName.Length == 0 ? culture.Name : char.ToUpper(culture.NativeName[0], culture) + culture.NativeName[1..];
+
+        var options = new List<LanguageOption>
+        {
+            new(string.Empty, Loc.Format("Settings_InstallLanguageWindows", Name(CtrlZ.Core.Install.InstallLanguage.WindowsDisplayLanguage())))
+        };
+        options.AddRange(CtrlZ.Core.Install.InstallLanguage.Offered.Select(code => new LanguageOption(code, Name(System.Globalization.CultureInfo.GetCultureInfo(code)))));
+        return options;
+    }
+
     private LanguageOption? _selectedLanguage;
 
     /// <summary>The saved choice; changing it saves it and takes effect after a restart.</summary>
@@ -137,6 +176,9 @@ public sealed partial class SettingsViewModel : PageViewModelBase
         var saved = AppLanguage.Normalize(_services.State.Settings.Language) ?? string.Empty;
         _selectedLanguage = null;
         SelectedLanguage = Languages.FirstOrDefault(option => option.Code == saved) ?? Languages[0];
+        var install = _services.State.Settings.InstallLanguage ?? string.Empty;
+        _selectedInstallLanguage = null;
+        SelectedInstallLanguage = InstallLanguages.FirstOrDefault(option => option.Code.Equals(install, StringComparison.OrdinalIgnoreCase)) ?? InstallLanguages[0];
         Theme = _services.State.Settings.Theme;
         AutoCheckForUpdates = _services.State.Settings.AutoCheckForUpdates;
         Channel = _services.State.Settings.UpdateChannel;

@@ -33,6 +33,9 @@ public sealed class AppSettings
     /// <summary>Add a Start menu shortcut ("CTRL+Z apps") when a portable app is installed.</summary>
     public bool CreatePortableShortcuts { get; set; } = true;
 
+    /// <summary>Language to install apps in, such as "de-DE"; null follows Windows' display language.</summary>
+    public string? InstallLanguage { get; set; }
+
     // ---- Updates -------------------------------------------------------------------
     /// <summary>Check GitHub for a newer release in the background at startup.</summary>
     public bool AutoCheckForUpdates { get; set; } = true;

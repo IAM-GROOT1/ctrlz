@@ -174,6 +174,10 @@ the fresh install) and opens the right page. Open it again with **Settings → W
   resume after reboot, failed-app isolation, and UAC relaunch**.
 - **Install now** in the Catalog and Add App installs without saving a profile first, with the same
   preview and checks.
+- **Install in your language.** Apps install in Windows' display language when they offer an
+  installer in it, and in their default language otherwise. **Settings → Installing → Install apps
+  in** picks another language, and a profile can set `installLanguage` (such as `"en-US"`) for one
+  app. Firefox and Thunderbird get their package for that language, such as `Mozilla.Firefox.de`.
 - **winget is not required.** When winget is missing or fails, CTRL+Z reads winget's public catalog
   itself, checks Microsoft's signature on it, and checks the SHA-256 of each installer before it
   runs. Microsoft Store apps still need winget, and where an administrator turned winget off,
