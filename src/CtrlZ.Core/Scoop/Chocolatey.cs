@@ -36,7 +36,7 @@ public sealed partial class ChocolateyFeed
     /// <summary>A package id as Chocolatey writes them; nothing else is ever passed to choco.</summary>
     public static bool IsId(string? id) => id is not null && IdPattern().IsMatch(id);
 
-    [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")]
+    [GeneratedRegex(@"\A[A-Za-z0-9][A-Za-z0-9._-]{0,99}\z")]
     private static partial Regex IdPattern();
 
     public async Task<IReadOnlyList<ChocolateyPackage>> SearchAsync(string query, CancellationToken cancellationToken = default)

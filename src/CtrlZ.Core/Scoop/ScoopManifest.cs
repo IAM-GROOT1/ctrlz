@@ -47,7 +47,8 @@ public sealed record ScoopManifest(
             }
         }
 
-        var scripts = new[] { "installer", "uninstaller", "pre_install", "post_install", "pre_uninstall", "post_uninstall", "psmodule" }
+        // Also anything Scoop unpacks in its own way: an Inno Setup or extract_to download is not the app itself.
+        var scripts = new[] { "installer", "uninstaller", "pre_install", "post_install", "pre_uninstall", "post_uninstall", "psmodule", "innosetup", "extract_to" }
             .Any(key => Has(root, key) || architectures.ValueKind == JsonValueKind.Object &&
                         architectures.EnumerateObject().Any(architecture => Has(architecture.Value, key)));
         return new ScoopManifest(

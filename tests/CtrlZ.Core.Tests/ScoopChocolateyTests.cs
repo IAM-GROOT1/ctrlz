@@ -77,6 +77,8 @@ public class ScoopChocolateyTests
     [InlineData("""{ "version": "1", "url": "https://example.org/a.zip", "hash": "sha1:da39a3ee5e6b4b0d3255bfef95601890afd80709" }""")]
     [InlineData("""{ "version": "1", "url": "https://example.org/a.msi", "hash": "HASH" }""")]
     [InlineData("""{ "version": "1", "url": "https://example.org/a.7z", "hash": "HASH" }""")]
+    [InlineData("""{ "version": "1", "url": "https://example.org/setup.exe", "hash": "HASH", "innosetup": true }""")]
+    [InlineData("""{ "version": "1", "architecture": { "64bit": { "url": "https://example.org/a.zip", "hash": "HASH", "extract_to": "x" } } }""")]
     public void Apps_with_scripts_dependencies_several_files_or_no_SHA256_need_Scoop(string json)
     {
         var manifest = ScoopManifest.Parse("tool", json.Replace("HASH", Hash, StringComparison.Ordinal));
@@ -132,6 +134,7 @@ public class ScoopChocolateyTests
     [InlineData("vlc --force", false)]
     [InlineData("vlc;calc", false)]
     [InlineData("-vlc", false)]
+    [InlineData("vlc\n", false)]
     [InlineData("", false)]
     [InlineData(null, false)]
     public void Only_plain_Chocolatey_ids_reach_choco(string? id, bool expected) => Assert.Equal(expected, ChocolateyFeed.IsId(id));

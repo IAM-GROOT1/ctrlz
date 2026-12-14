@@ -117,13 +117,25 @@ public sealed class ScoopCatalog
                 .ConfigureAwait(false);
             var names = ParseTree(json);
             Directory.CreateDirectory(_cacheFolder);
-            await File.WriteAllLinesAsync(file, names, cancellationToken).ConfigureAwait(false);
+
+            // Written aside and moved in, so a cancelled write never leaves half a list that looks fresh.
+            var part = file + "." + Guid.NewGuid().ToString("n") + ".part";
+            await File.WriteAllLinesAsync(part, names, CancellationToken.None).ConfigureAwait(false);
+            File.Move(part, file, overwrite: true);
             return names;
         }
-        catch (Exception ex) when (ex is DownloadException or JsonException or HttpRequestException && File.Exists(file))
+        catch (Exception ex) when (ex is DownloadException or FormatException or JsonException or HttpRequestException or IOException && File.Exists(file))
         {
-            // An old list is better than none.
+            // An old list is better than none, and it is not asked for again until tomorrow.
             _log.Write(LogLevel.Warning, $"The Scoop {bucket} list could not be refreshed: {ex.Message}");
+            try
+            {
+                File.SetLastWriteTimeUtc(file, DateTime.UtcNow);
+            }
+            catch (IOException)
+            {
+            }
+
             return await File.ReadAllLinesAsync(file, cancellationToken).ConfigureAwait(false);
         }
     }
