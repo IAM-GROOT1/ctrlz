@@ -120,8 +120,16 @@ public sealed class ScoopCatalog
 
             // Written aside and moved in, so a cancelled write never leaves half a list that looks fresh.
             var part = file + "." + Guid.NewGuid().ToString("n") + ".part";
-            await File.WriteAllLinesAsync(part, names, CancellationToken.None).ConfigureAwait(false);
-            File.Move(part, file, overwrite: true);
+            try
+            {
+                await File.WriteAllLinesAsync(part, names, CancellationToken.None).ConfigureAwait(false);
+                File.Move(part, file, overwrite: true);
+            }
+            finally
+            {
+                File.Delete(part);
+            }
+
             return names;
         }
         catch (Exception ex) when (ex is DownloadException or FormatException or JsonException or HttpRequestException or IOException && File.Exists(file))

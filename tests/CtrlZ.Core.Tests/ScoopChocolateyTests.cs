@@ -215,6 +215,57 @@ public class ScoopChocolateyTests
     }
 
     [Fact]
+    public async Task An_unexpected_reply_keeps_the_old_list_and_waits_a_day_before_asking_again()
+    {
+        using var temp = new TestDirectory();
+        var paths = new AppPaths(temp.PathOf("data"));
+        paths.EnsureCreated();
+        var cache = Path.Combine(paths.Cache, "scoop");
+        Directory.CreateDirectory(cache);
+        foreach (var bucket in new[] { "main", "extras" })
+        {
+            File.WriteAllLines(Path.Combine(cache, bucket + ".txt"), [bucket == "main" ? "7zip" : "obs-studio"]);
+            File.SetLastWriteTimeUtc(Path.Combine(cache, bucket + ".txt"), DateTime.UtcNow.AddDays(-2));
+        }
+
+        var web = new Web(new()
+        {
+            ["https://api.github.com/repos/ScoopInstaller/Main/git/trees/master?recursive=1"] = Encoding.UTF8.GetBytes("""{ "message": "odd" }"""),
+            ["https://api.github.com/repos/ScoopInstaller/Extras/git/trees/master?recursive=1"] = Encoding.UTF8.GetBytes("not json")
+        });
+        var catalog = new ScoopCatalog(paths, new DownloadService(paths, TestFactory.Log, new HttpClient(web)) { RetryDelay = _ => TimeSpan.Zero }, TestFactory.Log);
+
+        var found = await catalog.SearchAsync("7-Zip");
+        var asked = web.Asked.Count(url => url.Contains("/git/trees/", StringComparison.Ordinal));
+        await catalog.SearchAsync("OBS Studio");
+
+        Assert.Equal("main/7zip", Assert.Single(found).Id);
+        Assert.Equal(2, asked);
+        Assert.Equal(asked, web.Asked.Count(url => url.Contains("/git/trees/", StringComparison.Ordinal)));
+        Assert.Equal(["7zip"], File.ReadAllLines(Path.Combine(cache, "main.txt")));
+        Assert.Empty(Directory.GetFiles(cache, "*.part"));
+    }
+
+    [Fact]
+    public async Task A_fresh_list_replaces_the_cached_one_whole()
+    {
+        using var temp = new TestDirectory();
+        var paths = new AppPaths(temp.PathOf("data"));
+        paths.EnsureCreated();
+        var web = new Web(new()
+        {
+            ["https://api.github.com/repos/ScoopInstaller/Main/git/trees/master?recursive=1"] = Encoding.UTF8.GetBytes("""{ "tree": [ { "path": "bucket/7zip.json" } ] }"""),
+            ["https://api.github.com/repos/ScoopInstaller/Extras/git/trees/master?recursive=1"] = Encoding.UTF8.GetBytes("""{ "tree": [] }""")
+        });
+        var catalog = new ScoopCatalog(paths, new DownloadService(paths, TestFactory.Log, new HttpClient(web)) { RetryDelay = _ => TimeSpan.Zero }, TestFactory.Log);
+
+        Assert.Equal("main/7zip", Assert.Single(await catalog.SearchAsync("7zip")).Id);
+        var cache = Path.Combine(paths.Cache, "scoop");
+        Assert.Equal(["7zip"], File.ReadAllLines(Path.Combine(cache, "main.txt")));
+        Assert.Empty(Directory.GetFiles(cache, "*.part"));
+    }
+
+    [Fact]
     public async Task Without_Chocolatey_nothing_runs()
     {
         using var temp = new TestDirectory();
