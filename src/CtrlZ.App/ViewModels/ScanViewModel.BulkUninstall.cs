@@ -3,6 +3,7 @@
 
 using CommunityToolkit.Mvvm.Input;
 using CtrlZ.App.Localization;
+using CtrlZ.App.Views;
 using CtrlZ.Core.Install;
 using CtrlZ.Core.Logging;
 using CtrlZ.Core.Uninstall;
@@ -62,7 +63,8 @@ public sealed partial class ScanViewModel
     private async Task UninstallSeveralAsync(List<ScanItemViewModel> selected)
     {
         // Looked up before asking, so the question only promises what can be done.
-        var removable = await Task.Run(() => selected.Where(CanRemove).ToList());
+        var plans = await Task.Run(() => selected.Select(item => (Item: item, Plan: PlanFor(item))).Where(pair => pair.Plan is not null).ToList());
+        var removable = plans.Select(pair => pair.Item).ToList();
         if (removable.Count == 0)
         {
             _dialogs.Info(Loc.Get("Scan_BulkNothing"));
@@ -71,9 +73,23 @@ public sealed partial class ScanViewModel
 
         var message = BulkQuestion(
             removable.Select(item => item.Name), selected.Except(removable).Select(item => item.Name), removable.Any(item => item.IsStore));
-        if (!_dialogs.Confirm(Loc.Plural("Scan_BulkTitle", removable.Count), message, Loc.Get("Scan_Uninstall"), danger: true))
+        var quietOffered = plans.Any(pair => pair.Plan!.CanRunQuietly);
+        var answer = _dialogs.Show(
+            Loc.Plural("Scan_BulkTitle", removable.Count),
+            message,
+            Loc.Get("Scan_Uninstall"),
+            checkText: quietOffered ? Loc.Get("Scan_BulkQuiet") : null,
+            danger: true,
+            isChecked: _quietChosen);
+        if (answer.Outcome != DialogOutcome.Primary)
         {
             return;
+        }
+
+        var quiet = quietOffered && answer.IsChecked;
+        if (quietOffered)
+        {
+            _quietChosen = answer.IsChecked;
         }
 
         using var installLock = InstallLock.TryAcquire();
@@ -90,9 +106,10 @@ public sealed partial class ScanViewModel
         var removed = 0;
         var needsRestart = false;
         var left = new List<string>();
+        var removedPlaces = new List<LeftoverPlaces>();
         for (var index = 0; index < removable.Count; index++)
         {
-            var item = removable[index];
+            var (item, plan) = plans[index];
             if (token.IsCancellationRequested)
             {
                 left.Add(item.Name);
@@ -100,16 +117,23 @@ public sealed partial class ScanViewModel
             }
 
             item.IsUninstalling = true;
-            UninstallText = Loc.Format("Scan_BulkStep", index + 1, removable.Count, item.IsStore
+            UninstallText = Loc.Format("Scan_BulkStep", index + 1, removable.Count, item.IsStore || plan!.IsGone
                 ? Loc.Format("Scan_UninstallActivity", item.Name)
-                : Loc.Format("Scan_UninstallWaiting", item.Name));
-            var result = await Task.Run(() => _services.Uninstaller.RunNextAsync(item.App, token));
+                : quiet && plan.CanRunQuietly ? Loc.Format("Scan_UninstallQuietWaiting", item.Name) : Loc.Format("Scan_UninstallWaiting", item.Name));
+            var places = plan!.Command is null ? null : await Task.Run(() => Leftovers.Places(item.App, plan.Command));
+            var result = await Task.Run(() => _services.Uninstaller.RunNextAsync(item.App, token, quiet));
             item.IsUninstalling = false;
             if (result.IsRemoved)
             {
                 removed++;
                 needsRestart |= result.Outcome == UninstallOutcome.RemovedNeedsRestart;
                 Remove(item);
+
+                // After a restart Windows clears what is left, so only a finished removal is looked at.
+                if (result.Outcome == UninstallOutcome.Removed && places is not null)
+                {
+                    removedPlaces.Add(places);
+                }
             }
             else
             {
@@ -119,17 +143,20 @@ public sealed partial class ScanViewModel
         }
 
         UninstallText = BulkResult(removed, left, needsRestart, token.IsCancellationRequested);
+        activity.Dispose();
+        AddToUninstallText(await OfferLeftoversAsync(removedPlaces));
     }
 
-    private bool CanRemove(ScanItemViewModel item)
+    /// <summary>Null when the app cannot be removed from here.</summary>
+    private UninstallPlan? PlanFor(ScanItemViewModel item)
     {
         if (!AppUninstaller.IsOffered(item.App))
         {
-            return false;
+            return null;
         }
 
         var plan = _services.Uninstaller.Prepare(item.App);
-        return plan.IsGone || plan.CanRun;
+        return plan.IsGone || plan.CanRun ? plan : null;
     }
 
     private void SetBulk(bool value)

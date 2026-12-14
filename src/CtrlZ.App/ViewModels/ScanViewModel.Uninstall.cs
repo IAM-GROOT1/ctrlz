@@ -1,10 +1,12 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+﻿// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 iam-groot1
 
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CtrlZ.App.Localization;
+using CtrlZ.App.Views;
+using CtrlZ.Core.Infrastructure;
 using CtrlZ.Core.Install;
 using CtrlZ.Core.Logging;
 using CtrlZ.Core.Uninstall;
@@ -15,6 +17,12 @@ namespace CtrlZ.App.ViewModels;
 public sealed partial class ScanViewModel
 {
     private CancellationTokenSource? _uninstallCts;
+    private LeftoverFinder? _leftoverFinder;
+
+    /// <summary>The last answer to "remove quietly", offered again while the app runs.</summary>
+    private bool _quietChosen;
+
+    private LeftoverFinder Leftovers => _leftoverFinder ??= LeftoverFinder.ForThisPc(_services.Paths.Root);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanUninstall))]
@@ -90,9 +98,22 @@ public sealed partial class ScanViewModel
         var message = plan.Command is { } command
             ? Loc.Format("Scan_UninstallConfirm", item.Name) + "\n\n" + Loc.Format("Scan_UninstallStarts", $"{command.FileName} {command.Arguments}".Trim())
             : Loc.Format("Scan_UninstallConfirmStore", item.Name);
-        if (!_dialogs.Confirm(Loc.Format("Scan_UninstallTitle", item.Name), message, Loc.Get("Scan_Uninstall"), danger: true))
+        var answer = _dialogs.Show(
+            Loc.Format("Scan_UninstallTitle", item.Name),
+            message,
+            Loc.Get("Scan_Uninstall"),
+            checkText: plan.CanRunQuietly ? Loc.Get("Scan_UninstallQuiet") : null,
+            danger: true,
+            isChecked: _quietChosen);
+        if (answer.Outcome != DialogOutcome.Primary)
         {
             return;
+        }
+
+        var quiet = plan.CanRunQuietly && answer.IsChecked;
+        if (plan.CanRunQuietly)
+        {
+            _quietChosen = answer.IsChecked;
         }
 
         // The same lock an install run holds, so the two never get in each other's way.
@@ -109,15 +130,18 @@ public sealed partial class ScanViewModel
         item.IsUninstalling = true;
         UninstallText = plan.Command is null
             ? Loc.Format("Scan_UninstallActivity", item.Name)
-            : Loc.Format("Scan_UninstallWaiting", item.Name);
+            : quiet ? Loc.Format("Scan_UninstallQuietWaiting", item.Name) : Loc.Format("Scan_UninstallWaiting", item.Name);
 
         var token = _uninstallCts.Token;
-        var result = await Task.Run(() => _services.Uninstaller.RunAsync(plan, token));
+        var places = plan.Command is null ? null : await Task.Run(() => Leftovers.Places(item.App, plan.Command));
+        var result = await Task.Run(() => _services.Uninstaller.RunAsync(plan, token, quiet));
         switch (result.Outcome)
         {
             case UninstallOutcome.Removed:
                 Remove(item);
                 UninstallText = Loc.Format("Scan_UninstallDone", item.Name);
+                activity.Dispose();
+                AddToUninstallText(await OfferLeftoversAsync(places is null ? [] : [places]));
                 break;
             case UninstallOutcome.RemovedNeedsRestart:
                 Remove(item);
@@ -136,6 +160,76 @@ public sealed partial class ScanViewModel
                 UninstallText = string.Empty;
                 _dialogs.Error(Loc.Format("Scan_UninstallFailed", item.Name) + " " + result.Detail);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Offers the folders the removed apps left behind, and moves the ticked ones to the Recycle Bin.
+    /// Returns what happened, or nothing when there was nothing to offer or the user kept them.
+    /// </summary>
+    private async Task<string> OfferLeftoversAsync(IReadOnlyList<LeftoverPlaces> removed)
+    {
+        if (removed.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var staying = Items.Select(row => row.App).ToList();
+        IReadOnlyList<Leftover> found;
+        try
+        {
+            found = await Task.Run(() =>
+            {
+                var others = staying.Select(app => (app.Name, Leftovers.FoldersOf(app))).ToList();
+                return removed.SelectMany(places => Leftovers.Find(places, others)).ToList();
+            });
+        }
+        catch (Exception ex)
+        {
+            _services.Log.Write(LogLevel.Warning, "Looking for leftover folders failed. " + LogPrivacy.Describe(ex));
+            return string.Empty;
+        }
+
+        if (found.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        _services.Log.Write(LogLevel.Info, $"Leftover folders found: {found.Count}.");
+        var severalApps = found.Select(leftover => leftover.AppName).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1;
+        var choices = found.Select(leftover => (LeftoverText(leftover, severalApps), !leftover.IsSettings)).ToList();
+        var answer = _dialogs.Show(
+            Loc.Get("Scan_LeftoversTitle"), Loc.Get("Scan_LeftoversMessage"), Loc.Get("Scan_LeftoversRecycle"), Loc.Get("Scan_LeftoversKeep"), choices: choices);
+        var chosen = answer.Outcome == DialogOutcome.Primary
+            ? found.Where((_, index) => index < answer.Choices.Count && answer.Choices[index]).Select(leftover => leftover.Path).ToList()
+            : [];
+        if (chosen.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        IReadOnlyList<string> stillThere;
+        using (_services.Activity.Begin(Loc.Get("Scan_LeftoversRecycle")))
+        {
+            stillThere = RecycleBin.Move(chosen, _dialogs.OwnerHandle);
+        }
+
+        _services.Log.Write(LogLevel.Info, $"Leftover folders moved to the Recycle Bin: {chosen.Count - stillThere.Count} of {chosen.Count}.");
+        return Loc.Format("Scan_LeftoversMoved", chosen.Count - stillThere.Count, chosen.Count);
+    }
+
+    public static string LeftoverText(Leftover leftover, bool withAppName)
+    {
+        var size = FileUtil.FormatBytes(leftover.Bytes);
+        var text = leftover.IsSettings ? Loc.Format("Scan_LeftoverSettings", leftover.Path, size) : Loc.Format("Scan_LeftoverFolder", leftover.Path, size);
+        return withAppName ? Loc.Format("Scan_LeftoverOf", leftover.AppName, text) : text;
+    }
+
+    private void AddToUninstallText(string more)
+    {
+        if (more.Length > 0)
+        {
+            UninstallText = UninstallText.Length == 0 ? more : UninstallText + " " + more;
         }
     }
 

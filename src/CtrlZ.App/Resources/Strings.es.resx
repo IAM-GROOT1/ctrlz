@@ -3559,4 +3559,37 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Readiness_KeepReadable" xml:space="preserve">
     <value>Archivos cifrados por Windows que cualquiera puede leer en esta copia: {0}. Guarde la unidad en un lugar seguro; seguirán sin cifrar cuando los devuelva a su sitio.</value>
   </data>
+  <data name="Scan_UninstallQuiet" xml:space="preserve">
+    <value>Desinstalar en silencio, sin las ventanas propias de la aplicación</value>
+  </data>
+  <data name="Scan_BulkQuiet" xml:space="preserve">
+    <value>Desinstalar en silencio cuando la aplicación lo permita, sin sus propias ventanas</value>
+  </data>
+  <data name="Scan_UninstallQuietWaiting" xml:space="preserve">
+    <value>Desinstalando {0} en silencio. Es posible que Windows pida permiso antes.</value>
+  </data>
+  <data name="Scan_LeftoversTitle" xml:space="preserve">
+    <value>Carpetas que quedaron</value>
+  </data>
+  <data name="Scan_LeftoversMessage" xml:space="preserve">
+    <value>El desinstalador dejó estas carpetas. Las carpetas marcadas van a la Papelera de reciclaje, desde donde aún puede restaurarlas. Las carpetas de configuración no están marcadas: una reinstalación las volvería a usar.</value>
+  </data>
+  <data name="Scan_LeftoversRecycle" xml:space="preserve">
+    <value>Mover a la Papelera</value>
+  </data>
+  <data name="Scan_LeftoversKeep" xml:space="preserve">
+    <value>Conservarlas</value>
+  </data>
+  <data name="Scan_LeftoverFolder" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverSettings" xml:space="preserve">
+    <value>Configuración: {0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverOf" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Scan_LeftoversMoved" xml:space="preserve">
+    <value>Carpetas movidas a la Papelera: {0} de {1}.</value>
+  </data>
 </root>

@@ -48,6 +48,58 @@ public sealed record UninstallCommand(string FileName, string Arguments, bool Is
         return space > 0 && !command[..space].Contains('\\') ? Create(command[..space] + ".exe", command[space..], is32Bit, fileExists) : null;
     }
 
+    private static readonly Regex QuietMsiSwitch = new(@"(^|\s)/(q[nbr]?[+-]?|passive)(?=\s|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex InnoUninstaller = new(@"^unins\d{3}\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// How to remove the app without its own windows, or null when that is not known for sure: the
+    /// app's own quiet command, Windows Installer with a progress bar only, or an Inno Setup
+    /// uninstaller with its documented switches. Windows still asks for permission when needed.
+    /// </summary>
+    /// <param name="normal">The app's normal uninstaller, from <see cref="Parse"/>.</param>
+    /// <param name="quietText">The app's QuietUninstallString.</param>
+    /// <param name="registryKey">The entry's key; Inno Setup's end with _is1.</param>
+    public static UninstallCommand? Quiet(
+        UninstallCommand? normal, string? quietText, bool is32Bit, string? registryKey, Func<string, bool>? fileExists = null)
+    {
+        if (Parse(quietText, is32Bit, fileExists) is { } own)
+        {
+            return own.IsWindowsInstaller ? WithQuietMsi(own) : own;
+        }
+
+        if (normal is null)
+        {
+            return null;
+        }
+
+        if (normal.IsWindowsInstaller)
+        {
+            // Only an uninstall: a repair or a change has no quiet form here.
+            return normal.Arguments.Contains("/X", StringComparison.OrdinalIgnoreCase) ? WithQuietMsi(normal) : null;
+        }
+
+        return registryKey?.EndsWith("_is1", StringComparison.OrdinalIgnoreCase) == true && InnoUninstaller.IsMatch(Path.GetFileName(normal.FileName))
+            ? normal with { Arguments = $"{normal.Arguments} /VERYSILENT /SUPPRESSMSGBOXES /NORESTART".Trim() }
+            : null;
+    }
+
+    /// <summary>A progress bar and no questions; a restart is left to the user, not done by Windows Installer.</summary>
+    private static UninstallCommand WithQuietMsi(UninstallCommand command)
+    {
+        var arguments = command.Arguments;
+        if (!QuietMsiSwitch.IsMatch(arguments))
+        {
+            arguments += " /passive";
+        }
+
+        if (!arguments.Contains("/norestart", StringComparison.OrdinalIgnoreCase) && !arguments.Contains("REBOOT=", StringComparison.OrdinalIgnoreCase))
+        {
+            arguments += " /norestart";
+        }
+
+        return command with { Arguments = arguments.Trim() };
+    }
+
     private static UninstallCommand? Create(string program, string arguments, bool is32Bit, Func<string, bool> fileExists)
     {
         program = program.Trim();

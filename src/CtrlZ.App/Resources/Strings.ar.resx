@@ -3676,4 +3676,37 @@
   <data name="Readiness_KeepReadable" xml:space="preserve">
     <value>ملفات مشفّرة بواسطة Windows يستطيع أي شخص قراءتها في هذه النسخة: {0}. احتفظ بمحرك الأقراص في مكان آمن؛ وستبقى غير مشفّرة بعد إعادتها.</value>
   </data>
+  <data name="Scan_UninstallQuiet" xml:space="preserve">
+    <value>إزالة بصمت، دون نوافذ التطبيق الخاصة</value>
+  </data>
+  <data name="Scan_BulkQuiet" xml:space="preserve">
+    <value>الإزالة بصمت حيث يسمح التطبيق بذلك، دون نوافذه الخاصة</value>
+  </data>
+  <data name="Scan_UninstallQuietWaiting" xml:space="preserve">
+    <value>تجري إزالة {0} بصمت. قد يطلب Windows الإذن أولاً.</value>
+  </data>
+  <data name="Scan_LeftoversTitle" xml:space="preserve">
+    <value>مجلدات متبقية</value>
+  </data>
+  <data name="Scan_LeftoversMessage" xml:space="preserve">
+    <value>ترك برنامج الإزالة هذه المجلدات. تنتقل المجلدات المحددة إلى سلة المحذوفات، ويمكنك استعادتها من هناك. مجلدات الإعدادات غير محددة: ستستخدمها إعادة التثبيت مرة أخرى.</value>
+  </data>
+  <data name="Scan_LeftoversRecycle" xml:space="preserve">
+    <value>نقل إلى سلة المحذوفات</value>
+  </data>
+  <data name="Scan_LeftoversKeep" xml:space="preserve">
+    <value>الاحتفاظ بها</value>
+  </data>
+  <data name="Scan_LeftoverFolder" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverSettings" xml:space="preserve">
+    <value>الإعدادات: {0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverOf" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Scan_LeftoversMoved" xml:space="preserve">
+    <value>المجلدات المنقولة إلى سلة المحذوفات: {0} من {1}.</value>
+  </data>
 </root>

@@ -3637,4 +3637,37 @@
   <data name="Readiness_KeepReadable" xml:space="preserve">
     <value>Файлы, зашифрованные Windows, которые в этой копии может прочитать любой: {0}. Храните диск в надёжном месте; после возврата они останутся незашифрованными.</value>
   </data>
+  <data name="Scan_UninstallQuiet" xml:space="preserve">
+    <value>Удалить тихо, без окон самого приложения</value>
+  </data>
+  <data name="Scan_BulkQuiet" xml:space="preserve">
+    <value>Удалять тихо, где приложение это позволяет, без его собственных окон</value>
+  </data>
+  <data name="Scan_UninstallQuietWaiting" xml:space="preserve">
+    <value>{0} удаляется тихо. Windows может сначала запросить разрешение.</value>
+  </data>
+  <data name="Scan_LeftoversTitle" xml:space="preserve">
+    <value>Оставшиеся папки</value>
+  </data>
+  <data name="Scan_LeftoversMessage" xml:space="preserve">
+    <value>Программа удаления оставила эти папки. Отмеченные папки попадут в корзину, откуда их ещё можно восстановить. Папки с настройками не отмечены: при повторной установке они будут использованы снова.</value>
+  </data>
+  <data name="Scan_LeftoversRecycle" xml:space="preserve">
+    <value>Переместить в корзину</value>
+  </data>
+  <data name="Scan_LeftoversKeep" xml:space="preserve">
+    <value>Оставить</value>
+  </data>
+  <data name="Scan_LeftoverFolder" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverSettings" xml:space="preserve">
+    <value>Настройки: {0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverOf" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Scan_LeftoversMoved" xml:space="preserve">
+    <value>Папок перемещено в корзину: {0} из {1}.</value>
+  </data>
 </root>

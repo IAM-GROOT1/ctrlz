@@ -61,6 +61,7 @@
                         <TextBlock x:Name="InputLabel" Style="{StaticResource Text.Label}" />
                         <TextBox AutomationProperties.Name="{Binding Text, ElementName=InputLabel}" x:Name="InputBox" />
                     </StackPanel>
+                    <StackPanel x:Name="ChoicePanel" Margin="0,12,0,0" Visibility="Collapsed" />
                     <CheckBox AutomationProperties.Name="{Binding Content, RelativeSource={RelativeSource Self}}" x:Name="ExtraCheckBox" Margin="0,16,0,0" Visibility="Collapsed" />
                 </StackPanel>
             </ScrollViewer>

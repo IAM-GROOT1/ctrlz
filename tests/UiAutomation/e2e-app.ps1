@@ -218,17 +218,37 @@ try {
     & $Cli install $profile --yes | Out-File (Join-Path $Out 'install.txt'); Check ($LASTEXITCODE -eq 0) "install (exit $LASTEXITCODE)"
     foreach ($app in 'Notepad++*', '*CPU-Z*', 'KeePassXC*') { Check (Listed $app) "$app is installed" }
 
-    Note "== Uninstall three apps in a row"
+    Note "== Uninstall three apps in a row, quietly where they allow it"
+    # Something the uninstaller does not know about, and settings that a reinstall would use again.
+    $leftover = Get-Item 'C:\Program Files\KeePassXC', 'C:\Program Files (x86)\KeePassXC' -ErrorAction SilentlyContinue | Select-Object -First 1
+    $leftoverPath = if ($leftover) { $leftover.FullName } else { 'C:\Program Files\KeePassXC' }
+    Note "  KeePassXC folder: $leftoverPath"
+    Set-Content (Join-Path $leftoverPath 'ctrlz-leftover.txt') 'left behind'
+    $settingsPath = Join-Path $env:APPDATA 'KeePassXC'; $null = New-Item $settingsPath -ItemType Directory -Force; Set-Content (Join-Path $settingsPath 'ctrlz-settings.txt') 'settings'
     Start-App; Keys '^1'; $null = Wait-For { (Texts $win) -match 'Found \d+ programs' } 120
     $search = All $win $types::Edit | Select-Object -First 1
     foreach ($app in 'Notepad++', 'CPU-Z', 'KeePassXC') { $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($app); Start-Sleep 2; $null = Press $win 'Select all' }
     $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(''); Start-Sleep 2; Shot 'uninstall-ticked'
     Check (Press $win 'Uninstall selected*') 'the button for several apps is there'
-    $dialog = Wait-For { Dialog } 30; Note "  asks: $(Texts $dialog)"; Shot 'uninstall-asks'; $null = Press $dialog 'Uninstall'
-    $end = (Get-Date).AddMinutes(4); $last = ''
+    $dialog = Wait-For { Dialog } 30; Note "  asks: $(Texts $dialog)"
+    $quietBox = All $dialog $types::CheckBox | Where-Object { $_.Current.Name -like 'Remove quietly*' } | Select-Object -First 1
+    Check ([bool]$quietBox) 'quiet removal is offered'
+    if ($quietBox) { $quietBox.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() }
+    Shot 'uninstall-asks'; $null = Press $dialog 'Uninstall'
+    $end = (Get-Date).AddMinutes(4); $last = ''; $sawLeftovers = $false
     while ((Get-Date) -lt $end) {
         $texts = Texts $win
-        if ($texts -match 'Uninstalled: \d+ of \d+\.[^|]*') { Note "  result: $($Matches[0])"; break }
+        $top = Dialog
+        if ($top -and (Texts $top) -match 'left these folders behind') {
+            $sawLeftovers = $true
+            $boxes = All $top $types::CheckBox | ForEach-Object { "$($_.Current.Name) [$($_.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState)]" }
+            Note "  leftovers: $($boxes -join ' / ')"; Shot 'uninstall-leftovers'
+            Check (($boxes -join ' ') -match [regex]::Escape($leftoverPath) + '.*\[On\]') 'the program folder is offered and ticked'
+            Check (($boxes -join ' ') -match 'Settings: .*KeePassXC.*\[Off\]') 'the settings folder is offered and not ticked'
+            $null = Press $top 'Move to Recycle Bin'; Start-Sleep 3; continue
+        }
+        if ($texts -match 'Uninstalled: \d+ of \d+\.[^|]*') { Start-Sleep 2; Note "  result: $((Texts $win) -replace '.*(Uninstalled: [^|]*).*', '$1')"; break }
+        if ($texts -match '\d+ of \d+ \S+ Removing [^|]*quietly[^|]*') { if ($Matches[0] -ne $last) { Note "  $($Matches[0])"; $last = $Matches[0] } }
         $step = if ($texts -match '\d+ of \d+ \S+ Waiting for [^|]*') { $Matches[0] } else { '' }
         if ($step) {
             if ($step -ne $last) { Note "  $step"; $last = $step; Shot "uninstall-$(($step -split ' ')[0])" }
@@ -248,6 +268,11 @@ try {
     }
     Shot 'uninstall-result'
     foreach ($app in 'Notepad++*', '*CPU-Z*', 'KeePassXC*') { Check (-not (Listed $app)) "$app is gone" }
+    Check $sawLeftovers 'the folders left behind are offered'
+    Check (-not (Test-Path $leftoverPath)) 'the ticked folder went to the Recycle Bin'
+    Check (Test-Path (Join-Path $settingsPath 'ctrlz-settings.txt')) 'the unticked settings folder is kept'
+    Check ((Texts $win) -match 'Folders moved to the Recycle Bin: 1 of 1') 'the result says what was moved'
+    Remove-Item $settingsPath -Recurse -Force -ErrorAction SilentlyContinue
     Alive 'uninstalling'
 
     Note "== Remove a Store app"

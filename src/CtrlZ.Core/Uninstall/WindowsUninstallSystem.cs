@@ -11,7 +11,8 @@ using Microsoft.Win32;
 namespace CtrlZ.Core.Uninstall;
 
 /// <summary>What Windows has on record for one installed app.</summary>
-public sealed record UninstallEntry(string Name, string? Command, bool Is32Bit);
+/// <param name="QuietCommand">The app's own command for removing it without questions, when it has one.</param>
+public sealed record UninstallEntry(string Name, string? Command, bool Is32Bit, string? QuietCommand = null);
 
 /// <summary>A running uninstaller.</summary>
 public interface IUninstallProcess : IDisposable
@@ -62,7 +63,11 @@ public sealed class WindowsUninstallSystem : IUninstallSystem
         var name = RegistryText.Clean(key?.GetValue("DisplayName") as string);
         return string.IsNullOrWhiteSpace(name)
             ? null
-            : new UninstallEntry(name, RegistryText.Clean(key!.GetValue("UninstallString") as string), view == RegistryView.Registry32);
+            : new UninstallEntry(
+                name,
+                RegistryText.Clean(key!.GetValue("UninstallString") as string),
+                view == RegistryView.Registry32,
+                RegistryText.Clean(key.GetValue("QuietUninstallString") as string));
     }
 
     public IUninstallProcess? Start(UninstallCommand command)
