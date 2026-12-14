@@ -4,7 +4,7 @@
 
 [github.com/IAM-GROOT1/ctrlz](https://github.com/IAM-GROOT1/ctrlz)
 
-**[Download](https://github.com/IAM-GROOT1/ctrlz/releases/latest)** · **[See all topics](#topics)**
+**[Download](https://github.com/IAM-GROOT1/ctrlz/releases/latest)** · **[See all topics](#topics)** · **[Support CTRL+Z on Ko-fi](https://ko-fi.com/iamgroot1)**
 
 CTRL+Z is a local-first Windows desktop app that rebuilds your app list and restores your
 Chromium and Firefox browser profiles after a fresh install. It scans what is installed now,
@@ -63,6 +63,7 @@ Pick a topic to jump to it. Longer topics start with a short summary; click the 
     - [Website rebuild hook](#website-rebuild-hook)
 - **About the project**
   - [What's coming](#whats-coming)
+  - [Support CTRL+Z](#support-ctrlz)
   - [License](#license)
   - [Brand assets](#brand-assets)
 
@@ -942,6 +943,17 @@ See [ROADMAP.md](ROADMAP.md) for the detail behind each section.
 <!-- roadmap:end -->
 
 See [`ROADMAP.md`](ROADMAP.md) for the detail behind each section.
+
+[↑ Back to topics](#topics)
+
+## Support CTRL+Z
+
+CTRL+Z is free and open source, and everything that is free today stays free. If it saved you
+time, you can buy me a coffee on **[Ko-fi](https://ko-fi.com/iamgroot1)**. The app has the same link
+under *Support CTRL+Z* in the sidebar and in Settings. Support is optional: nothing in the app
+depends on it, and you never need an account.
+
+Reporting a bug, suggesting an idea or starring the repository helps just as much.
 
 [↑ Back to topics](#topics)
 
