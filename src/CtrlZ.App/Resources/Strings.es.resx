@@ -3592,4 +3592,13 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Scan_LeftoversMoved" xml:space="preserve">
     <value>Carpetas movidas a la Papelera: {0} de {1}.</value>
   </data>
+  <data name="Settings_InstallLanguage" xml:space="preserve">
+    <value>Instalar aplicaciones en</value>
+  </data>
+  <data name="Settings_InstallLanguageWindows" xml:space="preserve">
+    <value>Igual que Windows ({0})</value>
+  </data>
+  <data name="Settings_InstallLanguageNote" xml:space="preserve">
+    <value>Las aplicaciones que ofrecen un instalador en este idioma lo reciben; las demás se instalan en su idioma predeterminado, normalmente inglés. Firefox y Thunderbird reciben su paquete para este idioma. Las aplicaciones ya instaladas no cambian.</value>
+  </data>
 </root>

@@ -3670,4 +3670,13 @@
   <data name="Scan_LeftoversMoved" xml:space="preserve">
     <value>Папок перемещено в корзину: {0} из {1}.</value>
   </data>
+  <data name="Settings_InstallLanguage" xml:space="preserve">
+    <value>Язык устанавливаемых приложений</value>
+  </data>
+  <data name="Settings_InstallLanguageWindows" xml:space="preserve">
+    <value>Как в Windows ({0})</value>
+  </data>
+  <data name="Settings_InstallLanguageNote" xml:space="preserve">
+    <value>Приложения, у которых есть установщик на этом языке, получат его; остальные установятся на языке по умолчанию, обычно английском. Firefox и Thunderbird получат свой пакет для этого языка. Уже установленные приложения не меняются.</value>
+  </data>
 </root>

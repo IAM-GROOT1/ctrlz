@@ -58,6 +58,12 @@
                     <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
                         <StackPanel>
                             <TextBlock Text="{l:Tr Settings_INSTALLING}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
+                            <TextBlock x:Name="InstallLanguageLabel" Text="{l:Tr Settings_InstallLanguage}" Style="{StaticResource Text.Label}" />
+                            <ComboBox ItemsSource="{Binding InstallLanguages}" SelectedItem="{Binding SelectedInstallLanguage, Mode=TwoWay}"
+                                      DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="220"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=InstallLanguageLabel}" />
+                            <TextBlock Text="{l:Tr Settings_InstallLanguageNote}" Style="{StaticResource Text.Caption}"
+                                       TextWrapping="Wrap" Margin="0,8,0,14" />
                             <CheckBox AutomationProperties.Name="{l:Tr Settings_ShowAPreviewBeforeInstalling}" Margin="0,0,0,0"
                                       IsChecked="{Binding ShowInstallPreview, Mode=TwoWay}">
                                 <TextBlock Text="{l:Tr Settings_ShowAPreviewBeforeInstalling}" TextWrapping="Wrap" />

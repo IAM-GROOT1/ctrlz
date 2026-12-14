@@ -181,7 +181,8 @@ public sealed class WingetCli
         string packageId,
         string? source,
         Action<ProcessLine>? onLine,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? locale = null)
     {
         var args = new List<string>
         {
@@ -193,6 +194,12 @@ public sealed class WingetCli
             "--accept-source-agreements",
             "--disable-interactivity"
         };
+        if (!string.IsNullOrWhiteSpace(locale))
+        {
+            args.Add("--locale");
+            args.Add(locale);
+        }
+
         if (!string.IsNullOrWhiteSpace(source))
         {
             args.Add("--source");

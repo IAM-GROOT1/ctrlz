@@ -3709,4 +3709,13 @@
   <data name="Scan_LeftoversMoved" xml:space="preserve">
     <value>المجلدات المنقولة إلى سلة المحذوفات: {0} من {1}.</value>
   </data>
+  <data name="Settings_InstallLanguage" xml:space="preserve">
+    <value>تثبيت التطبيقات باللغة</value>
+  </data>
+  <data name="Settings_InstallLanguageWindows" xml:space="preserve">
+    <value>مثل Windows ({0})</value>
+  </data>
+  <data name="Settings_InstallLanguageNote" xml:space="preserve">
+    <value>تحصل التطبيقات التي توفر مثبّتاً بهذه اللغة عليه؛ وتُثبَّت البقية بلغتها الافتراضية، وهي الإنجليزية عادةً. يحصل Firefox وThunderbird على حزمتهما لهذه اللغة. لا تتغير التطبيقات المثبتة مسبقاً.</value>
+  </data>
 </root>

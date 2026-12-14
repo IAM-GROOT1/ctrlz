@@ -1546,4 +1546,10 @@
   <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
     <value>يرفض مثبّت هذا التطبيق العمل بصلاحيات المسؤول. شغّل CTRL+Z من دون صلاحيات المسؤول ثم ثبّته مرة أخرى.</value>
   </data>
+  <data name="InstallLanguage_NoLanguagePackage" xml:space="preserve">
+    <value>{0} غير موجود في كتالوج winget؛ سيتم تثبيت {1} بدلاً منه.</value>
+  </data>
+  <data name="InstallLanguage_NoInstallerInLanguage" xml:space="preserve">
+    <value>لا يتوفر لهذا التطبيق مثبّت باللغة {0}؛ سيتم تثبيت لغته الافتراضية.</value>
+  </data>
 </root>

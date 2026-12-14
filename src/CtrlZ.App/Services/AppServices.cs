@@ -99,7 +99,7 @@ public sealed class AppServices : IDisposable
         var installers = new ISourceInstaller[]
         {
             new WingetSourceInstaller(winget, new WingetDirectInstaller(
-                wingetCatalog, downloads, fileInstaller, log, githubInstaller, catalog.WebsiteLookup())),
+                wingetCatalog, downloads, fileInstaller, log, githubInstaller, catalog.WebsiteLookup(), () => settings.InstallLanguage), () => settings.InstallLanguage),
             new DirectUrlSourceInstaller(downloads, fileInstaller),
             githubInstaller,
             new LocalFileSourceInstaller(fileInstaller)

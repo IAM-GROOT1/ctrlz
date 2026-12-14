@@ -217,6 +217,25 @@ try {
     Check (-not (Listed 'KeePassXC*')) 'a dry run installs nothing'
     & $Cli install $profile --yes | Out-File (Join-Path $Out 'install.txt'); Check ($LASTEXITCODE -eq 0) "install (exit $LASTEXITCODE)"
     foreach ($app in 'Notepad++*', '*CPU-Z*', 'KeePassXC*') { Check (Listed $app) "$app is installed" }
+    Get-Content (Join-Path $Out 'install.txt') | Where-Object { $_ -match '--locale|no installer in|not in winget' } | ForEach-Object { Note "  $_" }
+
+    Note "== Install in another language"
+    Set-Content (Join-Path $data 'settings.json') (@{ theme = 'dark'; language = 'en'; hasCompletedOnboarding = $true; autoRefreshCatalog = $false; autoCheckForUpdates = $false; installLanguage = 'de-DE' } | ConvertTo-Json)
+    # The runners come with English Firefox, and winget leaves an installed app alone.
+    $uninstallKeys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    foreach ($old in @(Get-ItemProperty $uninstallKeys -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'Mozilla Firefox*')) {
+        Note "  removing the runner's $($old.DisplayName)"; Start-Process ($old.UninstallString -replace '"') '/S' -Wait; Start-Sleep 5
+    }
+    $german = Join-Path $env:RUNNER_TEMP 'e2e-german.json'
+    Set-Content $german '{"schemaVersion":1,"name":"german","apps":[{"name":"Firefox","packageId":"Mozilla.Firefox"},{"name":"7-Zip","packageId":"7zip.7zip"}]}'
+    & $Cli install $german --yes | Out-File (Join-Path $Out 'install-german.txt'); Check ($LASTEXITCODE -eq 0) "install in German (exit $LASTEXITCODE)"
+    Get-Content (Join-Path $Out 'install-german.txt') | Where-Object { $_ -match 'winget install|no installer in|not in winget' } | ForEach-Object { Note "  $_" }
+    $firefox = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'Mozilla Firefox*' | Select-Object -First 1
+    Note "  Firefox: $($firefox.DisplayName)"
+    Check ($firefox.DisplayName -match '\bde\)') 'Firefox is the German one'
+    Check (Listed '7-Zip*') '7-Zip, which has no German installer, still installs'
+    if ($firefox.UninstallString) { Start-Process ($firefox.UninstallString -replace '"') '/S' -Wait }
+    Set-Settings 'dark' 'en'
 
     Note "== Uninstall three apps in a row, quietly where they allow it"
     # Something the uninstaller does not know about, and settings that a reinstall would use again.

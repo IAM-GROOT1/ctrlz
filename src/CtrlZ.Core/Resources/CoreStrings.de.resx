@@ -1510,4 +1510,10 @@
   <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
     <value>Der Installer dieser App läuft nicht als Administrator. Starten Sie CTRL+Z ohne Administratorrechte und installieren Sie die App erneut.</value>
   </data>
+  <data name="InstallLanguage_NoLanguagePackage" xml:space="preserve">
+    <value>{0} ist nicht im winget-Katalog; stattdessen wird {1} installiert.</value>
+  </data>
+  <data name="InstallLanguage_NoInstallerInLanguage" xml:space="preserve">
+    <value>Diese App hat kein Installationsprogramm in {0}; die Standardsprache wird installiert.</value>
+  </data>
 </root>

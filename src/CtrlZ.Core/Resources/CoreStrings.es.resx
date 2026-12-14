@@ -1508,4 +1508,10 @@
   <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
     <value>El instalador de esta aplicación no se puede ejecutar como administrador. Inicie CTRL+Z sin permisos de administrador y vuelva a instalarla.</value>
   </data>
+  <data name="InstallLanguage_NoLanguagePackage" xml:space="preserve">
+    <value>{0} no está en el catálogo de winget; se instala {1} en su lugar.</value>
+  </data>
+  <data name="InstallLanguage_NoInstallerInLanguage" xml:space="preserve">
+    <value>Esta aplicación no tiene instalador en {0}; se instala su idioma predeterminado.</value>
+  </data>
 </root>

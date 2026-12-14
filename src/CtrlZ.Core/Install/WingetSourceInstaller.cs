@@ -3,6 +3,7 @@
 
 using CtrlZ.Core.Localization;
 using System.Text.RegularExpressions;
+using CtrlZ.Core.Infrastructure;
 using CtrlZ.Core.Logging;
 using CtrlZ.Core.Models;
 using CtrlZ.Core.Services;
@@ -13,15 +14,22 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
 {
     private readonly WingetCli _winget;
     private readonly WingetDirectInstaller? _direct;
+    private readonly Func<string?> _language;
+
+    // winget's "no installer fits" and "no package found".
+    private const int NoApplicableInstaller = unchecked((int)0x8A150010);
+    private const int NoPackageFound = unchecked((int)0x8A150014);
 
     /// <param name="direct">
     /// Installs from winget's public catalog without winget when winget is missing or fails;
     /// null keeps winget as the only way.
     /// </param>
-    public WingetSourceInstaller(WingetCli winget, WingetDirectInstaller? direct = null)
+    /// <param name="language">The Settings choice of install language; null or empty follows Windows.</param>
+    public WingetSourceInstaller(WingetCli winget, WingetDirectInstaller? direct = null, Func<string?>? language = null)
     {
         _winget = winget;
         _direct = direct;
+        _language = language ?? (() => null);
     }
 
     public bool CanHandle(AppSource source) => source is AppSource.Winget or AppSource.MicrosoftStore;
@@ -66,10 +74,32 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
                 CoreText.Get("WingetSourceInstaller_WingetIsNotAvailableInstall"));
         }
 
-        context.Line($"winget install --id {app.PackageId} --exact --silent" + (source is null ? string.Empty : $" --source {source}"));
+        // The Store picks its own language; winget's catalog has installers per language.
+        var culture = InstallLanguage.For(app.InstallLanguage, _language());
+        var locale = source is null ? culture.Name : null;
+        var localized = source is null ? InstallLanguage.LanguagePackage(app.PackageId, culture) : null;
+        var packageId = localized ?? app.PackageId;
         var lastPercent = -1;
-        var result = await _winget.InstallAsync(
-            app.PackageId,
+        var result = await RunWingetAsync(packageId, locale).ConfigureAwait(false);
+        if (localized is not null && IsNotFound(result))
+        {
+            context.Line(CoreText.Format("InstallLanguage_NoLanguagePackage", localized, app.PackageId));
+            packageId = app.PackageId;
+            result = await RunWingetAsync(packageId, locale).ConfigureAwait(false);
+        }
+
+        if (locale is not null && IsNoInstallerForLanguage(result))
+        {
+            context.Line(CoreText.Format("InstallLanguage_NoInstallerInLanguage", culture.NativeName));
+            result = await RunWingetAsync(packageId, null).ConfigureAwait(false);
+        }
+
+        Task<ProcessResult> RunWingetAsync(string id, string? withLocale)
+        {
+            context.Line($"winget install --id {id} --exact --silent" + (source is null ? string.Empty : $" --source {source}") +
+                         (withLocale is null ? string.Empty : $" --locale {withLocale}"));
+            return _winget.InstallAsync(
+            id,
             source,
             line =>
             {
@@ -88,7 +118,9 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
                     context.Report(app, InstallStatus.Installing, CoreText.Format("WingetSourceInstaller_DownloadingOrInstalling", percent), percent / 100d);
                 }
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken,
+            withLocale);
+        }
 
         var combined = result.CombinedOutput;
         if (result.ExitCode == 0 ||
@@ -152,6 +184,15 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
     /// installer is never started twice and an administrator's winget policy is never bypassed.
     /// See winget's returnCodes.md.
     /// </summary>
+    /// <summary>winget found the package, but no installer in the language asked for.</summary>
+    internal static bool IsNoInstallerForLanguage(ProcessResult result) =>
+        result.ExitCode == NoApplicableInstaller ||
+        result.ExitCode != 0 && result.CombinedOutput.Contains("No applicable installer", StringComparison.OrdinalIgnoreCase);
+
+    internal static bool IsNotFound(ProcessResult result) =>
+        result.ExitCode == NoPackageFound ||
+        result.ExitCode != 0 && result.CombinedOutput.Contains("No package found", StringComparison.OrdinalIgnoreCase);
+
     internal static bool ShouldInstallDirectly(int exitCode)
     {
         var code = unchecked((uint)exitCode);

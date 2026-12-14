@@ -47,6 +47,9 @@ public sealed class AppEntry
     /// <summary>Absolute path for <see cref="AppSource.LocalFile"/>.</summary>
     public string? LocalPath { get; set; }
 
+    /// <summary>Language to install this app in, such as "en-US"; null follows Settings.</summary>
+    public string? InstallLanguage { get; set; }
+
     /// <summary>Optional silent switches. Empty means CTRL+Z picks defaults by installer type.</summary>
     public string? SilentArgs { get; set; }
 
@@ -97,6 +100,7 @@ public sealed class AppEntry
         GitHubAssetKind = GitHubAssetKind,
         LocalPath = LocalPath,
         SilentArgs = SilentArgs,
+        InstallLanguage = InstallLanguage,
         ExpectedSha256 = ExpectedSha256,
         InstallLocation = InstallLocation,
         IconPath = IconPath,
