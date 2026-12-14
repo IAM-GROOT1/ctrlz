@@ -1,16 +1,27 @@
+<div align="center">
+
+<img src="branding/ctrlz-app-logo-dark-256.png" alt="CTRL+Z logo" width="96" />
+
 # CTRL+Z
 
 **Undo a clean Windows install.**
 
-[github.com/IAM-GROOT1/ctrlz](https://github.com/IAM-GROOT1/ctrlz)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%2010%20%26%2011-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/IAM-GROOT1/ctrlz/releases/latest)
+[![Support CTRL+Z on Ko-fi](https://img.shields.io/badge/Support%20CTRL%2BZ-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/iamgroot1)
 
-**[Download](https://github.com/IAM-GROOT1/ctrlz/releases/latest)** · **[See all topics](#topics)** · **[Support CTRL+Z on Ko-fi](https://ko-fi.com/iamgroot1)**
+Free and open source · x64 and ARM64 · no account, no telemetry
 
-CTRL+Z is a local-first Windows desktop app that rebuilds your app list and restores your
-Chromium and Firefox browser profiles after a fresh install. It scans what is installed now,
-saves a portable JSON profile, and reinstalls it silently later — including apps winget does
-not carry. It also makes full browser-profile backups for browsers without sync, with a
-focus on Helium, Zen, and multiple profiles.
+</div>
+
+CTRL+Z rebuilds your apps and browser profiles after a fresh Windows install. It scans what is
+installed, saves it as a portable profile, and reinstalls everything silently later, including
+apps winget does not carry. It also backs up Chromium and Firefox profiles for browsers without
+sync, such as Helium and Zen.
+
+![CTRL+Z in use: My Apps, the Catalog, Ready to wipe, Tweaks and Install](docs/screenshots/demo.gif)
+
+<details>
+<summary>More screenshots</summary>
 
 ![CTRL+Z app list](docs/screenshots/myapps-dark.png)
 
@@ -18,54 +29,20 @@ focus on Helium, Zen, and multiple profiles.
 | --- | --- | --- |
 | ![Scan](docs/screenshots/scan.png) | ![Add app](docs/screenshots/add-app.png) | ![Catalog](docs/screenshots/catalog.png) |
 
-A 26-second tour: a saved profile with app icons, the Catalog, the pre-wipe check with Keep your files, a reversible tweak and the Install page.
-
-![CTRL+Z in use: My Apps, the Catalog, Ready to wipe, Tweaks and Install](docs/screenshots/demo.gif)
+</details>
 
 ## Topics
 
-Pick a topic to jump to it. Longer topics start with a short summary; click the ▶ line to see the rest.
+| | |
+| --- | --- |
+| **Get started** | [Install](#install-from-the-built-artifacts) · [Removing CTRL+Z](#removing-ctrlz) · [On a fresh Windows install](#using-ctrlz-on-a-fresh-windows-install) |
+| **What it does** | [Rebuild apps](#rebuild-apps) · [Browser backup](#chromium-and-firefox-browser-backup) · [App updates](#app-updates) · [Everything else](#everything-else) |
+| **Safety and privacy** | [Before you wipe](#before-you-wipe) · [Post-install commands](#post-install-commands) · [Privacy](#privacy) |
+| **Guides and help** | [Updates](#updates) · [Command line](#command-line) · [Profile JSON](#profile-json) · [Browser limits](#browser-backup-limitations) · [Troubleshooting](#troubleshooting) |
+| **For developers** | [Why this stack](#why-this-stack) · [Architecture](#architecture) · [Build and run](#build-and-run) · [Testing restore](#testing-browser-restore-on-a-fresh-vm) · [Releasing](#releasing) |
+| **About** | [What's coming](#whats-coming) · [**Support CTRL+Z** ❤](#support-ctrlz) · [License](#license) · [Brand assets](#brand-assets) |
 
-- **Get started**
-  - [Install from the built artifacts](#install-from-the-built-artifacts)
-    - [Removing CTRL+Z](#removing-ctrlz)
-    - [Portable data](#portable-data)
-  - [Using CTRL+Z on a fresh Windows install](#using-ctrlz-on-a-fresh-windows-install)
-- **What it does**
-  - [Features](#features)
-    - [Rebuild apps](#rebuild-apps)
-    - [Chromium and Firefox browser backup](#chromium-and-firefox-browser-backup)
-    - [App updates](#app-updates)
-    - [Everything else](#everything-else)
-- **Safety and privacy**
-  - [Before you wipe](#before-you-wipe)
-  - [Post-install commands](#post-install-commands)
-  - [Privacy](#privacy)
-- **Guides and help**
-  - [Updates](#updates)
-  - [Command line](#command-line)
-  - [Profile JSON](#profile-json)
-  - [Browser backup limitations](#browser-backup-limitations)
-  - [Troubleshooting](#troubleshooting)
-- **For developers**
-  - [Why this stack](#why-this-stack)
-  - [Architecture](#architecture)
-    - [Adding a settings-backup module later](#adding-a-settings-backup-module-later)
-  - [Build and run](#build-and-run)
-    - [Requirements](#requirements)
-    - [Run from source](#run-from-source)
-    - [Tests](#tests)
-    - [Build the portable single exe](#build-the-portable-single-exe)
-    - [Build the installer](#build-the-installer)
-  - [Testing browser restore on a fresh VM](#testing-browser-restore-on-a-fresh-vm)
-  - [Releasing](#releasing)
-    - [Asset naming](#asset-naming)
-    - [Website rebuild hook](#website-rebuild-hook)
-- **About the project**
-  - [What's coming](#whats-coming)
-  - [Support CTRL+Z](#support-ctrlz)
-  - [License](#license)
-  - [Brand assets](#brand-assets)
+Longer topics start with a short summary; click the ▶ line to see the rest.
 
 ## Install from the built artifacts
 
@@ -957,12 +934,14 @@ See [`ROADMAP.md`](ROADMAP.md) for the detail behind each section.
 
 ## Support CTRL+Z
 
-CTRL+Z is free and open source, and everything that is free today stays free. If it saved you
-time, you can buy me a coffee on **[Ko-fi](https://ko-fi.com/iamgroot1)**. The app has the same link
-under *Support CTRL+Z* in the sidebar and in Settings. Support is optional: nothing in the app
-depends on it, and you never need an account.
+> **CTRL+Z is free, and everything that is free today stays free.** If it saved you an afternoon
+> of reinstalling, you can buy me a coffee. It keeps the project going.
+>
+> [![Support CTRL+Z on Ko-fi](https://img.shields.io/badge/Buy%20me%20a%20coffee-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/iamgroot1)
 
-Reporting a bug, suggesting an idea or starring the repository helps just as much.
+Support is optional: nothing in the app depends on it, and you never need an account. The app has
+the same link under *Support CTRL+Z* in the sidebar and in Settings. Reporting a bug, suggesting an
+idea or starring the repository helps just as much.
 
 [↑ Back to topics](#topics)
 
