@@ -3559,4 +3559,37 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Readiness_KeepReadable" xml:space="preserve">
     <value>Von Windows verschlüsselte Dateien, die in dieser Kopie für jeden lesbar sind: {0}. Bewahren Sie das Laufwerk sicher auf; nach dem Zurückkopieren bleiben sie unverschlüsselt.</value>
   </data>
+  <data name="Scan_UninstallQuiet" xml:space="preserve">
+    <value>Leise entfernen, ohne die eigenen Fenster der App</value>
+  </data>
+  <data name="Scan_BulkQuiet" xml:space="preserve">
+    <value>Leise entfernen, wo die App es erlaubt, ohne ihre eigenen Fenster</value>
+  </data>
+  <data name="Scan_UninstallQuietWaiting" xml:space="preserve">
+    <value>{0} wird leise entfernt. Windows fragt eventuell zuerst nach der Berechtigung.</value>
+  </data>
+  <data name="Scan_LeftoversTitle" xml:space="preserve">
+    <value>Zurückgelassene Ordner</value>
+  </data>
+  <data name="Scan_LeftoversMessage" xml:space="preserve">
+    <value>Das Deinstallationsprogramm hat diese Ordner zurückgelassen. Angehakte Ordner kommen in den Papierkorb, dort können Sie sie noch wiederherstellen. Einstellungsordner sind nicht angehakt: Eine Neuinstallation würde sie wieder verwenden.</value>
+  </data>
+  <data name="Scan_LeftoversRecycle" xml:space="preserve">
+    <value>In den Papierkorb</value>
+  </data>
+  <data name="Scan_LeftoversKeep" xml:space="preserve">
+    <value>Behalten</value>
+  </data>
+  <data name="Scan_LeftoverFolder" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverSettings" xml:space="preserve">
+    <value>Einstellungen: {0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverOf" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Scan_LeftoversMoved" xml:space="preserve">
+    <value>Ordner in den Papierkorb verschoben: {0} von {1}.</value>
+  </data>
 </root>

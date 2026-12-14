@@ -3561,4 +3561,37 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Readiness_KeepReadable" xml:space="preserve">
     <value>Files encrypted by Windows that are readable by anyone in this copy: {0}. Keep the drive safe; they stay unencrypted when you put them back.</value>
   </data>
+  <data name="Scan_UninstallQuiet" xml:space="preserve">
+    <value>Remove it quietly, without the app's own windows</value>
+  </data>
+  <data name="Scan_BulkQuiet" xml:space="preserve">
+    <value>Remove quietly where the app allows it, without its own windows</value>
+  </data>
+  <data name="Scan_UninstallQuietWaiting" xml:space="preserve">
+    <value>Removing {0} quietly. Windows may ask for permission first.</value>
+  </data>
+  <data name="Scan_LeftoversTitle" xml:space="preserve">
+    <value>Folders left behind</value>
+  </data>
+  <data name="Scan_LeftoversMessage" xml:space="preserve">
+    <value>The uninstaller left these folders behind. Ticked folders go to the Recycle Bin, so you can still restore them from there. Settings folders are not ticked: a reinstall would use them again.</value>
+  </data>
+  <data name="Scan_LeftoversRecycle" xml:space="preserve">
+    <value>Move to Recycle Bin</value>
+  </data>
+  <data name="Scan_LeftoversKeep" xml:space="preserve">
+    <value>Keep them</value>
+  </data>
+  <data name="Scan_LeftoverFolder" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverSettings" xml:space="preserve">
+    <value>Settings: {0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverOf" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Scan_LeftoversMoved" xml:space="preserve">
+    <value>Folders moved to the Recycle Bin: {0} of {1}.</value>
+  </data>
 </root>

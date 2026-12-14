@@ -159,10 +159,19 @@ the fresh install) and opens the right page. Open it again with **Settings → W
   active filter; **Select with a source** skips the apps that cannot be installed again.
 - **Save all as a profile** keeps everything the scan found that has an install source, in one click.
 - **Uninstall** an app from the Scan page. CTRL+Z asks first and then starts the app's own
-  uninstaller in its own window: no silent removal, and Windows still asks for permission when it
-  is needed. The app leaves the list once Windows no longer has it, and your profiles do not change.
-  Tick several apps and choose **Uninstall selected** to go through them one after another; you see
-  every name first and can stop at any point.
+  uninstaller in its own window. Windows still asks for permission when it is needed. The app
+  leaves the list once Windows no longer has it, and your profiles do not change. Tick several apps
+  and choose **Uninstall selected** to go through them one after another; you see every name first
+  and can stop at any point.
+  - **Remove quietly** is offered when the app supports it: it has a quiet uninstall command of
+    its own, uses Windows Installer (a progress bar only, and no restart by itself), or uses an
+    Inno Setup uninstaller. Other uninstallers always open their own window. It is off until you
+    tick it.
+  - **Folders left behind** are offered once an app is gone: its program folder (ticked) and a
+    settings folder of the same name in AppData (not ticked, because a reinstall would use it
+    again). Only folders that clearly belonged to that app are listed. Folders of Windows, shared
+    folders such as *Common Files*, folders another installed app uses, and CTRL+Z's own are never
+    listed. Ticked folders go to the **Recycle Bin**, so you can put them back.
 - Save **multiple portable profiles** (`Work PC`, `Gaming PC`, …) as human-readable JSON;
   import/export them anywhere. **Export** says what needs attention on the other PC (local
   installers to copy along, post-install commands that stay blocked until reviewed there) and
