@@ -221,6 +221,11 @@ try {
 
     Note "== Install in another language"
     Set-Content (Join-Path $data 'settings.json') (@{ theme = 'dark'; language = 'en'; hasCompletedOnboarding = $true; autoRefreshCatalog = $false; autoCheckForUpdates = $false; installLanguage = 'de-DE' } | ConvertTo-Json)
+    # The runners come with English Firefox, and winget leaves an installed app alone.
+    $uninstallKeys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    foreach ($old in @(Get-ItemProperty $uninstallKeys -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'Mozilla Firefox*')) {
+        Note "  removing the runner's $($old.DisplayName)"; Start-Process ($old.UninstallString -replace '"') '/S' -Wait; Start-Sleep 5
+    }
     $german = Join-Path $env:RUNNER_TEMP 'e2e-german.json'
     Set-Content $german '{"schemaVersion":1,"name":"german","apps":[{"name":"Firefox","packageId":"Mozilla.Firefox"},{"name":"7-Zip","packageId":"7zip.7zip"}]}'
     & $Cli install $german --yes | Out-File (Join-Path $Out 'install-german.txt'); Check ($LASTEXITCODE -eq 0) "install in German (exit $LASTEXITCODE)"
