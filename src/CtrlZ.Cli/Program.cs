@@ -33,6 +33,8 @@ var githubInstaller = new GitHubSourceInstaller(github, downloads, fileInstaller
 // One instance: it holds its checked index file open.
 var wingetCatalog = new CtrlZ.Core.WingetData.WingetCatalog(
     paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log);
+var scoopCatalog = new CtrlZ.Core.Scoop.ScoopCatalog(paths, downloads, log);
+var chocolateyFeed = new CtrlZ.Core.Scoop.ChocolateyFeed(downloads, log);
 var engine = new InstallEngine(
     paths,
     new ISourceInstaller[]
@@ -41,7 +43,9 @@ var engine = new InstallEngine(
             wingetCatalog, downloads, fileInstaller, log, githubInstaller, new WinUtilCatalogService(paths, downloads, log).WebsiteLookup(), () => settings.InstallLanguage), () => settings.InstallLanguage),
         new DirectUrlSourceInstaller(downloads, fileInstaller),
         githubInstaller,
-        new LocalFileSourceInstaller(fileInstaller)
+        new LocalFileSourceInstaller(fileInstaller),
+        new CtrlZ.Core.Scoop.ScoopSourceInstaller(scoopCatalog, downloads, fileInstaller, runner, log),
+        new CtrlZ.Core.Scoop.ChocolateySourceInstaller(runner, log)
     },
     new InstallStateStore(paths.InstallStateFile, log),
     profiles,
@@ -68,7 +72,9 @@ var environment = new CliEnvironment
         wingetAvailable: token => winget.IsAvailableAsync(token),
         findInCatalog: wingetCatalog.FindAsync)
     {
-        WingetBlocked = () => winget.IsCatalogBlockedByPolicy
+        WingetBlocked = () => winget.IsCatalogBlockedByPolicy,
+        FindScoop = scoopCatalog.ManifestAsync,
+        FindChocolatey = chocolateyFeed.FindAsync
     },
     ListUpdates = token => winget.ListUpgradesAsync(token),
     Upgrade = async (id, onLine, token) =>

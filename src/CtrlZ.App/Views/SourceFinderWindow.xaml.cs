@@ -10,11 +10,21 @@ using System.Windows.Input;
 using CtrlZ.App.Services;
 using CtrlZ.Core.Logging;
 using CtrlZ.Core.Models;
+using CtrlZ.Core.Scoop;
 using CtrlZ.Core.Services;
 
 namespace CtrlZ.App.Views;
 
-/// <summary>One search result: a winget package or a GitHub project.</summary>
+/// <summary>Where the Find source window searches.</summary>
+public enum SourceFinderMode
+{
+    Winget,
+    GitHub,
+    Scoop,
+    Chocolatey
+}
+
+/// <summary>One search result: a winget package, a GitHub project, a Scoop app or a Chocolatey package.</summary>
 public sealed record SourceResult(string Title, string Id, string? Detail, string? Right, WingetPackage? Package)
 {
     public bool HasDetail => !string.IsNullOrWhiteSpace(Detail);
@@ -25,13 +35,13 @@ public sealed record SourceResult(string Title, string Id, string? Detail, strin
 
 /// <summary>
 /// Finds an install source for a scanned app that has none (or a doubtful one): search winget,
-/// search GitHub, open the app's own website, or hand it to Add App.
+/// search GitHub, Scoop or Chocolatey, open the app's own website, or hand it to Add App.
 /// </summary>
 public partial class SourceFinderWindow : Window
 {
     private readonly AppServices _services;
     private readonly ScannedApp _app;
-    private bool _gitHubMode;
+    private SourceFinderMode _mode;
     private bool _busy;
 
     public SourceFinderWindow(AppServices services, ScannedApp app)
@@ -48,8 +58,10 @@ public partial class SourceFinderWindow : Window
         {
             SearchBox.Focus();
             SearchBox.SelectAll();
-            var useGitHub = app.UsesGitHub || !await _services.Winget.IsAvailableAsync();
-            await SetModeAsync(useGitHub);
+            var mode = app.UsesManager ? (app.ManagerSource == AppSource.Scoop ? SourceFinderMode.Scoop : SourceFinderMode.Chocolatey)
+                : app.UsesGitHub || !await _services.Winget.IsAvailableAsync() ? SourceFinderMode.GitHub
+                : SourceFinderMode.Winget;
+            await SetModeAsync(mode);
         };
         KeyDown += (_, e) =>
         {
@@ -69,21 +81,51 @@ public partial class SourceFinderWindow : Window
     /// <summary>The GitHub project (owner/project) chosen, if any.</summary>
     public string? SelectedRepo { get; private set; }
 
+    /// <summary>The Scoop app or Chocolatey package chosen, if any.</summary>
+    public (AppSource Source, string Id)? SelectedManager { get; private set; }
+
     /// <summary>True when the user chose to add the app by hand on the Add App page.</summary>
     public bool AddByHandRequested { get; private set; }
 
-    private async Task SetModeAsync(bool gitHub)
+    private async Task SetModeAsync(SourceFinderMode mode)
     {
-        _gitHubMode = gitHub;
-        WingetTab.IsChecked = !gitHub;
-        GitHubTab.IsChecked = gitHub;
-        IdLabel.Text = gitHub ? Loc.Get("SourceFinder_GitHubProject") : Loc.Get("WingetMatch_PackageId");
-        AutomationProperties.SetName(SearchBox, gitHub ? Loc.Get("SourceFinder_SearchGitHub") : Loc.Get("WingetMatch_SearchWinget"));
+        _mode = mode;
+        WingetTab.IsChecked = mode == SourceFinderMode.Winget;
+        GitHubTab.IsChecked = mode == SourceFinderMode.GitHub;
+        ScoopTab.IsChecked = mode == SourceFinderMode.Scoop;
+        ChocolateyTab.IsChecked = mode == SourceFinderMode.Chocolatey;
+        IdLabel.Text = mode switch
+        {
+            SourceFinderMode.GitHub => Loc.Get("SourceFinder_GitHubProject"),
+            SourceFinderMode.Scoop => Loc.Get("SourceFinder_ScoopApp"),
+            SourceFinderMode.Chocolatey => Loc.Get("SourceFinder_ChocolateyPackage"),
+            _ => Loc.Get("WingetMatch_PackageId")
+        };
+        AutomationProperties.SetName(SearchBox, mode switch
+        {
+            SourceFinderMode.GitHub => Loc.Get("SourceFinder_SearchGitHub"),
+            SourceFinderMode.Scoop => Loc.Get("SourceFinder_SearchScoop"),
+            SourceFinderMode.Chocolatey => Loc.Get("SourceFinder_SearchChocolatey"),
+            _ => Loc.Get("WingetMatch_SearchWinget")
+        });
         AutomationProperties.SetName(PackageIdBox, IdLabel.Text);
+        ManagerNote.Text = mode switch
+        {
+            SourceFinderMode.Scoop => ScoopLocation.Command() is null ? Loc.Get("SourceFinder_ScoopNoteMissing") : Loc.Get("SourceFinder_ScoopNote"),
+            SourceFinderMode.Chocolatey => ChocolateySourceInstaller.Command() is null ? Loc.Get("SourceFinder_ChocolateyNoteMissing") : Loc.Get("SourceFinder_ChocolateyNote"),
+            _ => string.Empty
+        };
+        ManagerNote.Visibility = ManagerNote.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
 
         // The other tab's results must not be picked here, not even while a search is still running.
         Results.Clear();
-        PackageIdBox.Text = gitHub && _app.UsesGitHub ? "github.com/" + _app.GitHubRepo : string.Empty;
+        PackageIdBox.Text = mode switch
+        {
+            SourceFinderMode.GitHub when _app.UsesGitHub => "github.com/" + _app.GitHubRepo,
+            SourceFinderMode.Scoop when _app is { UsesManager: true, ManagerSource: AppSource.Scoop } => _app.ManagerId!,
+            SourceFinderMode.Chocolatey when _app is { UsesManager: true, ManagerSource: AppSource.Chocolatey } => _app.ManagerId!,
+            _ => string.Empty
+        };
         await SearchAsync();
     }
 
@@ -94,14 +136,14 @@ public partial class SourceFinderWindow : Window
             return;
         }
 
-        bool searchedGitHub;
+        SourceFinderMode searched;
         do
         {
             // The tab was switched while the other search ran: its results do not belong here.
-            searchedGitHub = _gitHubMode;
+            searched = _mode;
             await SearchOnceAsync();
         }
-        while (searchedGitHub != _gitHubMode);
+        while (searched != _mode);
     }
 
     private async Task SearchOnceAsync()
@@ -124,7 +166,31 @@ public partial class SourceFinderWindow : Window
         EmptyResults.Visibility = Visibility.Collapsed;
         try
         {
-            if (_gitHubMode)
+            if (_mode == SourceFinderMode.Scoop)
+            {
+                SearchStatus.Text = Loc.Get("SourceFinder_SearchingScoop");
+                foreach (var app in await _services.Scoop.SearchAsync(query))
+                {
+                    Results.Add(new SourceResult(app.Name, app.Id, app.Description, app.Version, null));
+                }
+
+                SearchStatus.Text = Results.Count == 0
+                    ? Loc.Get("SourceFinder_NoScoopResults")
+                    : Loc.Format("SourceFinder_ManagerResults", Results.Count);
+            }
+            else if (_mode == SourceFinderMode.Chocolatey)
+            {
+                SearchStatus.Text = Loc.Get("SourceFinder_SearchingChocolatey");
+                foreach (var package in await _services.Chocolatey.SearchAsync(query))
+                {
+                    Results.Add(new SourceResult(package.Title, package.Id, package.Summary, package.Version, null));
+                }
+
+                SearchStatus.Text = Results.Count == 0
+                    ? Loc.Get("SourceFinder_NoChocolateyResults")
+                    : Loc.Format("SourceFinder_ManagerResults", Results.Count);
+            }
+            else if (_mode == SourceFinderMode.GitHub)
             {
                 SearchStatus.Text = Loc.Get("SourceFinder_SearchingGitHub");
                 var matches = await _services.GitHubFinder.SearchAsync(query);
@@ -174,9 +240,13 @@ public partial class SourceFinderWindow : Window
         }
     }
 
-    private async void WingetTab_Click(object sender, RoutedEventArgs e) => await SetModeAsync(false);
+    private async void WingetTab_Click(object sender, RoutedEventArgs e) => await SetModeAsync(SourceFinderMode.Winget);
 
-    private async void GitHubTab_Click(object sender, RoutedEventArgs e) => await SetModeAsync(true);
+    private async void GitHubTab_Click(object sender, RoutedEventArgs e) => await SetModeAsync(SourceFinderMode.GitHub);
+
+    private async void ScoopTab_Click(object sender, RoutedEventArgs e) => await SetModeAsync(SourceFinderMode.Scoop);
+
+    private async void ChocolateyTab_Click(object sender, RoutedEventArgs e) => await SetModeAsync(SourceFinderMode.Chocolatey);
 
     private async void Search_Click(object sender, RoutedEventArgs e) => await SearchAsync();
 
@@ -209,11 +279,39 @@ public partial class SourceFinderWindow : Window
 
         if (string.IsNullOrWhiteSpace(id))
         {
-            SearchStatus.Text = _gitHubMode ? Loc.Get("SourceFinder_EnterGitHubProject") : Loc.Get("WingetMatch_SelectAResultOrPaste");
+            SearchStatus.Text = _mode == SourceFinderMode.GitHub ? Loc.Get("SourceFinder_EnterGitHubProject") : Loc.Get("WingetMatch_SelectAResultOrPaste");
             return;
         }
 
-        if (!_gitHubMode)
+        if (_mode == SourceFinderMode.Scoop)
+        {
+            if (ScoopApp.FromId(id) is not { } scoopApp)
+            {
+                SearchStatus.Text = Loc.Get("SourceFinder_BadScoopId");
+                return;
+            }
+
+            SelectedManager = (AppSource.Scoop, scoopApp.Id);
+            DialogResult = true;
+            Close();
+            return;
+        }
+
+        if (_mode == SourceFinderMode.Chocolatey)
+        {
+            if (!ChocolateyFeed.IsId(id))
+            {
+                SearchStatus.Text = Loc.Get("SourceFinder_BadChocolateyId");
+                return;
+            }
+
+            SelectedManager = (AppSource.Chocolatey, id);
+            DialogResult = true;
+            Close();
+            return;
+        }
+
+        if (_mode == SourceFinderMode.Winget)
         {
             SelectedPackage = Results.FirstOrDefault(r => r.Package is not null && r.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.Package
                               ?? new WingetPackage(SearchBox.Text.Trim(), id, null, null);

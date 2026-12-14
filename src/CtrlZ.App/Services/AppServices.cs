@@ -43,6 +43,8 @@ public sealed class AppServices : IDisposable
 
     /// <summary>Finds GitHub projects for apps winget does not know.</summary>
     public GitHubSourceFinder GitHubFinder { get; private init; } = null!;
+    public CtrlZ.Core.Scoop.ScoopCatalog Scoop { get; private init; } = null!;
+    public CtrlZ.Core.Scoop.ChocolateyFeed Chocolatey { get; private init; } = null!;
     public FileInstallService FileInstaller { get; private init; } = null!;
 
     /// <summary>Which GitHub release each app was installed from.</summary>
@@ -96,13 +98,17 @@ public sealed class AppServices : IDisposable
         // One instance: it holds its checked index file open.
         var wingetCatalog = new CtrlZ.Core.WingetData.WingetCatalog(
             paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log);
+        var scoopCatalog = new CtrlZ.Core.Scoop.ScoopCatalog(paths, downloads, log);
+        var chocolateyFeed = new CtrlZ.Core.Scoop.ChocolateyFeed(downloads, log);
         var installers = new ISourceInstaller[]
         {
             new WingetSourceInstaller(winget, new WingetDirectInstaller(
                 wingetCatalog, downloads, fileInstaller, log, githubInstaller, catalog.WebsiteLookup(), () => settings.InstallLanguage), () => settings.InstallLanguage),
             new DirectUrlSourceInstaller(downloads, fileInstaller),
             githubInstaller,
-            new LocalFileSourceInstaller(fileInstaller)
+            new LocalFileSourceInstaller(fileInstaller),
+            new CtrlZ.Core.Scoop.ScoopSourceInstaller(scoopCatalog, downloads, fileInstaller, runner, log),
+            new CtrlZ.Core.Scoop.ChocolateySourceInstaller(runner, log)
         };
         var installEngine = new InstallEngine(
             paths, installers, installStates, profiles, wingetBootstrap, log, DependencyCatalog.LoadEmbedded());
@@ -119,6 +125,8 @@ public sealed class AppServices : IDisposable
             Downloads = downloads,
             GitHub = github,
             GitHubFinder = new GitHubSourceFinder(downloads, log),
+            Scoop = scoopCatalog,
+            Chocolatey = chocolateyFeed,
             GitHubReleases = githubReleases,
             GitHubInstaller = githubInstaller,
             FileInstaller = fileInstaller,

@@ -237,6 +237,24 @@ try {
     if ($firefox.UninstallString) { Start-Process ($firefox.UninstallString -replace '"') '/S' -Wait }
     Set-Settings 'dark' 'en'
 
+    Note "== Install from Scoop and Chocolatey"
+    $scoopCmd = Join-Path $env:USERPROFILE 'scoop\shims\scoop.cmd'; $choco = Join-Path $env:ProgramData 'chocolatey\bin\choco.exe'
+    Note "  Scoop installed: $(Test-Path $scoopCmd); Chocolatey installed: $(Test-Path $choco)"
+    $managers = Join-Path $env:RUNNER_TEMP 'e2e-managers.json'
+    Set-Content $managers '{"schemaVersion":1,"name":"managers","apps":[{"name":"jq","source":"scoop","packageId":"main/jq"},{"name":"lessmsi","source":"chocolatey","packageId":"lessmsi"}]}'
+    & $Cli install $managers --yes | Out-File (Join-Path $Out 'install-managers.txt'); $managersExit = $LASTEXITCODE
+    Get-Content (Join-Path $Out 'install-managers.txt') | Where-Object { $_ -match 'scoop|choco|Scoop|Chocolatey|jq|lessmsi' } | Select-Object -First 25 | ForEach-Object { Note "  $_" }
+    $jq = @(Get-ChildItem (Join-Path $data 'apps'), (Join-Path $env:USERPROFILE 'scoop\apps\jq') -Recurse -Filter 'jq*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1)
+    Note "  jq: $($jq.FullName)"
+    Check ($jq.Count -eq 1) 'jq from Scoop is installed'
+    if ($jq.Count -eq 1) { Check ((& $jq[0].FullName --version) -match 'jq-1') 'jq runs' }
+    if (Test-Path $choco) {
+        Check ($managersExit -eq 0) "Scoop and Chocolatey installs succeed (exit $managersExit)"
+        Check (Test-Path (Join-Path $env:ProgramData 'chocolatey\lib\lessmsi')) 'lessmsi from Chocolatey is installed'
+    } else {
+        Check ((Get-Content (Join-Path $Out 'install-managers.txt') -Raw) -match 'Chocolatey, which is not installed') 'without Chocolatey the app asks for it'
+    }
+
     Note "== Uninstall three apps in a row, quietly where they allow it"
     # Something the uninstaller does not know about, and settings that a reinstall would use again.
     $leftover = Get-Item 'C:\Program Files\KeePassXC', 'C:\Program Files (x86)\KeePassXC' -ErrorAction SilentlyContinue | Select-Object -First 1

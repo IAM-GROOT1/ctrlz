@@ -37,13 +37,22 @@ public sealed class ScannedApp
     /// <summary>A GitHub release source (owner/project) when winget has no match.</summary>
     public string? GitHubRepo { get; set; }
 
+    /// <summary>Scoop or Chocolatey, when the user picked one of them as the source.</summary>
+    public AppSource? ManagerSource { get; set; }
+
+    /// <summary>The Scoop app (bucket/name) or Chocolatey package id for <see cref="ManagerSource"/>.</summary>
+    public string? ManagerId { get; set; }
+
     public bool IsMatched => !string.IsNullOrWhiteSpace(MatchedWingetId);
 
-    /// <summary>True when CTRL+Z knows where to install this app from: a winget id or a GitHub project.</summary>
-    public bool HasSource => IsMatched || !string.IsNullOrWhiteSpace(GitHubRepo);
+    /// <summary>True when CTRL+Z knows where to install this app from: a winget id, a GitHub project, Scoop or Chocolatey.</summary>
+    public bool HasSource => IsMatched || !string.IsNullOrWhiteSpace(GitHubRepo) || UsesManager;
+
+    /// <summary>True when the source is Scoop or Chocolatey (winget has no match).</summary>
+    public bool UsesManager => !IsMatched && !IsStoreApp && ManagerSource is AppSource.Scoop or AppSource.Chocolatey && !string.IsNullOrWhiteSpace(ManagerId);
 
     /// <summary>True when the source is a GitHub project (winget has no match).</summary>
-    public bool UsesGitHub => !IsMatched && !IsStoreApp && !string.IsNullOrWhiteSpace(GitHubRepo);
+    public bool UsesGitHub => !IsMatched && !IsStoreApp && !UsesManager && !string.IsNullOrWhiteSpace(GitHubRepo);
 
     /// <summary>The app's own web page from the registry, for finding a download by hand.</summary>
     public string? Website => Links.FirstOrDefault();
@@ -54,6 +63,8 @@ public sealed class ScannedApp
     /// </summary>
     public string SourceLabel => IsStoreApp
         ? CoreText.Get("Source_Store")
+        : UsesManager
+            ? ManagerSource!.Value.Display()
         : UsesGitHub
             ? AppSource.GitHub.Display()
         : Source == AppSource.Winget && !IsMatched && string.IsNullOrWhiteSpace(PackageId)
@@ -65,9 +76,9 @@ public sealed class ScannedApp
         Name = Name,
         Publisher = Publisher,
         Version = Version,
-        Source = IsStoreApp ? AppSource.MicrosoftStore : UsesGitHub ? AppSource.GitHub : Source,
+        Source = IsStoreApp ? AppSource.MicrosoftStore : UsesManager ? ManagerSource!.Value : UsesGitHub ? AppSource.GitHub : Source,
         Category = Category,
-        PackageId = UsesGitHub ? null : MatchedWingetId ?? PackageId,
+        PackageId = UsesManager ? ManagerId : UsesGitHub ? null : MatchedWingetId ?? PackageId,
         GitHubRepo = UsesGitHub ? GitHubRepo : null,
         InstallLocation = InstallLocation,
         IconPath = IconPath,

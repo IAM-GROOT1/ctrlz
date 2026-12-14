@@ -1552,4 +1552,103 @@
   <data name="InstallLanguage_NoInstallerInLanguage" xml:space="preserve">
     <value>لا يتوفر لهذا التطبيق مثبّت باللغة {0}؛ سيتم تثبيت لغته الافتراضية.</value>
   </data>
+  <data name="Scoop_BadId" xml:space="preserve">
+    <value>"{0}" ليس تطبيقًا من Scoop. استخدم main/الاسم أو extras/الاسم.</value>
+  </data>
+  <data name="Scoop_ReadingManifest" xml:space="preserve">
+    <value>جارٍ قراءة بيان Scoop…</value>
+  </data>
+  <data name="Scoop_ManifestFailed" xml:space="preserve">
+    <value>تعذّرت قراءة بيان Scoop للتطبيق {0}: {1}</value>
+  </data>
+  <data name="Scoop_NeedsScoop" xml:space="preserve">
+    <value>يحتاج {0} إلى Scoop لتثبيته. ثبّت Scoop من scoop.sh ثم أعد المحاولة.</value>
+  </data>
+  <data name="Scoop_InstallingWithoutScoop" xml:space="preserve">
+    <value>Scoop غير مثبّت، لذا يثبّت CTRL+Z التطبيق {0} {1} بنفسه من {2}.</value>
+  </data>
+  <data name="Scoop_Downloading" xml:space="preserve">
+    <value>جارٍ التنزيل…</value>
+  </data>
+  <data name="Scoop_HashMismatch" xml:space="preserve">
+    <value>لا يطابق تنزيل {0} قيمة SHA-256 في بيان Scoop، لذا لم يُثبَّت.</value>
+  </data>
+  <data name="Scoop_DownloadFailed" xml:space="preserve">
+    <value>فشل التنزيل: {0}</value>
+  </data>
+  <data name="Scoop_Installing" xml:space="preserve">
+    <value>جارٍ التثبيت عبر Scoop…</value>
+  </data>
+  <data name="Scoop_Installed" xml:space="preserve">
+    <value>ثُبّت عبر Scoop.</value>
+  </data>
+  <data name="Scoop_TimedOut" xml:space="preserve">
+    <value>استغرق Scoop وقتًا طويلًا فأُوقف.</value>
+  </data>
+  <data name="Scoop_Failed" xml:space="preserve">
+    <value>تعذّر على Scoop تثبيته: {0}</value>
+  </data>
+  <data name="Chocolatey_BadId" xml:space="preserve">
+    <value>"{0}" ليس معرّف حزمة Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_NotInstalled" xml:space="preserve">
+    <value>يأتي {0} من Chocolatey، وهو غير مثبّت. ثبّت Chocolatey من chocolatey.org ثم أعد المحاولة.</value>
+  </data>
+  <data name="Chocolatey_Installing" xml:space="preserve">
+    <value>جارٍ التثبيت عبر Chocolatey…</value>
+  </data>
+  <data name="Chocolatey_TimedOut" xml:space="preserve">
+    <value>استغرق Chocolatey وقتًا طويلًا فأُوقف.</value>
+  </data>
+  <data name="Chocolatey_AsksPermission" xml:space="preserve">
+    <value>يحتاج Chocolatey إلى صلاحيات المسؤول، لذا يطلب Windows الإذن. تُحفظ مخرجاته في سجل Chocolatey نفسه.</value>
+  </data>
+  <data name="Chocolatey_PermissionRefused" xml:space="preserve">
+    <value>رُفض طلب الإذن من Windows، لذا لم يعمل Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_Installed" xml:space="preserve">
+    <value>ثُبّت عبر Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_Restart" xml:space="preserve">
+    <value>ثُبّت عبر Chocolatey. أعد تشغيل Windows لإكمال التثبيت.</value>
+  </data>
+  <data name="Chocolatey_Failed" xml:space="preserve">
+    <value>تعذّر على Chocolatey تثبيته (رمز الخروج {0}).</value>
+  </data>
+  <data name="InstallPlanner_Scoop" xml:space="preserve">
+    <value>Scoop {0}</value>
+  </data>
+  <data name="InstallPlanner_ScoopNote" xml:space="preserve">
+    <value>إذا كان Scoop مثبّتًا فسيثبّته لهذا المستخدم. ومن دونه يثبّته CTRL+Z بنفسه إن كان ملفًا محمولًا واحدًا له SHA-256.</value>
+  </data>
+  <data name="InstallPlanner_ScoopBadId" xml:space="preserve">
+    <value>لا يوجد تطبيق Scoop مسجّل. استخدم main/الاسم أو extras/الاسم.</value>
+  </data>
+  <data name="InstallPlanner_Chocolatey" xml:space="preserve">
+    <value>Chocolatey {0}</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyNote" xml:space="preserve">
+    <value>يحتاج إلى Chocolatey. يعمل بصلاحيات المسؤول، لذا يطلب Windows الإذن.</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyBadId" xml:space="preserve">
+    <value>لا يوجد معرّف حزمة Chocolatey صالح مسجّل.</value>
+  </data>
+  <data name="DryRunRunner_ScoopReady" xml:space="preserve">
+    <value>يوفّر Scoop الإصدار {0}.</value>
+  </data>
+  <data name="DryRunRunner_ScoopWithout" xml:space="preserve">
+    <value>الإصدار {0}. Scoop غير مثبّت؛ سيثبّته CTRL+Z بنفسه ويتحقق من SHA-256.</value>
+  </data>
+  <data name="DryRunRunner_ScoopNeeded" xml:space="preserve">
+    <value>الإصدار {0}. يحتاج هذا التطبيق إلى Scoop، وهو غير مثبّت.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyMissing" xml:space="preserve">
+    <value>لا يحتوي مستودع Chocolatey على الحزمة {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyReady" xml:space="preserve">
+    <value>يوفّر Chocolatey الإصدار {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
+    <value>الإصدار {0}. Chocolatey غير مثبّت، لذا لا يمكن تثبيت هذا التطبيق بعد.</value>
+  </data>
 </root>

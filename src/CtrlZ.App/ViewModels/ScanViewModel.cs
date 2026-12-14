@@ -274,6 +274,10 @@ public sealed partial class ScanViewModel : PageViewModelBase
         {
             item.ApplyGitHub(repository);
         }
+        else if (window.SelectedManager is { } manager)
+        {
+            item.ApplyManager(manager.Source, manager.Id);
+        }
         else
         {
             return;

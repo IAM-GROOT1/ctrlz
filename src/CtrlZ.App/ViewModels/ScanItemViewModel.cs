@@ -88,6 +88,8 @@ public sealed partial class ScanItemViewModel : ObservableObject
     public void ApplyMatch(WingetPackage package)
     {
         App.GitHubRepo = null;
+        App.ManagerSource = null;
+        App.ManagerId = null;
         App.MatchedWingetId = package.Id;
         App.PackageId = package.Id;
         App.MatchKind = WingetMatchKind.Manual;
@@ -104,7 +106,24 @@ public sealed partial class ScanItemViewModel : ObservableObject
         App.MatchKind = WingetMatchKind.None;
         App.MatchScore = 0;
         App.GitHubRepo = repository;
+        App.ManagerSource = null;
+        App.ManagerId = null;
         App.MatchReason = Loc.Format("ScanItem_GitHubChosen", repository);
+        App.Notes = App.MatchReason;
+        RefreshMatch();
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Uses a Scoop app or Chocolatey package the user picked as this app's source.</summary>
+    public void ApplyManager(AppSource source, string id)
+    {
+        App.MatchedWingetId = null;
+        App.MatchKind = WingetMatchKind.None;
+        App.MatchScore = 0;
+        App.GitHubRepo = null;
+        App.ManagerSource = source;
+        App.ManagerId = id;
+        App.MatchReason = Loc.Format("ScanItem_ManagerChosen", source.Display(), id);
         App.Notes = App.MatchReason;
         RefreshMatch();
         SelectionChanged?.Invoke(this, EventArgs.Empty);

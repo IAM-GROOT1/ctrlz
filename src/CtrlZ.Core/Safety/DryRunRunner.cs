@@ -59,6 +59,17 @@ public sealed class DryRunRunner
         _findInCatalog = findInCatalog;
     }
 
+    /// <summary>Reads a Scoop manifest; null leaves Scoop apps unchecked.</summary>
+    public Func<Scoop.ScoopApp, CancellationToken, Task<Scoop.ScoopManifest>>? FindScoop { get; init; }
+
+    /// <summary>Looks a package up in the Chocolatey repository; null leaves Chocolatey apps unchecked.</summary>
+    public Func<string, CancellationToken, Task<Scoop.ChocolateyPackage?>>? FindChocolatey { get; init; }
+
+    /// <summary>Whether Scoop and Chocolatey are installed; replaced in tests.</summary>
+    public Func<bool> ScoopInstalled { get; init; } = () => Scoop.ScoopLocation.Command() is not null;
+
+    public Func<bool> ChocolateyInstalled { get; init; } = () => Scoop.ChocolateySourceInstaller.Command() is not null;
+
     public async Task<DryRunReport> RunAsync(
         InstallPlan plan,
         IReadOnlyDictionary<string, AppEntry> appsById,
@@ -100,6 +111,8 @@ public sealed class DryRunRunner
                 AppSource.GitHub => await CheckGitHubAsync(item, app, cancellationToken).ConfigureAwait(false),
                 AppSource.DirectUrl => await CheckUrlAsync(item, app, cancellationToken).ConfigureAwait(false),
                 AppSource.LocalFile => CheckLocalFile(item, app),
+                AppSource.Scoop => await CheckScoopAsync(item, app, cancellationToken).ConfigureAwait(false),
+                AppSource.Chocolatey => await CheckChocolateyAsync(item, app, cancellationToken).ConfigureAwait(false),
                 _ => Result(item, PlanCheckStatus.Failed, CoreText.Get("DryRunRunner_UnsupportedSource"))
             };
         }
@@ -227,6 +240,51 @@ public sealed class DryRunRunner
         {
             return Result(item, PlanCheckStatus.Failed, CoreText.Get("DryRunRunner_TheLinkDidNotRespond") + ex.Message);
         }
+    }
+
+    private async Task<DryRunItem> CheckScoopAsync(InstallPlanItem item, AppEntry app, CancellationToken cancellationToken)
+    {
+        if (Scoop.ScoopApp.FromId(app.PackageId) is not { } scoopApp)
+        {
+            return Result(item, PlanCheckStatus.Failed, CoreText.Get("InstallPlanner_ScoopBadId"));
+        }
+
+        if (FindScoop is null)
+        {
+            return Result(item, PlanCheckStatus.Warning, CoreText.Get("DryRunRunner_UnsupportedSource"));
+        }
+
+        var manifest = await FindScoop(scoopApp, cancellationToken).ConfigureAwait(false);
+        if (ScoopInstalled())
+        {
+            return Result(item, PlanCheckStatus.Ready, CoreText.Format("DryRunRunner_ScoopReady", manifest.Version));
+        }
+
+        return manifest.ChooseForDirectInstall() is not null
+            ? Result(item, PlanCheckStatus.Ready, CoreText.Format("DryRunRunner_ScoopWithout", manifest.Version))
+            : Result(item, PlanCheckStatus.Warning, CoreText.Format("DryRunRunner_ScoopNeeded", manifest.Version));
+    }
+
+    private async Task<DryRunItem> CheckChocolateyAsync(InstallPlanItem item, AppEntry app, CancellationToken cancellationToken)
+    {
+        if (!Scoop.ChocolateyFeed.IsId(app.PackageId))
+        {
+            return Result(item, PlanCheckStatus.Failed, CoreText.Get("InstallPlanner_ChocolateyBadId"));
+        }
+
+        if (FindChocolatey is null)
+        {
+            return Result(item, PlanCheckStatus.Warning, CoreText.Get("DryRunRunner_UnsupportedSource"));
+        }
+
+        if (await FindChocolatey(app.PackageId!, cancellationToken).ConfigureAwait(false) is not { } package)
+        {
+            return Result(item, PlanCheckStatus.Failed, CoreText.Format("DryRunRunner_ChocolateyMissing", app.PackageId!));
+        }
+
+        return ChocolateyInstalled()
+            ? Result(item, PlanCheckStatus.Ready, CoreText.Format("DryRunRunner_ChocolateyReady", package.Version ?? "?"))
+            : Result(item, PlanCheckStatus.Warning, CoreText.Format("DryRunRunner_ChocolateyNeeded", package.Version ?? "?"));
     }
 
     private DryRunItem CheckLocalFile(InstallPlanItem item, AppEntry app)
