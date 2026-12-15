@@ -7,7 +7,15 @@ namespace CtrlZ.Core.Uninstall;
 
 /// <summary>A folder an uninstaller left behind.</summary>
 /// <param name="IsSettings">The app's settings in AppData, which a reinstall would use again.</param>
-public sealed record Leftover(string AppName, string Path, bool IsSettings, long Bytes);
+/// <param name="NamedAfterApp">The folder has exactly the app's name, so it is not a vendor folder that other programs may share.</param>
+public sealed record Leftover(string AppName, string Path, bool IsSettings, long Bytes, bool NamedAfterApp = false)
+{
+    /// <summary>
+    /// Ticked in the list without the user doing anything: only the app's own program folder. Settings
+    /// would be used again by a reinstall, and a folder with another name may hold other programs.
+    /// </summary>
+    public bool TickedByDefault => !IsSettings && NamedAfterApp;
+}
 
 /// <summary>Where an app's files were, looked up before it is removed.</summary>
 public sealed record LeftoverPlaces(string AppName, IReadOnlyList<string> ProgramFolders);
@@ -102,7 +110,7 @@ public sealed class LeftoverFinder
         {
             if (_isPlainFolder(folder) && !Overlaps(folder, used) && !found.Any(item => Overlaps(folder, [item.Path])))
             {
-                found.Add(new Leftover(places.AppName, folder, false, _size(folder)));
+                found.Add(new Leftover(places.AppName, folder, false, _size(folder), IsNamedAfter(Path.GetFileName(folder), places.AppName)));
             }
         }
 

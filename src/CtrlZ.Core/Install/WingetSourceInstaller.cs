@@ -76,7 +76,9 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
 
         // The Store picks its own language; winget's catalog has installers per language.
         var culture = InstallLanguage.For(app.InstallLanguage, _language());
-        var locale = source is null ? culture.Name : null;
+        // English (US) is what nearly every installer is in, and many declare no language at all, so
+        // asking for it would only make winget look twice.
+        var locale = source is null && !InstallLanguage.IsEnglishUs(culture) ? culture.Name : null;
         var localized = source is null ? InstallLanguage.LanguagePackage(app.PackageId, culture) : null;
         var packageId = localized ?? app.PackageId;
         var lastPercent = -1;

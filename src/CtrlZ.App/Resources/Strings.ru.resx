@@ -3733,4 +3733,7 @@
   <data name="SourceFinder_TabChocolatey" xml:space="preserve">
     <value>Chocolatey</value>
   </data>
+  <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
+    <value>Без окон: {0}</value>
+  </data>
 </root>

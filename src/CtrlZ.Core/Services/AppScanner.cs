@@ -67,7 +67,7 @@ public sealed class AppScanner
         IReadOnlyList<ScannedApp> registryApps;
         try
         {
-            registryApps = await Task.Run(_registry.Scan, cancellationToken).ConfigureAwait(false);
+            registryApps = await Task.Run(() => _registry.Scan(), cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex)
         {

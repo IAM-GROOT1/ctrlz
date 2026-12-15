@@ -96,7 +96,10 @@ public sealed partial class ScanViewModel
         }
 
         var message = plan.Command is { } command
-            ? Loc.Format("Scan_UninstallConfirm", item.Name) + "\n\n" + Loc.Format("Scan_UninstallStarts", $"{command.FileName} {command.Arguments}".Trim())
+            ? Loc.Format("Scan_UninstallConfirm", item.Name) + "\n\n" + Loc.Format("Scan_UninstallStarts", $"{command.FileName} {command.Arguments}".Trim()) +
+              (plan.CanRunQuietly && plan.QuietCommand is { } quietCommand
+                  ? "\n" + Loc.Format("Scan_UninstallStartsQuiet", $"{quietCommand.FileName} {quietCommand.Arguments}".Trim())
+                  : string.Empty)
             : Loc.Format("Scan_UninstallConfirmStore", item.Name);
         var answer = _dialogs.Show(
             Loc.Format("Scan_UninstallTitle", item.Name),
@@ -174,13 +177,15 @@ public sealed partial class ScanViewModel
             return string.Empty;
         }
 
+        // Every program Windows still lists, hidden parts included, and not only the rows of the last scan.
         var staying = Items.Select(row => row.App).ToList();
         IReadOnlyList<Leftover> found;
         try
         {
             found = await Task.Run(() =>
             {
-                var others = staying.Select(app => (app.Name, Leftovers.FoldersOf(app))).ToList();
+                var everything = staying.Concat(new CtrlZ.Core.Services.RegistryAppScanner(_services.Log).Scan(includeHidden: true));
+                var others = everything.Select(app => (app.Name, Leftovers.FoldersOf(app))).ToList();
                 return removed.SelectMany(places => Leftovers.Find(places, others)).ToList();
             });
         }
@@ -197,7 +202,7 @@ public sealed partial class ScanViewModel
 
         _services.Log.Write(LogLevel.Info, $"Leftover folders found: {found.Count}.");
         var severalApps = found.Select(leftover => leftover.AppName).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1;
-        var choices = found.Select(leftover => (LeftoverText(leftover, severalApps), !leftover.IsSettings)).ToList();
+        var choices = found.Select(leftover => (LeftoverText(leftover, severalApps), leftover.TickedByDefault)).ToList();
         var answer = _dialogs.Show(
             Loc.Get("Scan_LeftoversTitle"), Loc.Get("Scan_LeftoversMessage"), Loc.Get("Scan_LeftoversRecycle"), Loc.Get("Scan_LeftoversKeep"), choices: choices);
         var chosen = answer.Outcome == DialogOutcome.Primary

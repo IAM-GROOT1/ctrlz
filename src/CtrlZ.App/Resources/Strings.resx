@@ -3657,4 +3657,7 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="SourceFinder_TabChocolatey" xml:space="preserve">
     <value>Chocolatey</value>
   </data>
+  <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
+    <value>Quietly: {0}</value>
+  </data>
 </root>

@@ -44,6 +44,22 @@ public static class InstallLanguage
         ]
     };
 
+    // The name each app shows in Windows' list of installed programs, in any language.
+    private static readonly Dictionary<string, string> InstalledNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Mozilla.Firefox"] = "Mozilla Firefox",
+        ["Mozilla.Thunderbird"] = "Mozilla Thunderbird"
+    };
+
+    // Regions whose language variant is not the first one listed: Hong Kong and Macao read
+    // Traditional Chinese, and Australia and New Zealand spell like Britain.
+    private static readonly Dictionary<string, string[]> CloserVariants = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["zh-HK"] = ["zh-TW"], ["zh-MO"] = ["zh-TW"], ["zh-SG"] = ["zh-CN"],
+        ["en-AU"] = ["en-GB"], ["en-NZ"] = ["en-GB"], ["en-IE"] = ["en-GB"], ["en-IN"] = ["en-GB"], ["en-ZA"] = ["en-GB"],
+        ["pt-AO"] = ["pt-PT"], ["pt-MZ"] = ["pt-PT"]
+    };
+
     /// <summary>The language for this app: its own choice, else the Settings choice, else Windows'.</summary>
     /// <param name="appChoice">From the profile; null or empty follows <paramref name="settingsChoice"/>.</param>
     /// <param name="settingsChoice">From Settings; null or empty follows Windows.</param>
@@ -79,20 +95,62 @@ public static class InstallLanguage
     /// The package of an app in this language, such as Mozilla.Firefox.de for Mozilla.Firefox, or null
     /// when the app has no packages per language or none in this language.
     /// </summary>
-    public static string? LanguagePackage(string? packageId, CultureInfo culture)
+    /// <param name="isInstalled">
+    /// True when the app is already installed under this name. Its language package is then not
+    /// used: winget would install it over the copy that is there and change its language unasked.
+    /// </param>
+    public static string? LanguagePackage(string? packageId, CultureInfo culture, Func<string, bool>? isInstalled = null)
     {
-        if (packageId is null || IsEnglishUs(culture) || !LanguagePackages.TryGetValue(packageId, out var languages))
+        if (packageId is null || IsEnglishUs(culture) ||
+            !LanguagePackages.TryGetValue(packageId, out var languages) ||
+            (isInstalled ?? IsInstalled)(InstalledNames[packageId]))
         {
             return null;
         }
 
-        // The exact language and region, then the language alone, then the same language elsewhere.
+        // The exact language and region, then a closer variant, then the language alone, then the same language elsewhere.
         var name = culture.Name;
         var language = culture.TwoLetterISOLanguageName;
+        var closer = CloserVariants.TryGetValue(name, out var variants) ? variants : [];
         var match = languages.FirstOrDefault(code => code.Equals(name, StringComparison.OrdinalIgnoreCase))
+                    ?? languages.FirstOrDefault(code => closer.Contains(code, StringComparer.OrdinalIgnoreCase))
                     ?? languages.FirstOrDefault(code => code.Equals(language, StringComparison.OrdinalIgnoreCase))
                     ?? languages.FirstOrDefault(code => code.StartsWith(language + "-", StringComparison.OrdinalIgnoreCase));
-        return match is null ? null : $"{packageId}.{match}";
+
+        // winget's --exact compares case, so the id is written as the catalog writes it.
+        var catalogId = LanguagePackages.Keys.First(key => key.Equals(packageId, StringComparison.OrdinalIgnoreCase));
+        return match is null ? null : $"{catalogId}.{match}";
+    }
+
+    /// <summary>Whether Windows' list of installed programs has a program whose name starts with this one.</summary>
+    public static bool IsInstalled(string displayName)
+    {
+        foreach (var (hive, view) in new[]
+                 {
+                     (Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64),
+                     (Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry32),
+                     (Microsoft.Win32.RegistryHive.CurrentUser, Microsoft.Win32.RegistryView.Default)
+                 })
+        {
+            try
+            {
+                using var root = Microsoft.Win32.RegistryKey.OpenBaseKey(hive, view);
+                using var uninstall = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
+                foreach (var name in uninstall?.GetSubKeyNames() ?? [])
+                {
+                    using var entry = uninstall!.OpenSubKey(name);
+                    if (entry?.GetValue("DisplayName") is string shown && shown.StartsWith(displayName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+            {
+            }
+        }
+
+        return false;
     }
 
     private static CultureInfo? TryCulture(string? name)

@@ -65,6 +65,17 @@ public class QuietUninstallAndLeftoverTests
         var places = finder.Places(App("Notepad++ (64-bit x64)", @"C:\Program Files\Notepad++\"), null);
         var found = finder.Find(places, []);
         Assert.Equal([(@"C:\Program Files\Notepad++", false), (@"C:\Users\u\AppData\Roaming\Notepad++", true)], found.Select(item => (item.Path, item.IsSettings)));
+        Assert.Equal([true, false], found.Select(item => item.TickedByDefault));
+    }
+
+    [Fact]
+    public void A_folder_not_named_after_the_app_is_offered_but_never_ticked()
+    {
+        // A suite's vendor folder may hold a hidden part or a second tool that the scan does not list.
+        var finder = Finder(@"C:\Program Files\Acme");
+        var found = finder.Find(finder.Places(App("Acme Office Suite 2024", @"C:\Program Files\Acme"), null), []);
+        var folder = Assert.Single(found);
+        Assert.False(folder.TickedByDefault);
     }
 
     [Fact]
