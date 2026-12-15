@@ -1346,7 +1346,7 @@
     <value>الاسم نفسه.</value>
   </data>
   <data name="Source_NotMatched" xml:space="preserve">
-    <value>غير مطابق</value>
+    <value>بلا مصدر</value>
   </data>
   <data name="UpdateApply_DownloadMissing" xml:space="preserve">
     <value>التحديث المنزَّل مفقود. لم يتغيّر أي شيء.</value>
@@ -1473,5 +1473,182 @@
   </data>
   <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
     <value>انسخه مرة أخرى من «احتفظ بملفاتك» لتكون أحدث الملفات في النسخة.</value>
+  </data>
+  <data name="WingetDirect_ReadingCatalog" xml:space="preserve">
+    <value>جارٍ قراءة كتالوج winget العام…</value>
+  </data>
+  <data name="WingetDirect_CatalogFailed" xml:space="preserve">
+    <value>تعذّرت قراءة كتالوج winget العام: {0}</value>
+  </data>
+  <data name="WingetDirect_NotInCatalog" xml:space="preserve">
+    <value>{0} غير موجود في كتالوج winget العام.</value>
+  </data>
+  <data name="WingetDirect_NoUsableInstaller" xml:space="preserve">
+    <value>لا يحتوي كتالوج winget على مثبّت يستطيع CTRL+Z تشغيله على هذا الكمبيوتر.</value>
+  </data>
+  <data name="WingetDirect_Using" xml:space="preserve">
+    <value>جارٍ تثبيت {0} {1} بدون winget: مثبّت {2} ({3}) من {4}</value>
+  </data>
+  <data name="WingetDirect_TryingGitHub" xml:space="preserve">
+    <value>رابط التنزيل هذا لم يعد يعمل. جارٍ تجربة أحدث إصدار على GitHub ({0})…</value>
+  </data>
+  <data name="WingetDirect_NotSilent" xml:space="preserve">
+    <value>لا يدعم هذا المثبّت التثبيت الصامت. إذا ظهرت نافذته، فأكمل التثبيت منها.</value>
+  </data>
+  <data name="WingetDirect_GetItFrom" xml:space="preserve">
+    <value>يمكنك تنزيله من {0}</value>
+  </data>
+  <data name="WingetDirect_WingetMissing" xml:space="preserve">
+    <value>winget غير متوفر، لذلك يقوم CTRL+Z بتنزيل المثبّت بنفسه من كتالوج winget العام.</value>
+  </data>
+  <data name="WingetDirect_WingetFailedTrying" xml:space="preserve">
+    <value>تعذّر على winget تثبيته ({0}). جارٍ تجربة تنزيل مباشر من كتالوج winget العام…</value>
+  </data>
+  <data name="WingetDirect_BothFailed" xml:space="preserve">
+    <value>{0} لم ينجح التنزيل المباشر أيضًا: {1}</value>
+  </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>لا ينشر أحدث إصدار على GitHub قيمة SHA-256 لهذا الملف، لذلك لم يثبّته CTRL+Z. يمكنك تنزيله من {0}</value>
+  </data>
+  <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
+    <value>مشروع GitHub من رابط التطبيق نفسه: github.com/{0}</value>
+  </data>
+  <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
+    <value>winget غير متوفر، لذلك سيثبّت CTRL+Z الحزمة {0} (الإصدار {1}) من كتالوج winget العام.</value>
+  </data>
+  <data name="WingetBootstrapService_NotTriedAgain" xml:space="preserve">
+    <value>فشل إعداده على هذا الكمبيوتر مؤخرًا، لذلك يتابع CTRL+Z بدونه ويحاول مجددًا بعد {0:d}. للمحاولة الآن، استخدم تحديث winget في الإعدادات.</value>
+  </data>
+  <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
+    <value>استغرق تنزيل App Installer وقتًا طويلًا، لذلك يتابع CTRL+Z بدون winget.</value>
+  </data>
+  <data name="Winget_BlockedByPolicy" xml:space="preserve">
+    <value>أوقف مسؤول النظام winget على هذا الكمبيوتر، لذلك لا يثبّت CTRL+Z تطبيقات winget هنا. تواصل مع من يدير هذا الكمبيوتر.</value>
+  </data>
+  <data name="BrowserModels_Profiles_One" xml:space="preserve">
+    <value>{0} ملف تعريف</value>
+  </data>
+  <data name="BrowserModels_Profiles_Two" xml:space="preserve">
+    <value>{0} ملفا تعريف</value>
+  </data>
+  <data name="BrowserModels_Profiles_Few" xml:space="preserve">
+    <value>{0} ملفات تعريف</value>
+  </data>
+  <data name="BrowserModels_Profiles_Many" xml:space="preserve">
+    <value>{0} ملف تعريف</value>
+  </data>
+  <data name="BrowserModels_Profiles_Other" xml:space="preserve">
+    <value>{0} ملف تعريف</value>
+  </data>
+  <data name="ReadinessScanner_Found" xml:space="preserve">
+    <value>تم العثور على: {0}</value>
+  </data>
+  <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
+    <value>يرفض مثبّت هذا التطبيق العمل بصلاحيات المسؤول. شغّل CTRL+Z من دون صلاحيات المسؤول ثم ثبّته مرة أخرى.</value>
+  </data>
+  <data name="InstallLanguage_NoLanguagePackage" xml:space="preserve">
+    <value>{0} غير موجود في كتالوج winget؛ سيتم تثبيت {1} بدلاً منه.</value>
+  </data>
+  <data name="InstallLanguage_NoInstallerInLanguage" xml:space="preserve">
+    <value>لا يتوفر لهذا التطبيق مثبّت باللغة {0}؛ سيتم تثبيت لغته الافتراضية.</value>
+  </data>
+  <data name="Scoop_BadId" xml:space="preserve">
+    <value>"{0}" ليس تطبيقًا من Scoop. استخدم main/الاسم أو extras/الاسم.</value>
+  </data>
+  <data name="Scoop_ReadingManifest" xml:space="preserve">
+    <value>جارٍ قراءة بيان Scoop…</value>
+  </data>
+  <data name="Scoop_ManifestFailed" xml:space="preserve">
+    <value>تعذّرت قراءة بيان Scoop للتطبيق {0}: {1}</value>
+  </data>
+  <data name="Scoop_NeedsScoop" xml:space="preserve">
+    <value>يحتاج {0} إلى Scoop لتثبيته. ثبّت Scoop من scoop.sh ثم أعد المحاولة.</value>
+  </data>
+  <data name="Scoop_InstallingWithoutScoop" xml:space="preserve">
+    <value>Scoop غير مثبّت، لذا يثبّت CTRL+Z التطبيق {0} {1} بنفسه من {2}.</value>
+  </data>
+  <data name="Scoop_Downloading" xml:space="preserve">
+    <value>جارٍ التنزيل…</value>
+  </data>
+  <data name="Scoop_HashMismatch" xml:space="preserve">
+    <value>لا يطابق تنزيل {0} قيمة SHA-256 في بيان Scoop، لذا لم يُثبَّت.</value>
+  </data>
+  <data name="Scoop_DownloadFailed" xml:space="preserve">
+    <value>فشل التنزيل: {0}</value>
+  </data>
+  <data name="Scoop_Installing" xml:space="preserve">
+    <value>جارٍ التثبيت عبر Scoop…</value>
+  </data>
+  <data name="Scoop_Installed" xml:space="preserve">
+    <value>ثُبّت عبر Scoop.</value>
+  </data>
+  <data name="Scoop_TimedOut" xml:space="preserve">
+    <value>استغرق Scoop وقتًا طويلًا فأُوقف.</value>
+  </data>
+  <data name="Scoop_Failed" xml:space="preserve">
+    <value>تعذّر على Scoop تثبيته: {0}</value>
+  </data>
+  <data name="Chocolatey_BadId" xml:space="preserve">
+    <value>"{0}" ليس معرّف حزمة Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_NotInstalled" xml:space="preserve">
+    <value>يأتي {0} من Chocolatey، وهو غير مثبّت. ثبّت Chocolatey من chocolatey.org ثم أعد المحاولة.</value>
+  </data>
+  <data name="Chocolatey_Installing" xml:space="preserve">
+    <value>جارٍ التثبيت عبر Chocolatey…</value>
+  </data>
+  <data name="Chocolatey_TimedOut" xml:space="preserve">
+    <value>استغرق Chocolatey وقتًا طويلًا فأُوقف.</value>
+  </data>
+  <data name="Chocolatey_AsksPermission" xml:space="preserve">
+    <value>يحتاج Chocolatey إلى صلاحيات المسؤول، لذا يطلب Windows الإذن. تُحفظ مخرجاته في سجل Chocolatey نفسه.</value>
+  </data>
+  <data name="Chocolatey_PermissionRefused" xml:space="preserve">
+    <value>رُفض طلب الإذن من Windows، لذا لم يعمل Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_Installed" xml:space="preserve">
+    <value>ثُبّت عبر Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_Restart" xml:space="preserve">
+    <value>ثُبّت عبر Chocolatey. أعد تشغيل Windows لإكمال التثبيت.</value>
+  </data>
+  <data name="Chocolatey_Failed" xml:space="preserve">
+    <value>تعذّر على Chocolatey تثبيته (رمز الخروج {0}).</value>
+  </data>
+  <data name="InstallPlanner_Scoop" xml:space="preserve">
+    <value>Scoop {0}</value>
+  </data>
+  <data name="InstallPlanner_ScoopNote" xml:space="preserve">
+    <value>إذا كان Scoop مثبّتًا فسيثبّته لهذا المستخدم. ومن دونه يثبّته CTRL+Z بنفسه إن كان ملفًا محمولًا واحدًا له SHA-256.</value>
+  </data>
+  <data name="InstallPlanner_ScoopBadId" xml:space="preserve">
+    <value>لا يوجد تطبيق Scoop مسجّل. استخدم main/الاسم أو extras/الاسم.</value>
+  </data>
+  <data name="InstallPlanner_Chocolatey" xml:space="preserve">
+    <value>Chocolatey {0}</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyNote" xml:space="preserve">
+    <value>يحتاج إلى Chocolatey. يعمل بصلاحيات المسؤول، لذا يطلب Windows الإذن.</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyBadId" xml:space="preserve">
+    <value>لا يوجد معرّف حزمة Chocolatey صالح مسجّل.</value>
+  </data>
+  <data name="DryRunRunner_ScoopReady" xml:space="preserve">
+    <value>يوفّر Scoop الإصدار {0}.</value>
+  </data>
+  <data name="DryRunRunner_ScoopWithout" xml:space="preserve">
+    <value>الإصدار {0}. Scoop غير مثبّت؛ سيثبّته CTRL+Z بنفسه ويتحقق من SHA-256.</value>
+  </data>
+  <data name="DryRunRunner_ScoopNeeded" xml:space="preserve">
+    <value>الإصدار {0}. يحتاج هذا التطبيق إلى Scoop، وهو غير مثبّت.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyMissing" xml:space="preserve">
+    <value>لا يحتوي مستودع Chocolatey على الحزمة {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyReady" xml:space="preserve">
+    <value>يوفّر Chocolatey الإصدار {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
+    <value>الإصدار {0}. Chocolatey غير مثبّت، لذا لا يمكن تثبيت هذا التطبيق بعد.</value>
   </data>
 </root>

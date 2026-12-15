@@ -29,7 +29,13 @@ public sealed class GitHubSourceInstaller : ISourceInstaller
 
     public bool CanHandle(AppSource source) => source == AppSource.GitHub;
 
-    public async Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken)
+    public Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken) =>
+        InstallAsync(app, context, cancellationToken, requireHash: false);
+
+    /// <param name="requireHash">Refuse an asset that has no SHA-256 to check it against.</param>
+    /// <param name="sameAs">Only accept the new version of this known release download, never another file.</param>
+    public async Task<InstallResult> InstallAsync(
+        AppEntry app, InstallContext context, CancellationToken cancellationToken, bool requireHash, string? sameAs = null)
     {
         if (string.IsNullOrWhiteSpace(app.GitHubRepo))
         {
@@ -41,7 +47,7 @@ public sealed class GitHubSourceInstaller : ISourceInstaller
             context.Report(app, InstallStatus.Preparing, CoreText.Get("GitHubSourceInstaller_CheckingTheLatestGitHubRelease"));
             context.Line(CoreText.Format("GitHubSourceInstaller_ResolvingLatestReleaseFor", app.GitHubRepo));
             var release = await _github.GetLatestAsync(app.GitHubRepo, cancellationToken).ConfigureAwait(false);
-            var asset = _github.ChooseInstallAsset(release, app);
+            var asset = sameAs is null ? _github.ChooseInstallAsset(release, app) : GitHubReleaseService.SameDownload(release, sameAs);
             if (asset is null)
             {
                 return InstallResult.NeedsAction(
@@ -82,6 +88,11 @@ public sealed class GitHubSourceInstaller : ISourceInstaller
             }
             else if (string.IsNullOrWhiteSpace(expectedHash))
             {
+                if (requireHash)
+                {
+                    return InstallResult.NeedsAction(CoreText.Format("GitHubSourceInstaller_NoSHA256Refused", release.HtmlUrl));
+                }
+
                 context.Line(CoreText.Get("GitHubSourceInstaller_ThisReleasePublishesNoSHA"));
             }
 
@@ -107,8 +118,9 @@ public sealed class GitHubSourceInstaller : ISourceInstaller
 
             return result;
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            // Only the user's own pause stops the queue; a connection that timed out fails this app.
             throw;
         }
         catch (DownloadHashMismatchException ex)

@@ -79,11 +79,12 @@ public sealed class DriftAnalyzer
     public static AppEntry ToProfileEntry(ScannedApp app) => new()
     {
         Name = app.Name?.Trim() ?? string.Empty,
-        Source = app.Source,
+        Source = app.UsesGitHub ? AppSource.GitHub : app.Source,
         Category = app.Category,
         Publisher = app.Publisher,
         Version = app.Version,
-        PackageId = string.IsNullOrWhiteSpace(app.PackageId) ? app.MatchedWingetId : app.PackageId,
+        PackageId = app.UsesGitHub ? null : string.IsNullOrWhiteSpace(app.PackageId) ? app.MatchedWingetId : app.PackageId,
+        GitHubRepo = app.UsesGitHub ? app.GitHubRepo : null,
         InstallLocation = app.InstallLocation,
         IconPath = app.IconPath,
         Notes = CoreText.Get("DriftAnalyzer_AddedFromDriftDetection")

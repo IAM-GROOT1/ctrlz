@@ -102,23 +102,47 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         _services.State.ActiveProfileChanged += OnActiveProfileChanged;
         _services.State.ProfilesChanged += OnProfilesChanged;
+        _services.State.SaveFailed += OnSaveFailed;
         OnActiveProfileChanged(null, EventArgs.Empty);
         _theme.Apply(_services.State.Settings.Theme);
-        if (AutoInstallOnStartup)
-        {
-            // An elevated relaunch should resume immediately, not rescan the whole PC first.
-            await Install.AutoStartAsync();
-        }
-        else
-        {
-            await CurrentPage.ActivateAsync();
-        }
-
-        await RunOnboardingAsync();
+        // The window is already open here, so a page that fails to load must not close the app:
+        // the other pages still work.
+        // An elevated relaunch should resume immediately, not rescan the whole PC first.
+        await StartupStepAsync(AutoInstallOnStartup ? "Resuming the install" : "Opening the first page",
+            AutoInstallOnStartup ? Install.AutoStartAsync : CurrentPage.ActivateAsync);
+        await StartupStepAsync("The first-run guide", RunOnboardingAsync);
 
         // Fire-and-forget: the update check must never delay the first paint.
         _ = Updates.RunStartupCheckAsync();
     }
+
+    private async Task StartupStepAsync(string name, Func<Task> step)
+    {
+        try
+        {
+            await step();
+        }
+        catch (Exception ex)
+        {
+            _services.Log.Write(Core.Logging.LogLevel.Error, $"{name} failed at startup.", ex);
+            Dialogs.Error(Loc.Format("Main_ThisPageCouldNotBe", ex.Message));
+        }
+    }
+
+    /// <summary>Set when a copy of CTRL+Z with administrator rights has taken over and this one closes.</summary>
+    public bool IsHandingOver { get; set; }
+
+    /// <summary>
+    /// False when the user chose to keep CTRL+Z open because an install, backup or restore is running.
+    /// </summary>
+    public bool MayClose() =>
+        App.IsSessionEnding || IsHandingOver || !_services.Activity.IsBusy ||
+        Dialogs.Confirm(Loc.Get("Main_CloseWhileBusyTitle"),
+            Loc.Format("Main_CloseWhileBusyMessage", _services.Activity.CurrentActivity ?? string.Empty),
+            Loc.Get("Main_CloseAnyway"), Loc.Get("Main_KeepOpen"), danger: true);
+
+    private void OnSaveFailed(object? sender, Exception error) =>
+        Dialogs.Error(Loc.Format("Main_ChangesNotSaved", error.Message));
 
     private async Task RunOnboardingAsync()
     {
@@ -149,6 +173,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             case Views.WelcomeChoice.FreshInstall:
                 await NavigateToAsync("apps");
                 break;
+            case Views.WelcomeChoice.JustInstall:
+                await NavigateToAsync("catalog");
+                break;
         }
     }
 
@@ -178,6 +205,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (item is not null)
         {
             await NavigateAsync(item);
+        }
+    }
+
+    /// <summary>
+    /// Installs apps straight from a page, without a profile. Shows the Install page while it runs
+    /// and returns to <paramref name="fromPage"/> when the user backs out before anything started.
+    /// </summary>
+    public async Task InstallNowAsync(string fromPage, IReadOnlyList<CtrlZ.Core.Models.AppEntry> apps, string sessionName, Action onStarted)
+    {
+        await NavigateToAsync("install");
+        if (!await Install.InstallNowAsync(apps, sessionName, onStarted))
+        {
+            await NavigateToAsync(fromPage);
         }
     }
 
@@ -238,5 +278,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _disposed = true;
         _services.State.ActiveProfileChanged -= OnActiveProfileChanged;
         _services.State.ProfilesChanged -= OnProfilesChanged;
+        _services.State.SaveFailed -= OnSaveFailed;
     }
 }

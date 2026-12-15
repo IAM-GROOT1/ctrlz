@@ -18,7 +18,9 @@ public partial class AppEditorWindow : Window
         new(AppSource.MicrosoftStore, Loc.Get("AppEditor_MicrosoftStore")),
         new(AppSource.GitHub, Loc.Get("AppEditor_GitHubRelease")),
         new(AppSource.DirectUrl, Loc.Get("AppEditor_DirectDownloadLink")),
-        new(AppSource.LocalFile, Loc.Get("AppEditor_LocalInstallerFile"))
+        new(AppSource.LocalFile, Loc.Get("AppEditor_LocalInstallerFile")),
+        new(AppSource.Scoop, "Scoop"),
+        new(AppSource.Chocolatey, "Chocolatey")
     ];
 
     private static readonly AssetKindOption[] AssetOptions =
@@ -143,9 +145,16 @@ public partial class AppEditorWindow : Window
             return;
         }
 
-        WingetPanel.Visibility = option.Source is AppSource.Winget or AppSource.MicrosoftStore
+        WingetPanel.Visibility = option.Source is AppSource.Winget or AppSource.MicrosoftStore or AppSource.Scoop or AppSource.Chocolatey
             ? Visibility.Visible
             : Visibility.Collapsed;
+        (PackageIdLabel.Text, PackageIdHint.Text) = option.Source switch
+        {
+            AppSource.Scoop => (Loc.Get("SourceFinder_ScoopApp"), Loc.Get("SourceFinder_BadScoopId")),
+            AppSource.Chocolatey => (Loc.Get("SourceFinder_ChocolateyPackage"), Loc.Get("SourceFinder_BadChocolateyId")),
+            _ => (Loc.Get("AppEditor_WingetPackageId"), Loc.Get("AppEditor_UseTheExactIdFor"))
+        };
+        System.Windows.Automation.AutomationProperties.SetName(PackageIdBox, PackageIdLabel.Text);
         DirectPanel.Visibility = option.Source == AppSource.DirectUrl ? Visibility.Visible : Visibility.Collapsed;
         GitHubPanel.Visibility = option.Source == AppSource.GitHub ? Visibility.Visible : Visibility.Collapsed;
         LocalPanel.Visibility = option.Source == AppSource.LocalFile ? Visibility.Visible : Visibility.Collapsed;
@@ -197,6 +206,18 @@ public partial class AppEditorWindow : Window
         if (source.Source is AppSource.Winget or AppSource.MicrosoftStore && string.IsNullOrWhiteSpace(PackageIdBox.Text))
         {
             ShowError(Loc.Get("AppEditor_EnterTheWingetPackageId"));
+            return;
+        }
+
+        if (source.Source == AppSource.Scoop && CtrlZ.Core.Scoop.ScoopApp.FromId(PackageIdBox.Text) is null)
+        {
+            ShowError(Loc.Get("SourceFinder_BadScoopId"));
+            return;
+        }
+
+        if (source.Source == AppSource.Chocolatey && !CtrlZ.Core.Scoop.ChocolateyFeed.IsId(PackageIdBox.Text.Trim()))
+        {
+            ShowError(Loc.Get("SourceFinder_BadChocolateyId"));
             return;
         }
 

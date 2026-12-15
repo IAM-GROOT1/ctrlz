@@ -29,14 +29,23 @@ var githubReleases = new CtrlZ.Core.AppUpdates.GitHubReleaseTracker(
     Path.Combine(paths.State, CtrlZ.Core.AppUpdates.GitHubReleaseTracker.FileName));
 var fileInstaller = new FileInstallService(
     paths, runner, log, new CtrlZ.Core.AppUpdates.StartMenuShortcutWriter(log), () => settings.CreatePortableShortcuts);
+var githubInstaller = new GitHubSourceInstaller(github, downloads, fileInstaller, githubReleases);
+// One instance: it holds its checked index file open.
+var wingetCatalog = new CtrlZ.Core.WingetData.WingetCatalog(
+    paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log);
+var scoopCatalog = new CtrlZ.Core.Scoop.ScoopCatalog(paths, downloads, log);
+var chocolateyFeed = new CtrlZ.Core.Scoop.ChocolateyFeed(downloads, log);
 var engine = new InstallEngine(
     paths,
     new ISourceInstaller[]
     {
-        new WingetSourceInstaller(winget),
+        new WingetSourceInstaller(winget, new WingetDirectInstaller(
+            wingetCatalog, downloads, fileInstaller, log, githubInstaller, new WinUtilCatalogService(paths, downloads, log).WebsiteLookup(), () => settings.InstallLanguage), () => settings.InstallLanguage),
         new DirectUrlSourceInstaller(downloads, fileInstaller),
-        new GitHubSourceInstaller(github, downloads, fileInstaller, githubReleases),
-        new LocalFileSourceInstaller(fileInstaller)
+        githubInstaller,
+        new LocalFileSourceInstaller(fileInstaller),
+        new CtrlZ.Core.Scoop.ScoopSourceInstaller(scoopCatalog, downloads, fileInstaller, runner, log),
+        new CtrlZ.Core.Scoop.ChocolateySourceInstaller(runner, log)
     },
     new InstallStateStore(paths.InstallStateFile, log),
     profiles,
@@ -59,7 +68,14 @@ var environment = new CliEnvironment
     CreateDryRun = () => new DryRunRunner(
         (id, token) => winget.SearchAsync(id, token),
         (repo, token) => github.GetLatestAsync(repo, token),
-        (url, token) => downloads.HeadAsync(url, TimeSpan.FromSeconds(10), token)),
+        (url, token) => downloads.HeadAsync(url, TimeSpan.FromSeconds(10), token),
+        wingetAvailable: token => winget.IsAvailableAsync(token),
+        findInCatalog: wingetCatalog.FindAsync)
+    {
+        WingetBlocked = () => winget.IsCatalogBlockedByPolicy,
+        FindScoop = scoopCatalog.ManifestAsync,
+        FindChocolatey = chocolateyFeed.FindAsync
+    },
     ListUpdates = token => winget.ListUpgradesAsync(token),
     Upgrade = async (id, onLine, token) =>
     {

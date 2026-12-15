@@ -39,6 +39,11 @@ public sealed class AppProfile
         Tweaks = Tweaks?.ToList()
     };
 
+    /// <summary>Apps by id. A hand-edited file can repeat an id; the first one wins, as in the install order.</summary>
+    public IReadOnlyDictionary<string, AppEntry> AppsById() =>
+        Apps.GroupBy(app => app.Id, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+
     public void Touch() => UpdatedUtc = DateTimeOffset.UtcNow;
 
     /// <summary>Repairs harmless inconsistencies after import. Never silently drops apps.</summary>
@@ -46,7 +51,9 @@ public sealed class AppProfile
     {
         SchemaVersion = CurrentSchemaVersion;
         Name = string.IsNullOrWhiteSpace(Name) ? "Imported profile" : Name.Trim();
+        Id = string.IsNullOrWhiteSpace(Id) ? Guid.NewGuid().ToString("n") : Id;
         Apps ??= new List<AppEntry>();
+        Apps.RemoveAll(app => app is null); // "null" in a hand-edited file is not an app
         // Unknown ids are kept (a newer CTRL+Z may know them); blanks and repeats are not.
         Tweaks = Tweaks?
             .Where(id => !string.IsNullOrWhiteSpace(id))

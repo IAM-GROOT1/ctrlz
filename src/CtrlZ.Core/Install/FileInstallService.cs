@@ -323,15 +323,18 @@ public sealed class FileInstallService
             var installer = FindBundledInstaller(staging);
             if (installer is null)
             {
-                return InstallResult.NeedsAction(
-                    CoreText.Get("FileInstallService_ZipHasNoInstaller"));
+                // Just the program itself: running it as if it were an installer would open the app
+                // and wait for it to be closed. Unpack it to a folder of its own instead.
+                return FindPortableExecutable(staging) is null
+                    ? InstallResult.NeedsAction(CoreText.Get("FileInstallService_ZipHasNoInstaller"))
+                    : ExtractPortable(app, archivePath, context);
             }
 
             context.Line(CoreText.Format("FileInstallService_FoundBundledInstaller", Path.GetFileName(installer)));
             var result = await RunInstallerAsync(app, installer, context, cancellationToken).ConfigureAwait(false);
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return InstallResult.Fail(CoreText.Format("FileInstallService_CouldNotUnpackTheInstaller", ex.Message));
         }
@@ -341,12 +344,50 @@ public sealed class FileInstallService
         }
     }
 
-    private static string? FindBundledInstaller(string directory)
+    /// <summary>
+    /// Extracts a ZIP and runs the installer at <paramref name="relativePath"/> inside it (a winget
+    /// manifest names it). The path must stay inside the extracted folder.
+    /// </summary>
+    public async Task<InstallResult> InstallFromArchiveAsync(
+        AppEntry app,
+        string archivePath,
+        string relativePath,
+        InstallContext context,
+        CancellationToken cancellationToken)
+    {
+        var staging = Path.Combine(_paths.Cache, "extracted", Guid.NewGuid().ToString("n"));
+        try
+        {
+            Directory.CreateDirectory(staging);
+            context.Line(CoreText.Get("FileInstallService_ExtractingInstallerArchive"));
+            ZipFile.ExtractToDirectory(archivePath, staging, overwriteFiles: true);
+            var root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
+            var installer = Path.GetFullPath(Path.Combine(staging, relativePath.Replace('/', Path.DirectorySeparatorChar)));
+            if (!installer.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(installer))
+            {
+                return InstallResult.NeedsAction(CoreText.Get("FileInstallService_ZipHasNoInstaller"));
+            }
+
+            context.Line(CoreText.Format("FileInstallService_FoundBundledInstaller", Path.GetFileName(installer)));
+            return await RunInstallerAsync(app, installer, context, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return InstallResult.Fail(CoreText.Format("FileInstallService_CouldNotUnpackTheInstaller", ex.Message));
+        }
+        finally
+        {
+            TryDeleteDirectory(staging);
+        }
+    }
+
+    /// <summary>An MSI, or a program whose name or contents say it is an installer; null when there is none.</summary>
+    internal static string? FindBundledInstaller(string directory)
     {
         var files = Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).ToArray();
         return files
             .Where(path => path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ||
-                           path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                           (path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && IsInstaller(path)))
             .OrderByDescending(path =>
             {
                 var name = Path.GetFileNameWithoutExtension(path);
@@ -356,6 +397,14 @@ public sealed class FileInstallService
             })
             .ThenBy(path => path.Length)
             .FirstOrDefault();
+    }
+
+    private static bool IsInstaller(string path)
+    {
+        var name = Path.GetFileNameWithoutExtension(path);
+        return !name.Contains("unins", StringComparison.OrdinalIgnoreCase) &&
+            (name.Contains("setup", StringComparison.OrdinalIgnoreCase) || name.Contains("install", StringComparison.OrdinalIgnoreCase) ||
+             SilentInstallerCatalog.IsMarkedAsInstaller(path));
     }
 
     private static string? FindPortableExecutable(string directory)

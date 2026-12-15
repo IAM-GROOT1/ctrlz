@@ -206,7 +206,7 @@ public sealed partial class ScanViewModel : PageViewModelBase
     [RelayCommand]
     private void SelectMatched()
     {
-        foreach (var item in Items.Where(item => item.IsMatched && FilterItem(item)))
+        foreach (var item in Items.Where(item => item.HasSource && FilterItem(item)))
         {
             item.IsSelected = true;
         }
@@ -244,26 +244,48 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return;
         }
 
-        var window = new WingetMatchWindow(_services.Winget, item.Name);
+        var window = new SourceFinderWindow(_services, item.App);
         if (_main.GetWindow() is { } owner)
         {
             window.Owner = owner;
         }
 
-        if (window.ShowDialog() == true && window.SelectedPackage is not null)
+        if (window.ShowDialog() != true)
+        {
+            return;
+        }
+
+        if (window.AddByHandRequested)
+        {
+            await _main.NavigateToAsync("add");
+            _main.AddApp.Prefill(item.App);
+            return;
+        }
+
+        if (window.SelectedPackage is not null)
         {
             item.ApplyMatch(window.SelectedPackage);
             if (!string.IsNullOrWhiteSpace(item.App.MatchReason))
             {
                 item.App.Notes = item.App.MatchReason;
             }
-
-            ApplyGrouping();
-            UpdateCounts();
-            ItemsView.Refresh();
+        }
+        else if (window.SelectedRepo is { } repository)
+        {
+            item.ApplyGitHub(repository);
+        }
+        else if (window.SelectedManager is { } manager)
+        {
+            item.ApplyManager(manager.Source, manager.Id);
+        }
+        else
+        {
+            return;
         }
 
-        await Task.CompletedTask;
+        ApplyGrouping();
+        UpdateCounts();
+        ItemsView.Refresh();
     }
 
     [RelayCommand]
@@ -276,7 +298,7 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return;
         }
 
-        var unmatched = selected.Count(i => !i.IsMatched);
+        var unmatched = selected.Count(i => !i.HasSource);
         if (unmatched > 0)
         {
             _dialogs.Info(
@@ -294,39 +316,80 @@ public sealed partial class ScanViewModel : PageViewModelBase
     }
 
     [RelayCommand]
+    private Task SaveAllAsProfileAsync()
+    {
+        // Every app, whatever the search and filters show.
+        var apps = Items.Where(i => i.HasSource).ToArray();
+        if (apps.Length == 0)
+        {
+            _dialogs.Info(Loc.Get("Scan_NothingToSaveYet"));
+            return Task.CompletedTask;
+        }
+
+        return SaveProfileAsync(apps, SaveAllText(apps.Length, Items.Count - apps.Length));
+    }
+
+    /// <summary>What "Save all" keeps, and what it has to leave out.</summary>
+    public static string SaveAllText(int withSource, int withoutSource) =>
+        Loc.Plural("Scan_SaveAllKeeps", withSource) +
+        (withoutSource > 0 ? " " + Loc.Plural("Scan_SaveAllLeavesOut", withoutSource) : string.Empty);
+
+    [RelayCommand]
     private async Task SaveAsProfileAsync()
     {
-        var selected = Items.Where(i => i.IsSelected && i.IsMatched).ToArray();
+        var selected = Items.Where(i => i.IsSelected && i.HasSource).ToArray();
         if (selected.Length == 0)
         {
             _dialogs.Info(Loc.Get("Scan_TickAtLeastOneMatched"));
             return;
         }
 
-        var name = _dialogs.Prompt(Loc.Get("Scan_SaveProfile"), Loc.Get("Scan_CreateANewProfileFrom"), Loc.Get("Scan_ProfileName"),
+        await SaveProfileAsync(selected, Loc.Get("Scan_CreateANewProfileFrom"));
+    }
+
+    private async Task SaveProfileAsync(IReadOnlyList<ScanItemViewModel> selected, string message)
+    {
+        var name = _dialogs.Prompt(Loc.Get("Scan_SaveProfile"), message, Loc.Get("Scan_ProfileName"),
             $"{(Environment.MachineName.Length > 0 ? Environment.MachineName : "My")} PC");
         if (string.IsNullOrWhiteSpace(name))
         {
             return;
         }
 
-        var profile = _services.State.CreateProfile(name);
+        AppProfile profile;
+        try
+        {
+            profile = _services.State.CreateProfile(name);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _services.Log.Write(LogLevel.Warning, "Could not save a profile. " + LogPrivacy.Describe(ex));
+            _dialogs.Error(Loc.Format("Main_ChangesNotSaved", ex.Message));
+            return;
+        }
+
         var (added, _) = _services.State.AddApps(selected.Select(i => i.App.ToProfileEntry()));
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
             Title = Loc.Get("Scan_ExportProfileTitle"),
             Filter = "CTRL+Z profile (*.json)|*.json",
-            FileName = $"{name}.json",
-            InitialDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "CTRL+Z Profiles")
+            FileName = MyAppsViewModel.SafeName(name) + ".json",
+            InitialDirectory = MyAppsViewModel.ProfileExportFolder()
         };
-        Directory.CreateDirectory(dialog.InitialDirectory);
         if (dialog.ShowDialog() == true)
         {
-            _services.State.ExportActive(dialog.FileName);
-            _dialogs.Info(
-                Loc.Format("Scan_SavedProfileWithApps", profile.Name, added, dialog.FileName) +
-                Loc.Get("Scan_KeepThisJSONWithYour"), Loc.Get("Scan_ProfileSaved"));
+            try
+            {
+                _services.State.ExportActive(dialog.FileName);
+                _dialogs.Info(
+                    Loc.Format("Scan_SavedProfileWithApps", profile.Name, added, dialog.FileName) +
+                    Loc.Get("Scan_KeepThisJSONWithYour"), Loc.Get("Scan_ProfileSaved"));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _services.Log.Write(LogLevel.Warning, "Could not export the new profile.", ex);
+                _dialogs.Error(Loc.Get("MyApps_CouldNotExportTheProfile") + ex.Message);
+            }
         }
         else
         {
@@ -343,12 +406,12 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return false;
         }
 
-        if (SelectedMatchFilter == Loc.Get("Scan_Matched2") && !app.IsMatched)
+        if (SelectedMatchFilter == Loc.Get("Scan_Matched2") && !app.HasSource)
         {
             return false;
         }
 
-        if (SelectedMatchFilter == Loc.Get("Scan_Unmatched2") && app.IsMatched)
+        if (SelectedMatchFilter == Loc.Get("Scan_Unmatched2") && app.HasSource)
         {
             return false;
         }
@@ -371,17 +434,26 @@ public sealed partial class ScanViewModel : PageViewModelBase
                app.App.Category.Display().Contains(query, StringComparison.CurrentCultureIgnoreCase);
     }
 
+    /// <summary>Shown above the list while some apps have no install source.</summary>
+    public string NoSourceHint => Loc.Format("Scan_NoSourceHint", UnmatchedCount);
+
+    public bool HasNoSourceHint => HasScanned && !IsScanning && UnmatchedCount > 0;
+
+    partial void OnHasScannedChanged(bool value) => OnPropertyChanged(nameof(HasNoSourceHint));
+
+    partial void OnIsScanningChanged(bool value) => OnPropertyChanged(nameof(HasNoSourceHint));
+
     private void ApplyGrouping()
     {
         foreach (var item in Items)
         {
-            var group = !item.IsMatched
+            var group = !item.HasSource
                 ? Loc.Get("Scan_Unmatched2")
                 : GroupBySource
                     ? item.SourceLabel
                     : item.App.Category.Display();
             item.GroupName = group;
-            item.SortGroup = (item.IsMatched ? "1" : "0") + group;
+            item.SortGroup = (item.HasSource ? "1" : "0") + group;
         }
 
         ItemsView.Refresh();
@@ -390,8 +462,10 @@ public sealed partial class ScanViewModel : PageViewModelBase
     private void UpdateCounts()
     {
         TotalCount = Items.Count;
-        MatchedCount = Items.Count(i => i.IsMatched);
+        MatchedCount = Items.Count(i => i.HasSource);
         UnmatchedCount = TotalCount - MatchedCount;
+        OnPropertyChanged(nameof(NoSourceHint));
+        OnPropertyChanged(nameof(HasNoSourceHint));
         SelectedCount = Items.Count(i => i.IsSelected);
         OnPropertyChanged(nameof(HasApps));
         OnPropertyChanged(nameof(HasWarning));

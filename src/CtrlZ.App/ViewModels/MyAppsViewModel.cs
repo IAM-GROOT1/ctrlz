@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CtrlZ.App.Services;
 using CtrlZ.App.Views;
+using CtrlZ.Core.Logging;
 using CtrlZ.Core.Install;
 using CtrlZ.Core.Localization;
 using CtrlZ.Core.Models;
@@ -132,6 +133,22 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
         ReloadApps();
     }
 
+    /// <summary>Says so every time when the data folder cannot be written to, and changes nothing then.</summary>
+    private bool TrySave(Action save)
+    {
+        try
+        {
+            save();
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _services.Log.Write(LogLevel.Warning, "Could not save a profile. " + LogPrivacy.Describe(ex));
+            _dialogs.Error(Loc.Format("Main_ChangesNotSaved", ex.Message));
+            return false;
+        }
+    }
+
     [RelayCommand]
     private void NewProfile()
     {
@@ -142,7 +159,11 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
             return;
         }
 
-        _services.State.CreateProfile(name);
+        if (!TrySave(() => _services.State.CreateProfile(name)))
+        {
+            return;
+        }
+
         RefreshProfileList();
         ReloadApps();
         ShowStatus(Loc.Format("MyApps_CreatedProfile", name));
@@ -212,10 +233,8 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
             Title = Loc.Get("MyApps_ExportProfileTitle"),
             Filter = "CTRL+Z profile (*.json)|*.json",
             FileName = SafeName(_services.State.ActiveProfile.Name) + ".json",
-            InitialDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "CTRL+Z Profiles")
+            InitialDirectory = ProfileExportFolder()
         };
-        Directory.CreateDirectory(dialog.InitialDirectory);
         if (dialog.ShowDialog() != true)
         {
             return;
@@ -252,7 +271,11 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
             return;
         }
 
-        _services.State.DeleteProfile(current);
+        if (!TrySave(() => _services.State.DeleteProfile(current)))
+        {
+            return;
+        }
+
         RefreshProfileList();
         ReloadApps();
         ShowStatus(Loc.Get("MyApps_ProfileDeleted"));
@@ -456,7 +479,6 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
     private void RefreshProfileList()
     {
         var activeId = _services.State.ActiveProfile.Id;
-        var selectedId = SelectedProfile?.Id ?? activeId;
         _suppressProfileChange = true;
         try
         {
@@ -466,9 +488,8 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
                 Profiles.Add(summary);
             }
 
-            SelectedProfile = Profiles.FirstOrDefault(p => p.Id == selectedId)
-                              ?? Profiles.FirstOrDefault(p => p.Id == activeId)
-                              ?? Profiles.FirstOrDefault();
+            // Always the profile whose apps are listed: Delete acts on the selected one.
+            SelectedProfile = Profiles.FirstOrDefault(p => p.Id == activeId);
         }
         finally
         {
@@ -555,6 +576,25 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
                (row.App.PackageId?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false);
     }
 
-    private static string SafeName(string name) =>
+    internal static string SafeName(string name) =>
         string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c));
+
+    /// <summary>
+    /// "CTRL+Z Profiles" in Documents, or null (the dialog then opens where Windows likes) when it
+    /// cannot be made: Documents can be on a drive that is away, or protected against changes.
+    /// </summary>
+    internal static string? ProfileExportFolder()
+    {
+        try
+        {
+            var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            return string.IsNullOrEmpty(documents)
+                ? null
+                : Directory.CreateDirectory(Path.Combine(documents, "CTRL+Z Profiles")).FullName;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 }

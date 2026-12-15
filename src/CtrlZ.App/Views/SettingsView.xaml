@@ -4,170 +4,215 @@
 <UserControl x:Class="CtrlZ.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:CtrlZ.App.Controls"
              xmlns:l="clr-namespace:CtrlZ.App.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignHeight="620" d:DesignWidth="900">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.1*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="0.9*" />
-            </Grid.ColumnDefinitions>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-            <StackPanel Grid.Column="0">
-                <Border Style="{StaticResource Border.Card}" Padding="18,16">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Settings_APPEARANCE}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
-                        <TextBlock Text="{l:Tr Settings_Theme}" Style="{StaticResource Text.Label}" />
-                        <Border Style="{StaticResource Border.Inset}" Padding="2" HorizontalAlignment="Left">
-                            <StackPanel Orientation="Horizontal">
-                                <ToggleButton Content="{l:Tr Settings_System}" Style="{StaticResource Toggle.Pill}"
-                                              IsChecked="{Binding IsSystemTheme, Mode=OneWay}"
-                                              Command="{Binding SetThemeCommand}" CommandParameter="system" />
-                                <ToggleButton Content="{l:Tr Settings_Light}" Style="{StaticResource Toggle.Pill}"
-                                              IsChecked="{Binding IsLightTheme, Mode=OneWay}"
-                                              Command="{Binding SetThemeCommand}" CommandParameter="light" />
-                                <ToggleButton Content="{l:Tr Settings_Dark}" Style="{StaticResource Toggle.Pill}"
-                                              IsChecked="{Binding IsDarkTheme, Mode=OneWay}"
-                                              Command="{Binding SetThemeCommand}" CommandParameter="dark" />
-                            </StackPanel>
-                        </Border>
-                        <TextBlock Text="{Binding ThemeDescription}" Style="{StaticResource Text.Caption}" Margin="0,8,0,0" />
-                        <TextBlock x:Name="LanguageLabel" Text="{l:Tr Settings_Language}" Style="{StaticResource Text.Label}" Margin="0,14,0,0" />
-                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
-                                  DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="220"
-                                  AutomationProperties.LabeledBy="{Binding ElementName=LanguageLabel}" />
-                        <TextBlock Text="{l:Tr Settings_LanguageNote}" Style="{StaticResource Text.Caption}"
-                                   TextWrapping="Wrap" Margin="0,8,0,0" />
-                    </StackPanel>
-                </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Settings_LOCALDATA}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
-                        <TextBlock Text="{l:Tr Settings_ProfilesDownloadsArchivesAndLogs}" 
-                                   Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
-                        <Border Style="{StaticResource Border.Inset}" Padding="10,8" Margin="0,12,0,0">
-                            <TextBlock Text="{Binding DataFolder}" FontFamily="{StaticResource Font.Mono}" FlowDirection="LeftToRight" FontSize="10.5"
-                                       TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
-                        </Border>
-                        <WrapPanel Margin="0,10,0,0">
-                            <Button Content="{l:Tr Settings_OpenDataFolder}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8"
-                                    Command="{Binding OpenDataFolderCommand}" />
-                            <Button Content="{l:Tr Settings_Profiles}" Style="{StaticResource Button.Ghost}" Margin="0,0,8,8"
-                                    Command="{Binding OpenProfilesFolderCommand}" />
-                            <Button Content="{l:Tr Settings_Logs}" Style="{StaticResource Button.Ghost}" Margin="0,0,8,8"
-                                    Command="{Binding OpenLogsFolderCommand}" />
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
+                <StackPanel Grid.Column="0">
+                    <Border Style="{StaticResource Border.Card}" Padding="18,16">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Settings_APPEARANCE}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
+                            <TextBlock Text="{l:Tr Settings_Theme}" Style="{StaticResource Text.Label}" />
+                            <Border Style="{StaticResource Border.Inset}" Padding="2" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton Content="{l:Tr Settings_System}" Style="{StaticResource Toggle.Pill}"
+                                                  IsChecked="{Binding IsSystemTheme, Mode=OneWay}"
+                                                  Command="{Binding SetThemeCommand}" CommandParameter="system" />
+                                    <ToggleButton Content="{l:Tr Settings_Light}" Style="{StaticResource Toggle.Pill}"
+                                                  IsChecked="{Binding IsLightTheme, Mode=OneWay}"
+                                                  Command="{Binding SetThemeCommand}" CommandParameter="light" />
+                                    <ToggleButton Content="{l:Tr Settings_Dark}" Style="{StaticResource Toggle.Pill}"
+                                                  IsChecked="{Binding IsDarkTheme, Mode=OneWay}"
+                                                  Command="{Binding SetThemeCommand}" CommandParameter="dark" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{Binding ThemeDescription}" Style="{StaticResource Text.Caption}" Margin="0,8,0,0" />
+                            <TextBlock x:Name="LanguageLabel" Text="{l:Tr Settings_Language}" Style="{StaticResource Text.Label}" Margin="0,14,0,0" />
+                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                                      DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="220"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=LanguageLabel}" />
+                            <TextBlock Text="{l:Tr Settings_LanguageNote}" Style="{StaticResource Text.Caption}"
+                                       TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
 
-                <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Settings_INSTALLING}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
-                        <CheckBox Content="{l:Tr Settings_ShowAPreviewBeforeInstalling}" Margin="0,0,0,0"
-                                  IsChecked="{Binding ShowInstallPreview, Mode=TwoWay}" />
-                        <TextBlock Text="{l:Tr Settings_ThePreviewListsEachApp}"
-                                   Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                        <CheckBox Content="{l:Tr Settings_AddPortableAppsToThe}" Margin="0,14,0,0"
-                                  IsChecked="{Binding CreatePortableShortcuts, Mode=TwoWay}" />
-                        <TextBlock Text="{l:Tr Settings_PortableAppsGetAShortcut}"
-                                   Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                        <CheckBox Content="{l:Tr Settings_RefreshCatalogAutomatically}" Margin="0,14,0,0"
-                                  IsChecked="{Binding AutoRefreshCatalog, Mode=TwoWay}" />
-                        <TextBlock Text="{l:Tr Settings_RefreshCatalogAutomaticallyHelp}"
-                                   Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                        <CheckBox Content="{l:Tr Settings_IncludeNotesInExports}" Margin="0,14,0,0"
-                                  IsChecked="{Binding IncludeNotesInReports, Mode=TwoWay}" />
-                        <TextBlock Text="{l:Tr Settings_OffByDefaultWhenOff}"
-                                   Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                    </StackPanel>
-                </Border>
+                    <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Settings_INSTALLING}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
+                            <TextBlock x:Name="InstallLanguageLabel" Text="{l:Tr Settings_InstallLanguage}" Style="{StaticResource Text.Label}" />
+                            <ComboBox ItemsSource="{Binding InstallLanguages}" SelectedItem="{Binding SelectedInstallLanguage, Mode=TwoWay}"
+                                      DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="220"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=InstallLanguageLabel}" />
+                            <TextBlock Text="{l:Tr Settings_InstallLanguageNote}" Style="{StaticResource Text.Caption}"
+                                       TextWrapping="Wrap" Margin="0,8,0,14" />
+                            <CheckBox AutomationProperties.Name="{l:Tr Settings_ShowAPreviewBeforeInstalling}" Margin="0,0,0,0"
+                                      IsChecked="{Binding ShowInstallPreview, Mode=TwoWay}">
+                                <TextBlock Text="{l:Tr Settings_ShowAPreviewBeforeInstalling}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Text="{l:Tr Settings_ThePreviewListsEachApp}"
+                                       Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <CheckBox AutomationProperties.Name="{l:Tr Settings_AddPortableAppsToThe}" Margin="0,14,0,0"
+                                      IsChecked="{Binding CreatePortableShortcuts, Mode=TwoWay}">
+                                <TextBlock Text="{l:Tr Settings_AddPortableAppsToThe}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Text="{l:Tr Settings_PortableAppsGetAShortcut}"
+                                       Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <CheckBox AutomationProperties.Name="{l:Tr Settings_RefreshCatalogAutomatically}" Margin="0,14,0,0"
+                                      IsChecked="{Binding AutoRefreshCatalog, Mode=TwoWay}">
+                                <TextBlock Text="{l:Tr Settings_RefreshCatalogAutomatically}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Text="{l:Tr Settings_RefreshCatalogAutomaticallyHelp}"
+                                       Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <CheckBox AutomationProperties.Name="{l:Tr Settings_IncludeNotesInExports}" Margin="0,14,0,0"
+                                      IsChecked="{Binding IncludeNotesInReports, Mode=TwoWay}">
+                                <TextBlock Text="{l:Tr Settings_IncludeNotesInExports}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Text="{l:Tr Settings_OffByDefaultWhenOff}"
+                                       Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
 
-                <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Settings_UPDATES}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
-                        <TextBlock Text="{Binding CurrentVersionText}" FontWeight="SemiBold" FontSize="13" />
-                        <TextBlock Text="{Binding LastUpdateCheckText}" Style="{StaticResource Text.Caption}" Margin="0,3,0,0" />
-                        <CheckBox Content="{l:Tr Settings_CheckForUpdatesAutomatically}" Margin="0,12,0,0"
-                                  IsChecked="{Binding AutoCheckForUpdates, Mode=TwoWay}" />
-                        <TextBlock Text="{l:Tr Settings_Channel}" Style="{StaticResource Text.Label}" Margin="0,12,0,6" />
-                        <Border Style="{StaticResource Border.Inset}" Padding="2" HorizontalAlignment="Left">
-                            <StackPanel Orientation="Horizontal">
-                                <ToggleButton Content="{l:Tr Settings_Stable}" Style="{StaticResource Toggle.Pill}"
-                                              IsChecked="{Binding IsStableChannel, Mode=OneWay}"
-                                              Command="{Binding SetUpdateChannelCommand}" CommandParameter="stable" />
-                                <ToggleButton Content="{l:Tr Settings_PreRelease}" Style="{StaticResource Toggle.Pill}"
-                                              IsChecked="{Binding IsPreReleaseChannel, Mode=OneWay}"
-                                              Command="{Binding SetUpdateChannelCommand}" CommandParameter="prerelease" />
-                            </StackPanel>
-                        </Border>
-                        <TextBlock Text="{Binding ChannelDescription}" Style="{StaticResource Text.Caption}"
-                                   TextWrapping="Wrap" Margin="0,8,0,0" />
-                        <Button Content="{l:Tr Settings_CheckForUpdates}" Style="{StaticResource Button.Secondary}"
-                                HorizontalAlignment="Left" Margin="0,12,0,0"
-                                Command="{Binding CheckForUpdatesCommand}"
-                                IsEnabled="{Binding CanCheckForUpdates}" />
-                        <TextBlock Text="{l:Tr Settings_OnlyTheVersionCheckAnd}"
-                                   Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,10,0,0" />
-                    </StackPanel>
-                </Border>
+                    <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Settings_LOCALDATA}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
+                            <TextBlock Text="{l:Tr Settings_ProfilesDownloadsArchivesAndLogs}" 
+                                       Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
+                            <Border Style="{StaticResource Border.Inset}" Padding="10,8" Margin="0,12,0,0">
+                                <TextBlock Text="{Binding DataFolder}" FontFamily="{StaticResource Font.Mono}" FlowDirection="LeftToRight" FontSize="10.5"
+                                           TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
+                            </Border>
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Content="{l:Tr Settings_OpenDataFolder}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8"
+                                        Command="{Binding OpenDataFolderCommand}" />
+                                <Button Content="{l:Tr Settings_Profiles}" Style="{StaticResource Button.Ghost}" Margin="0,0,8,8"
+                                        Command="{Binding OpenProfilesFolderCommand}" />
+                                <Button Content="{l:Tr Settings_Logs}" Style="{StaticResource Button.Ghost}" Margin="0,0,8,8"
+                                        Command="{Binding OpenLogsFolderCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
 
-                <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Settings_ABOUT}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
-                        <StackPanel Orientation="Horizontal">
-                            <Image FlowDirection="LeftToRight" Width="36" Height="36" Source="Assets/ctrlz.png" Stretch="Uniform"
-                                   RenderOptions.BitmapScalingMode="HighQuality" />
-                            <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="CTRL+Z" FontWeight="SemiBold" FontSize="15" />
-                                <TextBlock Text="{Binding AppVersion, StringFormat={l:Tr Settings_VersionNumber}}" Style="{StaticResource Text.Caption}" />
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Border.Card}" Padding="18,16">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Settings_SUPPORT}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
+                            <TextBlock Text="{l:Tr Settings_FreeBuyMeACoffee}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
+                            <Button Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                    Command="{Binding OpenSupportPageCommand}" ToolTip="{l:Tr Main_SupportOpensKofi}"
+                                    AutomationProperties.Name="{l:Tr Settings_SupportOnKofi}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{StaticResource Icon.Heart}" FontFamily="{StaticResource Font.Icons}" FontSize="13"
+                                               Foreground="{DynamicResource Brush.Accent}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{l:Tr Settings_SupportOnKofi}" Style="{StaticResource Text.Button}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Settings_PACKAGEMANAGER}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Success}" Margin="0,7,8,0"
+                                         VerticalAlignment="Top" />
+                                <TextBlock Grid.Column="1" Text="{Binding WingetStatus}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                            </Grid>
+                            <TextBlock Text="{l:Tr Settings_WingetIsUsedForCatalog}"
+                                       Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Content="{l:Tr Settings_CheckAgain}" Style="{StaticResource Button.Ghost}" Command="{Binding CheckWingetCommand}" />
+                                <Button Content="{l:Tr Settings_UpdateWinget}" Style="{StaticResource Button.Secondary}" Margin="6,0,0,0"
+                                        Command="{Binding UpdateWingetCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegation}}" />
                             </StackPanel>
                         </StackPanel>
-                        <TextBlock Text="{l:Tr Settings_ALocalFirstWindowsReinstall}"
-                                   Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,12,0,0" />
-                        <WrapPanel Margin="0,12,0,0">
-                            <Button Content="{l:Tr Settings_AGPL30Only}" Style="{StaticResource Button.Ghost}" Margin="0,0,0,6" Command="{Binding OpenLicenseCommand}" />
-                            <Button Content="{l:Tr Settings_SourceCode}" Style="{StaticResource Button.Ghost}" Margin="6,0,0,6"
-                                    Command="{Binding OpenSourceCodeCommand}" />
-                            <Button Content="{l:Tr Settings_CopyDiagnostics}" Style="{StaticResource Button.Ghost}" Margin="6,0,0,6"
-                                    Command="{Binding CopyDiagnosticsCommand}" />
-                            <Button Content="{l:Tr Settings_SaveDiagnostics}" Style="{StaticResource Button.Ghost}" Margin="6,0,0,6"
-                                    Command="{Binding SaveDiagnosticsCommand}"
-                                    ToolTip="{l:Tr Settings_SavesAZIPWithVersions}" />
-                            <Button Content="{l:Tr Settings_WelcomeGuide}" Style="{StaticResource Button.Ghost}" Margin="6,0,0,6"
-                                    Command="{Binding ShowWelcomeCommand}" />
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
+                    </Border>
 
-            <StackPanel Grid.Column="2">
-                <Border Style="{StaticResource Border.Card}" Padding="18,16">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Settings_PACKAGEMANAGER}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Success}" Margin="0,7,8,0"
-                                     VerticalAlignment="Top" />
-                            <TextBlock Grid.Column="1" Text="{Binding WingetStatus}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
-                        </Grid>
-                        <TextBlock Text="{l:Tr Settings_WingetIsUsedForCatalog}"
-                                   Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                            <Button Content="{l:Tr Settings_CheckAgain}" Style="{StaticResource Button.Ghost}" Command="{Binding CheckWingetCommand}" />
-                            <Button Content="{l:Tr Settings_UpdateWinget}" Style="{StaticResource Button.Secondary}" Margin="6,0,0,0"
-                                    Command="{Binding UpdateWingetCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegation}}" />
+                    <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Settings_UPDATES}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
+                            <TextBlock Text="{Binding CurrentVersionText}" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="{Binding LastUpdateCheckText}" Style="{StaticResource Text.Caption}" Margin="0,3,0,0" />
+                            <CheckBox AutomationProperties.Name="{l:Tr Settings_CheckForUpdatesAutomatically}" Margin="0,12,0,0"
+                                      IsChecked="{Binding AutoCheckForUpdates, Mode=TwoWay}">
+                                <TextBlock Text="{l:Tr Settings_CheckForUpdatesAutomatically}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Text="{l:Tr Settings_Channel}" Style="{StaticResource Text.Label}" Margin="0,12,0,6" />
+                            <Border Style="{StaticResource Border.Inset}" Padding="2" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton Content="{l:Tr Settings_Stable}" Style="{StaticResource Toggle.Pill}"
+                                                  IsChecked="{Binding IsStableChannel, Mode=OneWay}"
+                                                  Command="{Binding SetUpdateChannelCommand}" CommandParameter="stable" />
+                                    <ToggleButton Content="{l:Tr Settings_PreRelease}" Style="{StaticResource Toggle.Pill}"
+                                                  IsChecked="{Binding IsPreReleaseChannel, Mode=OneWay}"
+                                                  Command="{Binding SetUpdateChannelCommand}" CommandParameter="prerelease" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{Binding ChannelDescription}" Style="{StaticResource Text.Caption}"
+                                       TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <Button Content="{l:Tr Settings_CheckForUpdates}" Style="{StaticResource Button.Secondary}"
+                                    HorizontalAlignment="Left" Margin="0,12,0,0"
+                                    Command="{Binding CheckForUpdatesCommand}"
+                                    IsEnabled="{Binding CanCheckForUpdates}" />
+                            <TextBlock Text="{l:Tr Settings_OnlyTheVersionCheckAnd}"
+                                       Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,10,0,0" />
                         </StackPanel>
-                    </StackPanel>
-                </Border>
+                    </Border>
 
-                <Border Style="{StaticResource Border.Card}" Padding="0" Margin="0,14,0,0">
+                    <Border Style="{StaticResource Border.Card}" Padding="18,16" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Settings_ABOUT}" Style="{StaticResource Text.NavSection}" Margin="0,0,0,10" />
+                            <StackPanel Orientation="Horizontal">
+                                <Image FlowDirection="LeftToRight" Width="36" Height="36" Source="/Assets/ctrlz.png" Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="CTRL+Z" FontWeight="SemiBold" FontSize="15" />
+                                    <TextBlock Text="{Binding AppVersion, StringFormat={l:Tr Settings_VersionNumber}}" Style="{StaticResource Text.Caption}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Text="{l:Tr Settings_ALocalFirstWindowsReinstall}"
+                                       Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="{l:Tr Settings_AGPL30Only}" Style="{StaticResource Button.Ghost}" Margin="0,0,0,6" Command="{Binding OpenLicenseCommand}" />
+                                <Button Content="{l:Tr Settings_SourceCode}" Style="{StaticResource Button.Ghost}" Margin="6,0,0,6"
+                                        Command="{Binding OpenSourceCodeCommand}" />
+                                <Button Content="{l:Tr Settings_CopyDiagnostics}" Style="{StaticResource Button.Ghost}" Margin="6,0,0,6"
+                                        Command="{Binding CopyDiagnosticsCommand}" />
+                                <Button Content="{l:Tr Settings_SaveDiagnostics}" Style="{StaticResource Button.Ghost}" Margin="6,0,0,6"
+                                        Command="{Binding SaveDiagnosticsCommand}"
+                                        ToolTip="{l:Tr Settings_SavesAZIPWithVersions}" />
+                                <Button Content="{l:Tr Settings_WelcomeGuide}" Style="{StaticResource Button.Ghost}" Margin="6,0,0,6"
+                                        Command="{Binding ShowWelcomeCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- The log is the longest and least used part, so it comes last. -->
+                <Border Style="{StaticResource Border.Card}" Padding="0" Margin="0,14,0,0" Grid.Row="1" Grid.ColumnSpan="3">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -189,12 +234,14 @@
                                  HorizontalScrollBarVisibility="Disabled" TextWrapping="NoWrap" />
                     </Grid>
                 </Border>
+            </Grid>
+        </ScrollViewer>
 
-                <Border Style="{StaticResource Border.Inset}" Padding="11,8" Margin="0,14,0,0"
-                        Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
-                </Border>
-            </StackPanel>
-        </Grid>
-    </ScrollViewer>
+        <!-- Outside the scrolling part, so the answer to a click is always in view. -->
+        <Border Grid.Row="1" Style="{StaticResource Border.Inset}" Padding="11,8" Margin="0,12,0,0"
+                controls:Motion.FadeOnShow="True"
+                Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+        </Border>
+    </Grid>
 </UserControl>

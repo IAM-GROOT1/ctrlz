@@ -17,7 +17,7 @@
                         <ColumnDefinition Width="30" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="210" />
-                        <ColumnDefinition Width="54" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <CheckBox AutomationProperties.Name="{Binding Name, StringFormat={l:Tr Catalog_SelectName}}" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"
                               IsEnabled="{Binding CanInstall}" />
@@ -39,11 +39,23 @@
                                    Foreground="{DynamicResource Brush.TextSecondary}" TextTrimming="CharacterEllipsis"
                                    MaxWidth="194" />
                     </Border>
-                    <Button AutomationProperties.Name="{Binding Name, StringFormat={l:Tr Catalog_OpenNameWebsite}}" Grid.Column="3" Style="{StaticResource Button.Icon}"
-                            HorizontalAlignment="Right" Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            CommandParameter="{Binding Link}" ToolTip="{l:Tr Catalog_OpenProjectPage}">
-                        <TextBlock Text="{StaticResource Icon.OpenNew}" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
-                    </Button>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button AutomationProperties.Name="{Binding Name, StringFormat={l:Tr Catalog_InstallNameNow}}" Style="{StaticResource Button.Secondary}"
+                                Padding="10,4" Margin="0,0,6,0" IsEnabled="{Binding CanInstall}"
+                                Command="{Binding DataContext.InstallOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}" ToolTip="{l:Tr Catalog_InstallNowTooltip}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{StaticResource Icon.Download}" FontFamily="{StaticResource Font.Icons}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="{l:Tr Catalog_Install}" FontSize="11.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button AutomationProperties.Name="{Binding Name, StringFormat={l:Tr Catalog_OpenNameWebsite}}" Style="{StaticResource Button.Icon}"
+                                Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding Link}" ToolTip="{l:Tr Catalog_OpenProjectPage}">
+                            <TextBlock Text="{StaticResource Icon.OpenNew}" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
+                        </Button>
+                    </StackPanel>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -165,18 +177,27 @@
 
         <!-- footer -->
         <Grid Grid.Row="3" Margin="0,12,0,0">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Secondary}" />
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <WrapPanel>
+                <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
                 <Button Content="{l:Tr Catalog_SelectAll}" Style="{StaticResource Button.Link}" Margin="14,0,0,0"
                         Command="{Binding SelectAllVisibleCommand}" />
                 <Button Content="{l:Tr Catalog_Clear}" Style="{StaticResource Button.Link}" Margin="10,0,0,0"
                         Command="{Binding ClearSelectionCommand}" />
+            </WrapPanel>
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
-                           Margin="0,0,12,0" MaxWidth="440" TextTrimming="CharacterEllipsis" />
-                <Button Content="{l:Tr Catalog_AddSelected}" Style="{StaticResource Button.Primary}" MinWidth="118"
-                        Command="{Binding AddSelectedCommand}" IsEnabled="{Binding CanAdd}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="{l:Tr Scan_AddToMyApps}" Style="{StaticResource Button.Secondary}" MinWidth="118"
+                        Margin="0,0,8,0" Command="{Binding AddSelectedCommand}" IsEnabled="{Binding CanAdd}"
+                        ToolTip="{l:Tr Catalog_AddToMyAppsTooltip}" />
+                <Button Content="{l:Tr Catalog_InstallSelectedNow}" Style="{StaticResource Button.Primary}" MinWidth="118"
+                        Command="{Binding InstallSelectedCommand}" IsEnabled="{Binding CanAdd}"
+                        ToolTip="{l:Tr Catalog_InstallNowTooltip}" />
             </StackPanel>
         </Grid>
     </Grid>

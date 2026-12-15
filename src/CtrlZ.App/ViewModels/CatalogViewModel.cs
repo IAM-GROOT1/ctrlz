@@ -158,14 +158,7 @@ public sealed partial class CatalogViewModel : PageViewModelBase
             return;
         }
 
-        var apps = selected.Select(i => new AppEntry
-        {
-            Name = i.Name,
-            Source = AppSource.Winget,
-            PackageId = i.WingetId,
-            Category = i.Item.CategoryEnum,
-            Notes = Loc.Get("Catalog_AddedFromTheWinUtilCatalog")
-        });
+        var apps = selected.Select(ToEntry);
         var (added, skipped) = _services.State.AddApps(apps);
         StatusMessage = added == 0
             ? Loc.Format("Catalog_NoNewAppsAddedAlready", skipped)
@@ -178,6 +171,54 @@ public sealed partial class CatalogViewModel : PageViewModelBase
 
         _dialogs.Info(StatusMessage, Loc.Get("Catalog_Catalog"));
     }
+
+    /// <summary>Installs one app right away, without adding it to a profile.</summary>
+    [RelayCommand]
+    private async Task InstallOneAsync(CatalogItemViewModel? item)
+    {
+        if (item is { CanInstall: true })
+        {
+            await InstallNowAsync([item]);
+        }
+    }
+
+    /// <summary>Installs the selected apps right away, without adding them to a profile.</summary>
+    [RelayCommand]
+    private async Task InstallSelectedAsync()
+    {
+        var selected = Items.Where(i => i.IsSelected && i.CanInstall).ToArray();
+        if (selected.Length == 0)
+        {
+            _dialogs.Info(Loc.Get("Catalog_SelectAtLeastOneCatalog"));
+            return;
+        }
+
+        await InstallNowAsync(selected);
+    }
+
+    private async Task InstallNowAsync(IReadOnlyList<CatalogItemViewModel> items)
+    {
+        var apps = items.Select(ToEntry).ToList();
+        _services.Log.Write(LogLevel.Info, $"Catalog: installing {apps.Count} app(s) now without a profile.");
+
+        // The ticks stay until the install really starts, so cancelling the preview loses nothing.
+        await _main.InstallNowAsync("catalog", apps, Loc.Get("Catalog_InstallNowSessionName"), () =>
+        {
+            foreach (var item in items)
+            {
+                item.IsSelected = false;
+            }
+        });
+    }
+
+    private static AppEntry ToEntry(CatalogItemViewModel item) => new()
+    {
+        Name = item.Name,
+        Source = AppSource.Winget,
+        PackageId = item.WingetId,
+        Category = item.Item.CategoryEnum,
+        Notes = Loc.Get("Catalog_AddedFromTheWinUtilCatalog")
+    };
 
     [RelayCommand]
     private void OpenLink(string? url)
@@ -216,6 +257,7 @@ public sealed partial class CatalogViewModel : PageViewModelBase
         {
             var catalog = await _services.Catalog.LoadAsync(force, _services.State.Settings.AutoRefreshCatalog);
             Items.Clear();
+            SelectedCount = 0;
             foreach (var item in catalog.Items)
             {
                 var row = new CatalogItemViewModel(item);

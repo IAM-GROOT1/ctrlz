@@ -3,6 +3,25 @@
 
 namespace CtrlZ.Core.Safety;
 
+/// <summary>How a copy of a folder that was made earlier stands.</summary>
+public enum FolderCopyState
+{
+    None,
+
+    /// <summary>The copy is there and the folder has not changed since.</summary>
+    Kept,
+    Changed,
+
+    /// <summary>The folder could not be looked through completely, so nothing is promised.</summary>
+    NotSure,
+
+    /// <summary>The drive with the copy is not connected.</summary>
+    DriveAway,
+
+    /// <summary>The drive is there, but the copy is not on it any more.</summary>
+    CopyGone
+}
+
 /// <summary>Outcome of a single readiness check.</summary>
 public enum ReadinessStatus
 {
@@ -12,8 +31,7 @@ public enum ReadinessStatus
 }
 
 /// <summary>
-/// One row of the "Ready to wipe?" report. The scanner produces these; handled/ignored
-/// flags are applied by the caller from <see cref="SafetyState"/> so the scan stays pure.
+/// One row of the "Ready to wipe?" report. The scanner produces these.
 /// </summary>
 public sealed record ReadinessCheck
 {
@@ -35,6 +53,9 @@ public sealed record ReadinessCheck
 
     /// <summary>Supporting lines: counts, sizes and folder roles only, never personal file names.</summary>
     public IReadOnlyList<string> Details { get; init; } = [];
+
+    /// <summary>For a personal folder: how an earlier copy of it stands.</summary>
+    public FolderCopyState CopyState { get; init; }
 
     /// <summary>True when this check can hand off to the profile drift view.</summary>
     public bool LinksToDrift { get; init; }
@@ -70,6 +91,12 @@ public sealed record FolderUsage
 
     /// <summary>Newest write time seen while walking, which is what "recently changed" means here.</summary>
     public DateTimeOffset? LastWriteUtc { get; init; }
+
+    /// <summary>
+    /// The newest sign that anything was written, created or moved in here, the folder itself
+    /// included. Decides whether an earlier copy still holds everything.
+    /// </summary>
+    public DateTimeOffset? LastChangeUtc { get; init; }
 
     /// <summary>True when at least one folder could not be read (permissions or IO error).</summary>
     public bool AccessDenied { get; init; }

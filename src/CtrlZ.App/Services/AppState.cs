@@ -70,6 +70,9 @@ public sealed class AppState : ObservableObject
     public event EventHandler? ProfileContentChanged;
     public event EventHandler? ProfilesChanged;
 
+    /// <summary>The profile could not be written (disk full, USB drive removed, folder protected).</summary>
+    public event EventHandler<Exception>? SaveFailed;
+
     public void Initialize()
     {
         if (_initialized)
@@ -206,12 +209,27 @@ public sealed class AppState : ObservableObject
             _activeProfile.Name = Loc.Get("AppState_MyApps");
         }
 
-        _profileStore.SaveToStore(_activeProfile);
-        ProfileOriginRecorder.RecordSaved(_origins, _activeProfile);
-        ReloadProfiles();
+        Exception? failure = null;
+        try
+        {
+            _profileStore.SaveToStore(_activeProfile);
+            ProfileOriginRecorder.RecordSaved(_origins, _activeProfile);
+            ReloadProfiles();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The list stays as it is in this window, so the user can export it or try again.
+            _log.Write(LogLevel.Error, "Could not save the profile.", ex);
+            failure = ex;
+        }
+
         OnPropertyChanged(nameof(ActiveProfileName));
         OnPropertyChanged(nameof(ActiveAppCount));
         ProfileContentChanged?.Invoke(this, EventArgs.Empty);
+        if (failure is not null)
+        {
+            SaveFailed?.Invoke(this, failure);
+        }
     }
 
     public (int Added, int Skipped) AddApps(IEnumerable<AppEntry> apps)
@@ -331,6 +349,8 @@ public sealed class AppState : ObservableObject
             AppSource.GitHub => $"github:{app.GitHubRepo?.Trim().ToLowerInvariant()}:{app.GitHubAsset?.Trim().ToLowerInvariant()}",
             AppSource.DirectUrl => $"url:{app.DownloadUrl?.Trim().ToLowerInvariant()}",
             AppSource.LocalFile => $"file:{app.LocalPath?.Trim().ToLowerInvariant()}",
+            AppSource.Scoop => $"scoop:{app.PackageId?.Trim().ToLowerInvariant()}",
+            AppSource.Chocolatey => $"choco:{app.PackageId?.Trim().ToLowerInvariant()}",
             _ => $"name:{app.Name.Trim().ToLowerInvariant()}:{app.Source}"
         };
     }

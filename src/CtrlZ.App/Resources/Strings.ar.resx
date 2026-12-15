@@ -145,7 +145,7 @@
     <value>كلمات المرور وملفات تعريف الارتباط مستبعدة من نسخ المتصفحات الاحتياطية. يُتحقق من تنزيلات المثبّتات عند توفر بصمة.</value>
   </data>
   <data name="AddApp_TheAppIsSavedIn" xml:space="preserve">
-    <value>يُحفظ التطبيق في ملف التعريف فقط. لا تُنزَّل المثبّتات حتى وقت التثبيت.</value>
+    <value>ثبّته الآن، أو أضفه إلى «تطبيقاتي» لتثبيته لاحقًا.</value>
   </data>
   <data name="AddApp_Clear" xml:space="preserve">
     <value>مسح</value>
@@ -468,9 +468,6 @@
   <data name="Catalog_Clear" xml:space="preserve">
     <value>مسح</value>
   </data>
-  <data name="Catalog_AddSelected" xml:space="preserve">
-    <value>إضافة المحدد</value>
-  </data>
   <data name="CommandReview_ReviewCommands" xml:space="preserve">
     <value>مراجعة الأوامر</value>
   </data>
@@ -565,7 +562,7 @@
     <value>لا شيء في قائمة الانتظار بعد</value>
   </data>
   <data name="Install_AddAppsToAProfile" xml:space="preserve">
-    <value>أضف تطبيقات إلى ملف تعريف أولاً. تُبنى قائمة انتظار التثبيت من التطبيقات المفعّلة في ملف التعريف هذا.</value>
+    <value>حدد التطبيقات في الكتالوج ثم اضغط «تثبيت الآن». لا حاجة إلى ملف تعريف. تظهر هنا أيضًا التطبيقات المحفوظة في «تطبيقاتي».</value>
   </data>
   <data name="Install_OpenMyApps" xml:space="preserve">
     <value>فتح «تطبيقاتي»</value>
@@ -717,15 +714,6 @@
   <data name="Preview_InstallNow" xml:space="preserve">
     <value>التثبيت الآن</value>
   </data>
-  <data name="Readiness_Handled" xml:space="preserve">
-    <value>تمت معالجته</value>
-  </data>
-  <data name="Readiness_Ignore" xml:space="preserve">
-    <value>تجاهل</value>
-  </data>
-  <data name="Readiness_UnIgnore" xml:space="preserve">
-    <value>إلغاء التجاهل</value>
-  </data>
   <data name="Readiness_ReviewDriftInMyApps" xml:space="preserve">
     <value>مراجعة الاختلافات في «تطبيقاتي»</value>
   </data>
@@ -735,26 +723,17 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
-  <data name="Readiness_ShowHandledAndIgnored" xml:space="preserve">
-    <value>إظهار ما تمت معالجته وما تم تجاهله</value>
-  </data>
-  <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
-    <value>لا يُرفع أي شيء هنا، ولا يُغيَّر أي ملف.</value>
-  </data>
-  <data name="Readiness_NothingToShowRunA" xml:space="preserve">
-    <value>لا يوجد ما يُعرض. شغّل فحصًا، أو فعّل «إظهار ما تمت معالجته وما تم تجاهله» لرؤية العناصر التي تعاملت معها من قبل.</value>
-  </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
-    <value>ما لا يشمله هذا: لا يستطيع CTRL+Z رؤية الملفات داخل تطبيقات النسخ الاحتياطي المحمية بكلمة مرور، أو ملفات السحابة غير المنزَّلة، أو البيانات المحفوظة في حساب على الإنترنت فقط. كما أنه لا ينسخ أي شيء احتياطيًا بنفسه في هذه الصفحة — استخدم صفحة «المتصفحات» ونسخك الخارجية الخاصة لذلك.</value>
+    <value>لا يشمل: الملفات داخل تطبيقات النسخ الاحتياطي المحمية بكلمة مرور، وملفات السحابة غير المنزَّلة، والبيانات المحفوظة في حساب على الإنترنت فقط، والمجلدات التي أنشأتها خارج المجلدات المذكورة.</value>
   </data>
   <data name="Scan_IncludeApp" xml:space="preserve">
     <value>تضمين التطبيق</value>
   </data>
   <data name="Scan_Fix" xml:space="preserve">
-    <value>إصلاح</value>
+    <value>البحث عن مصدر</value>
   </data>
   <data name="Scan_AssignAWingetPackageId" xml:space="preserve">
-    <value>تعيين معرّف حزمة winget يدويًا</value>
+    <value>اختر مصدر التثبيت: winget أو GitHub أو موقعه أو يدويًا</value>
   </data>
   <data name="Scan_ScanThisPC" xml:space="preserve">
     <value>فحص هذا الكمبيوتر</value>
@@ -778,16 +757,16 @@
     <value>التصفية حسب حالة المطابقة</value>
   </data>
   <data name="Scan_ShowAllAppsOnlyMatched" xml:space="preserve">
-    <value>إظهار كل التطبيقات، أو المطابقة فقط، أو غير المطابقة فقط</value>
+    <value>عرض كل التطبيقات، أو التي لها مصدر تثبيت فقط، أو التي بلا مصدر فقط</value>
   </data>
   <data name="Scan_Total" xml:space="preserve">
     <value> إجمالاً</value>
   </data>
   <data name="Scan_Matched" xml:space="preserve">
-    <value> مطابق</value>
+    <value> بمصدر</value>
   </data>
   <data name="Scan_Unmatched" xml:space="preserve">
-    <value> غير مطابق</value>
+    <value> بلا مصدر</value>
   </data>
   <data name="Scan_ReadingInstalledPrograms" xml:space="preserve">
     <value>جارٍ قراءة البرامج المثبّتة</value>
@@ -811,7 +790,7 @@
     <value>المصدر</value>
   </data>
   <data name="Scan_WINGETMATCH" xml:space="preserve">
-    <value>مطابقة winget</value>
+    <value>مصدر التثبيت</value>
   </data>
   <data name="Scan_NoProgramsMatchTheseFilters" xml:space="preserve">
     <value>لا توجد برامج تطابق عوامل التصفية هذه.</value>
@@ -823,10 +802,10 @@
     <value>تحديد كل تطبيق ظاهر ضمن عامل تصفية المطابقة الحالي</value>
   </data>
   <data name="Scan_SelectMatched" xml:space="preserve">
-    <value>تحديد المطابقة</value>
+    <value>تحديد ما له مصدر</value>
   </data>
   <data name="Scan_SelectMatchedAppsVisibleUnder" xml:space="preserve">
-    <value>تحديد التطبيقات المطابقة الظاهرة ضمن عوامل التصفية الحالية</value>
+    <value>تحديد التطبيقات التي لها مصدر تثبيت والظاهرة بالمرشحات الحالية</value>
   </data>
   <data name="Scan_Clear" xml:space="preserve">
     <value>مسح</value>
@@ -1041,14 +1020,8 @@
   <data name="Welcome_StartWithAScan" xml:space="preserve">
     <value>ابدأ بالفحص</value>
   </data>
-  <data name="WingetMatch_MatchToWinget" xml:space="preserve">
-    <value>مطابقة مع winget</value>
-  </data>
   <data name="WingetMatch_Close" xml:space="preserve">
     <value>إغلاق</value>
-  </data>
-  <data name="WingetMatch_FindTheWingetPackageFor" xml:space="preserve">
-    <value>ابحث عن حزمة winget لهذا التطبيق المثبّت.</value>
   </data>
   <data name="WingetMatch_SearchWinget" xml:space="preserve">
     <value>البحث في winget</value>
@@ -1064,9 +1037,6 @@
   </data>
   <data name="WingetMatch_Cancel" xml:space="preserve">
     <value>إلغاء</value>
-  </data>
-  <data name="WingetMatch_UseThisId" xml:space="preserve">
-    <value>استخدام هذا المعرّف</value>
   </data>
   <data name="Browsers_BackUpName" xml:space="preserve">
     <value>نسخ {0} احتياطيًا</value>
@@ -1765,7 +1735,7 @@
     <value>لم يُحمَّل</value>
   </data>
   <data name="Catalog_PickAppsFromTheCatalog" xml:space="preserve">
-    <value>اختر تطبيقات من الكتالوج وأضفها إلى ملف تعريفك.</value>
+    <value>حدد التطبيقات التي تريدها، ثم اضغط «تثبيت الآن».</value>
   </data>
   <data name="Catalog_NothingSelected" xml:space="preserve">
     <value>لم يُحدَّد شيء</value>
@@ -2359,32 +2329,17 @@
   <data name="ReadinessRow_LooksFine" xml:space="preserve">
     <value>يبدو جيدًا</value>
   </data>
-  <data name="Readiness_ReadyToWipe" xml:space="preserve">
-    <value>جاهز للمسح؟</value>
-  </data>
   <data name="Readiness_WhatACleanInstallWould" xml:space="preserve">
-    <value>ما الذي سيزيله التثبيت النظيف. يعمل محليًا: بلا شبكة، وبلا قياس عن بُعد.</value>
+    <value>احتفظ بملفاتك قبل إعادة تثبيت ويندوز، ثم أعدها بعد ذلك. كل شيء يبقى على محركات الأقراص الخاصة بك.</value>
   </data>
   <data name="Readiness_RunACheckToSee" xml:space="preserve">
     <value>شغّل فحصًا لترى ما الذي سيُفقد.</value>
-  </data>
-  <data name="Readiness_NotCheckedYet" xml:space="preserve">
-    <value>لم يُفحص بعد</value>
-  </data>
-  <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
-    <value>{0} جيد · {1} للتحقق · {2} يحتاج إلى إجراء</value>
-  </data>
-  <data name="Readiness_HandledOrIgnored" xml:space="preserve">
-    <value> · {0} تمت معالجته أو تجاهله</value>
   </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>جارٍ الفحص…</value>
   </data>
   <data name="Readiness_Scanning2" xml:space="preserve">
     <value>جارٍ فحص {0} ({1}/{2})…</value>
-  </data>
-  <data name="Readiness_CheckComplete" xml:space="preserve">
-    <value>اكتمل الفحص.</value>
   </data>
   <data name="Readiness_CheckCancelled" xml:space="preserve">
     <value>أُلغي الفحص.</value>
@@ -2396,18 +2351,6 @@
     <value>تعذّر إكمال الفحص.
 
 </value>
-  </data>
-  <data name="Readiness_ReadyToWipe2" xml:space="preserve">
-    <value>جاهز للمسح</value>
-  </data>
-  <data name="Readiness_EverythingOnTheListIs" xml:space="preserve">
-    <value>كل ما في القائمة تمت معالجته أو تجاهله. انسخ أي شيء لا تزال تحتاج إليه إلى وسائط خارجية أولاً.</value>
-  </data>
-  <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
-    <value>جاهز للمسح — كل العناصر ({0}) تبدو جيدة</value>
-  </data>
-  <data name="Readiness_ItemsYouMarkHandledOr" xml:space="preserve">
-    <value>العناصر التي تضع عليها علامة «تمت معالجته» أو تتجاهلها تختفي من هذه القائمة ويُحتفظ بها على هذا الكمبيوتر.</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>سطح المكتب</value>
@@ -2424,9 +2367,6 @@
   <data name="Readiness_Music" xml:space="preserve">
     <value>الموسيقى</value>
   </data>
-  <data name="Readiness_Drive" xml:space="preserve">
-    <value>محرك الأقراص {0}</value>
-  </data>
   <data name="ScanItem_WingetExact" xml:space="preserve">
     <value>winget · تام</value>
   </data>
@@ -2440,7 +2380,7 @@
     <value>winget · يدوي</value>
   </data>
   <data name="ScanItem_Unmatched" xml:space="preserve">
-    <value>غير مطابق</value>
+    <value>بلا مصدر</value>
   </data>
   <data name="ScanItem_Other" xml:space="preserve">
     <value>أخرى</value>
@@ -2452,7 +2392,7 @@
     <value>فحص هذا الكمبيوتر</value>
   </data>
   <data name="Scan_FindInstalledProgramsAndMatch" xml:space="preserve">
-    <value>ابحث عن البرامج المثبّتة وطابقها مع winget لتتمكن من إعادة بناء هذا الإعداد لاحقًا.</value>
+    <value>ابحث عن البرامج المثبّتة وطابقها مع winget لإعادة بناء هذا الإعداد لاحقًا، أو أزل ما لا تحتاجه.</value>
   </data>
   <data name="Scan_AllCategories" xml:space="preserve">
     <value>كل الفئات</value>
@@ -2461,10 +2401,10 @@
     <value>كل التطبيقات</value>
   </data>
   <data name="Scan_Matched2" xml:space="preserve">
-    <value>مطابق</value>
+    <value>بمصدر</value>
   </data>
   <data name="Scan_Unmatched2" xml:space="preserve">
-    <value>غير مطابق</value>
+    <value>بلا مصدر</value>
   </data>
   <data name="Scan_ReadyScanToFindInstalled" xml:space="preserve">
     <value>جاهز. افحص للعثور على البرامج المثبّتة.</value>
@@ -2479,7 +2419,7 @@
     <value>تم الفحص {0:HH:mm}</value>
   </data>
   <data name="Scan_FoundProgramsMatchedUnmatched" xml:space="preserve">
-    <value>عُثر على {0} برنامج · {1} مطابق · {2} غير مطابق</value>
+    <value>عُثر على {0} برنامج · {1} بمصدر · {2} بلا مصدر</value>
   </data>
   <data name="Scan_ScanCancelled" xml:space="preserve">
     <value>أُلغي الفحص.</value>
@@ -2496,10 +2436,10 @@
     <value>حدّد التطبيقات التي تريد إضافتها أولاً.</value>
   </data>
   <data name="Scan_UseFixOnThoseRows" xml:space="preserve">
-    <value>استخدم «إصلاح» على تلك الصفوف، أو ألغِ تحديدها، ثم أضف الباقي.</value>
+    <value>استخدم «البحث عن مصدر» على تلك الصفوف، أو ألغِ تحديدها، ثم أضف الباقي.</value>
   </data>
   <data name="Scan_UnmatchedApps" xml:space="preserve">
-    <value>تطبيقات غير مطابقة</value>
+    <value>تطبيقات بلا مصدر</value>
   </data>
   <data name="Scan_NoNewAppsAddedAlready" xml:space="preserve">
     <value>لم تُضف تطبيقات جديدة ({0} موجودة بالفعل في ملف التعريف).</value>
@@ -2508,7 +2448,7 @@
     <value> · {0} موجودة بالفعل.</value>
   </data>
   <data name="Scan_TickAtLeastOneMatched" xml:space="preserve">
-    <value>حدّد تطبيقًا مطابقًا واحدًا على الأقل قبل حفظ ملف التعريف.</value>
+    <value>حدّد تطبيقًا واحدًا على الأقل له مصدر قبل حفظ ملف التعريف.</value>
   </data>
   <data name="Scan_SaveProfile" xml:space="preserve">
     <value>حفظ ملف التعريف</value>
@@ -3028,20 +2968,14 @@
   <data name="Preview_AppsInRun_Other" xml:space="preserve">
     <value>التطبيقات في هذا التشغيل: {0} · </value>
   </data>
-  <data name="Readiness_NeedAttention_One" xml:space="preserve">
-    <value>عناصر تحتاج إلى انتباهك: {0}</value>
-  </data>
-  <data name="Readiness_NeedAttention_Other" xml:space="preserve">
-    <value>عناصر تحتاج إلى انتباهك: {0}</value>
-  </data>
   <data name="Readiness_Downloads" xml:space="preserve">
     <value>التنزيلات</value>
   </data>
   <data name="Scan_SelectedNoMatch_One" xml:space="preserve">
-    <value>تطبيقات محددة بلا مطابقة في winget: {0}. </value>
+    <value>تطبيقات محددة بلا مصدر تثبيت: {0}. </value>
   </data>
   <data name="Scan_SelectedNoMatch_Other" xml:space="preserve">
-    <value>تطبيقات محددة بلا مطابقة في winget: {0}. </value>
+    <value>تطبيقات محددة بلا مصدر تثبيت: {0}. </value>
   </data>
   <data name="Scan_AddedApps_One" xml:space="preserve">
     <value>أُضيفت تطبيقات إلى {1}: {0}</value>
@@ -3069,9 +3003,6 @@
   </data>
   <data name="App_UpdateRolledBack" xml:space="preserve">
     <value>لم يكتمل بدء تشغيل الإصدار الجديد في المرة الأخيرة، لذا عاد CTRL+Z إلى الإصدار السابق.</value>
-  </data>
-  <data name="Readiness_NoScanSummary" xml:space="preserve">
-    <value>يقيس الفحص أحجام مجلداتك ويبحث عن مواد لا يستطيع CTRL+Z نسخها احتياطيًا. لا يغيّر أي ملف أبدًا.</value>
   </data>
   <data name="MyApps_ImportListHint" xml:space="preserve">
     <value>
@@ -3225,7 +3156,7 @@
     <value>احتفظ بملفاتك</value>
   </data>
   <data name="Readiness_KeepIntro" xml:space="preserve">
-    <value>انسخ هذه المجلدات إلى قرص USB أو قرص آخر قبل إعادة تثبيت Windows. لا يتغير أو يُحذف أي شيء على هذا الكمبيوتر. بعد إعادة التثبيت، استخدم «إرجاع».</value>
+    <value>إعادة تثبيت ويندوز تمحو هذه المجلدات. النسخ لا يغيّر ولا يحذف أي شيء على هذا الكمبيوتر.</value>
   </data>
   <data name="Readiness_KeepNothingTicked" xml:space="preserve">
     <value>حدد مجلدًا واحدًا على الأقل لنسخه.</value>
@@ -3245,20 +3176,14 @@
   <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
     <value>تحتاج النسخة إلى {0}، لكن المساحة الحرة على هذا القرص {1} فقط. أفرغ بعض المساحة أو اختر قرصًا آخر.</value>
   </data>
-  <data name="Readiness_KeepConfirm" xml:space="preserve">
-    <value>نسخ {0} ({1}) إلى مجلد جديد في {2}؟ لا يتغير أو يُحذف أي شيء على هذا الكمبيوتر. تُتخطى الملفات الموجودة في OneDrive أو سحابة أخرى فقط، لأنها محفوظة هناك.</value>
-  </data>
   <data name="Readiness_KeepCopy" xml:space="preserve">
     <value>نسخ</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
-    <value>جارٍ نسخ {0}: {1} ملف، {2}</value>
-  </data>
-  <data name="Readiness_KeepCancelled" xml:space="preserve">
-    <value>أُلغي النسخ.</value>
+    <value>جارٍ نسخ {0}…</value>
   </data>
   <data name="Readiness_KeepFailed" xml:space="preserve">
-    <value>تعذّر إكمال النسخ: </value>
+    <value>انقطع النسخ. لم يُنسخ كل شيء.</value>
   </data>
   <data name="Readiness_KeepPickCopy" xml:space="preserve">
     <value>اختر نسخة مجلدات CTRL+Z لإرجاعها</value>
@@ -3276,7 +3201,7 @@
     <value>إرجاع</value>
   </data>
   <data name="Readiness_KeepPuttingBack" xml:space="preserve">
-    <value>جارٍ إرجاع {0}: {1} ملف، {2}</value>
+    <value>جارٍ إرجاع {0}…</value>
   </data>
   <data name="Readiness_KeepStopped" xml:space="preserve">
     <value>توقف. تبقى الملفات التي نُسخت حتى الآن.</value>
@@ -3285,10 +3210,10 @@
     <value>نُسخ {0} ملف ({1}) إلى {2}.</value>
   </data>
   <data name="Readiness_KeepPutBackDone" xml:space="preserve">
-    <value>أُرجع {0} ملف ({1}) من {2}.</value>
+    <value>أُعيد {0} ملف ({1}).</value>
   </data>
   <data name="Readiness_KeepSkipped" xml:space="preserve">
-    <value>تُخطي {0} ملف تعذّرت قراءته.</value>
+    <value>الملفات التي تعذّر نسخها: {0}. أغلق البرامج التي تستخدمها وانسخ مجددًا.</value>
   </data>
   <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
     <value>{0} ملف كان موجودًا على هذا الكمبيوتر وبقي كما هو.</value>
@@ -3296,16 +3221,558 @@
   <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
     <value>تُخطي {0} ملف موجود في السحابة فقط؛ يبقى في السحابة.</value>
   </data>
-  <data name="Readiness_KeepCopyTo" xml:space="preserve">
-    <value>نسخ إلى…</value>
-  </data>
-  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
-    <value>انسخ المجلدات المحددة إلى قرص USB أو قرص آخر</value>
-  </data>
   <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
-    <value>إرجاع…</value>
+    <value>أعدت التثبيت بالفعل؟ أعد ملفاتك…</value>
   </data>
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>بعد إعادة تثبيت Windows: انسخ نسخة مجلدات CTRL+Z إلى هذا الكمبيوتر</value>
+  </data>
+  <data name="Catalog_Install" xml:space="preserve">
+    <value>تثبيت</value>
+  </data>
+  <data name="Catalog_InstallNameNow" xml:space="preserve">
+    <value>تثبيت {0} الآن</value>
+  </data>
+  <data name="Catalog_InstallNowTooltip" xml:space="preserve">
+    <value>تثبيته الآن دون إضافته إلى ملف تعريف</value>
+  </data>
+  <data name="Catalog_InstallSelectedNow" xml:space="preserve">
+    <value>تثبيت الآن</value>
+  </data>
+  <data name="Catalog_InstallNowSessionName" xml:space="preserve">
+    <value>مثبّت من الكتالوج</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedTitle" xml:space="preserve">
+    <value>استبدال التثبيت غير المكتمل؟</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
+    <value>لم يكتمل تثبيت سابق. هل تريد تثبيت هذه التطبيقات الآن بدلاً منه؟ ستُستبدل القائمة غير المكتملة، وستُنسى تطبيقاتها غير المحفوظة في ملف تعريف.</value>
+  </data>
+  <data name="Install_InstallNow" xml:space="preserve">
+    <value>تثبيت الآن</value>
+  </data>
+  <data name="ScanItem_GitHubProject" xml:space="preserve">
+    <value>مشروع GitHub</value>
+  </data>
+  <data name="ScanItem_GitHubChosen" xml:space="preserve">
+    <value>اخترته أنت: github.com/{0}</value>
+  </data>
+  <data name="Scan_NoSourceHint" xml:space="preserve">
+    <value>تطبيقات بلا مصدر تثبيت: {0}. استخدم «البحث عن مصدر» في كل صف للبحث في winget أو GitHub، أو فتح موقع التطبيق، أو إضافته يدويًا.</value>
+  </data>
+  <data name="SourceFinder_Title" xml:space="preserve">
+    <value>البحث عن مصدر</value>
+  </data>
+  <data name="SourceFinder_WhereFrom" xml:space="preserve">
+    <value>من أين يجب أن يثبّت CTRL+Z هذا التطبيق؟</value>
+  </data>
+  <data name="SourceFinder_SearchingGitHub" xml:space="preserve">
+    <value>جارٍ البحث في GitHub…</value>
+  </data>
+  <data name="SourceFinder_GitHubResults" xml:space="preserve">
+    <value>مشاريع GitHub التي عُثر عليها: {0}. اختر المشروع الذي يمثل هذا التطبيق.</value>
+  </data>
+  <data name="SourceFinder_NoGitHubResults" xml:space="preserve">
+    <value>لا توجد مشاريع GitHub بهذا الاسم. جرّب اسمًا أقصر، أو الصق github.com/owner/project أدناه.</value>
+  </data>
+  <data name="SourceFinder_GitHubLimit" xml:space="preserve">
+    <value>تم بلوغ حد البحث في GitHub. انتظر دقيقة ثم أعد المحاولة.</value>
+  </data>
+  <data name="SourceFinder_WingetMissing" xml:space="preserve">
+    <value>winget غير متاح على هذا الكمبيوتر. ابحث في GitHub بدلاً من ذلك، أو أضف التطبيق يدويًا.</value>
+  </data>
+  <data name="SourceFinder_GitHubProject" xml:space="preserve">
+    <value>مشروع GitHub</value>
+  </data>
+  <data name="SourceFinder_EnterGitHubProject" xml:space="preserve">
+    <value>اختر نتيجة أو الصق github.com/owner/project.</value>
+  </data>
+  <data name="SourceFinder_CheckingRelease" xml:space="preserve">
+    <value>جارٍ التحقق من أحدث إصدار للمشروع…</value>
+  </data>
+  <data name="SourceFinder_NoWindowsDownload" xml:space="preserve">
+    <value>لا يحتوي أحدث إصدار لهذا المشروع على تنزيل لنظام Windows، لذا لا يستطيع CTRL+Z التثبيت منه.</value>
+  </data>
+  <data name="SourceFinder_NoReleases" xml:space="preserve">
+    <value>تعذّرت قراءة إصدارات هذا المشروع: {0}</value>
+  </data>
+  <data name="SourceFinder_UseThis" xml:space="preserve">
+    <value>استخدام هذا المصدر</value>
+  </data>
+  <data name="SourceFinder_OpenWebsite" xml:space="preserve">
+    <value>فتح الموقع</value>
+  </data>
+  <data name="SourceFinder_OpenWebsiteTip" xml:space="preserve">
+    <value>فتح صفحة التطبيق للعثور على التنزيل</value>
+  </data>
+  <data name="SourceFinder_AddByHand" xml:space="preserve">
+    <value>إضافة يدويًا…</value>
+  </data>
+  <data name="SourceFinder_AddByHandTip" xml:space="preserve">
+    <value>فتح «إضافة تطبيق» مع تعبئة بيانات هذا التطبيق: رابط تنزيل أو مشروع GitHub أو ملف على هذا الكمبيوتر</value>
+  </data>
+  <data name="AddApp_PrefilledFromScan" xml:space="preserve">
+    <value>حدّد مصدر تنزيل {0}، ثم أضفه.</value>
+  </data>
+  <data name="AddApp_WebsiteNote" xml:space="preserve">
+    <value>الموقع: {0}</value>
+  </data>
+  <data name="SourceFinder_TabWinget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="SourceFinder_TabGitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="Catalog_AddToMyAppsTooltip" xml:space="preserve">
+    <value>حفظها في ملف تعريفك لتثبيتها لاحقًا أو على كمبيوتر آخر</value>
+  </data>
+  <data name="Welcome_JUSTWANTSOMEAPPS" xml:space="preserve">
+    <value>تريد بعض التطبيقات فقط؟</value>
+  </data>
+  <data name="Welcome_TickAppsInTheCatalog" xml:space="preserve">
+    <value>حددها في الكتالوج واضغط «تثبيت الآن». لا حاجة إلى ملف تعريف.</value>
+  </data>
+  <data name="Welcome_PickApps" xml:space="preserve">
+    <value>تثبيت تطبيقات فقط</value>
+  </data>
+  <data name="Main_CloseWhileBusyTitle" xml:space="preserve">
+    <value>إغلاق CTRL+Z؟</value>
+  </data>
+  <data name="Main_CloseWhileBusyMessage" xml:space="preserve">
+    <value>لا يزال CTRL+Z يعمل: {0}. إغلاقه الآن يوقف العمل في منتصفه.</value>
+  </data>
+  <data name="Main_CloseAnyway" xml:space="preserve">
+    <value>إغلاق على أي حال</value>
+  </data>
+  <data name="Main_KeepOpen" xml:space="preserve">
+    <value>إبقاؤه مفتوحًا</value>
+  </data>
+  <data name="Main_ChangesNotSaved" xml:space="preserve">
+    <value>تعذّر حفظ آخر تغيير على القرص. لا تزال القائمة مفتوحة هنا، فيمكنك المحاولة مجددًا أو تصديرها. السبب: {0}</value>
+  </data>
+  <data name="Browsers_Measuring" xml:space="preserve">
+    <value>جارٍ حساب الحجم…</value>
+  </data>
+  <data name="Scan_SaveAllAsProfile" xml:space="preserve">
+    <value>حفظ الكل كملف تعريف…</value>
+  </data>
+  <data name="Scan_SaveAllTip" xml:space="preserve">
+    <value>حفظ كل التطبيقات التي لها مصدر تثبيت دون تحديد أي شيء</value>
+  </data>
+  <data name="Scan_NothingToSaveYet" xml:space="preserve">
+    <value>لا يوجد بعد مصدر تثبيت لأي تطبيق في هذا الفحص. استخدم البحث عن مصدر للتطبيقات التي تريد الاحتفاظ بها.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_One" xml:space="preserve">
+    <value>سيتم حفظ التطبيقات التي لها مصدر تثبيت: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_Other" xml:space="preserve">
+    <value>سيتم حفظ التطبيقات التي لها مصدر تثبيت: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_One" xml:space="preserve">
+    <value>التطبيقات بلا مصدر التي لن تُحفظ: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
+    <value>التطبيقات بلا مصدر التي لن تُحفظ: {0}.</value>
+  </data>
+  <data name="Main_SupportCtrlZ" xml:space="preserve">
+    <value>ادعم CTRL+Z</value>
+  </data>
+  <data name="Main_SupportOpensKofi" xml:space="preserve">
+    <value>يفتح ko-fi.com في متصفحك</value>
+  </data>
+  <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
+    <value>CTRL+Z مجاني ومفتوح المصدر. إذا وفّر عليك الوقت، يمكنك أن تدعوني إلى فنجان قهوة.</value>
+  </data>
+  <data name="Settings_CouldNotOpenTheSupport" xml:space="preserve">
+    <value>تعذّر فتح صفحة الدعم.
+
+</value>
+  </data>
+  <data name="Settings_SUPPORT" xml:space="preserve">
+    <value>ادعم CTRL+Z</value>
+  </data>
+  <data name="Settings_SupportOnKofi" xml:space="preserve">
+    <value>ادعمني على Ko-fi</value>
+  </data>
+  <data name="Readiness_LoadingTitle" xml:space="preserve">
+    <value>جارٍ تفقّد مجلداتك</value>
+  </data>
+  <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
+    <value>بقي أقل من دقيقة</value>
+  </data>
+  <data name="Readiness_KeepMinutesLeft" xml:space="preserve">
+    <value>بقي نحو {0} د</value>
+  </data>
+  <data name="Readiness_KeepHoursLeft" xml:space="preserve">
+    <value>بقي نحو {0} س</value>
+  </data>
+  <data name="Readiness_StepChoose" xml:space="preserve">
+    <value>الاختيار</value>
+  </data>
+  <data name="Readiness_StepWhere" xml:space="preserve">
+    <value>الوجهة</value>
+  </data>
+  <data name="Readiness_StepCopy" xml:space="preserve">
+    <value>النسخ</value>
+  </data>
+  <data name="Readiness_KeepWhat" xml:space="preserve">
+    <value>ما الذي تريد الاحتفاظ به؟</value>
+  </data>
+  <data name="Readiness_KeepNext" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="Readiness_KeepGoBack" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="Readiness_KeepFolders_One" xml:space="preserve">
+    <value>المجلدات المحددة: {0}</value>
+  </data>
+  <data name="Readiness_KeepFolders_Other" xml:space="preserve">
+    <value>المجلدات المحددة: {0}</value>
+  </data>
+  <data name="Readiness_KeepCopied" xml:space="preserve">
+    <value>تم نسخه ولم يتغيّر بعدها</value>
+  </data>
+  <data name="Readiness_KeepChanged" xml:space="preserve">
+    <value>تغيّر بعد نسختك</value>
+  </data>
+  <data name="Readiness_KeepNotErased" xml:space="preserve">
+    <value>على {0}، لا يُمحى مع ويندوز</value>
+  </data>
+  <data name="Readiness_KeepWhere" xml:space="preserve">
+    <value>أين تريد حفظ النسخة؟</value>
+  </data>
+  <data name="Readiness_KeepWhereHint" xml:space="preserve">
+    <value>محرك أقراص ويندوز غير معروض لأنه سيُمحى. الملفات الموجودة فقط في OneDrive أو سحابة أخرى لا تُنسخ؛ فهي آمنة هناك.</value>
+  </data>
+  <data name="Readiness_KeepPlugIn" xml:space="preserve">
+    <value>لم يُعثر على محرك أقراص آخر. وصّل محرك USB وسيظهر هنا تلقائيًا.</value>
+  </data>
+  <data name="Readiness_KeepUsbDrive" xml:space="preserve">
+    <value>محرك USB</value>
+  </data>
+  <data name="Readiness_KeepOtherDrive" xml:space="preserve">
+    <value>قرص</value>
+  </data>
+  <data name="Readiness_KeepFree" xml:space="preserve">
+    <value>{0} متاحة من {1}</value>
+  </data>
+  <data name="Readiness_KeepOtherPlace" xml:space="preserve">
+    <value>اختيار مجلد آخر أو محرك شبكة…</value>
+  </data>
+  <data name="Readiness_KeepNoPlace" xml:space="preserve">
+    <value>اختر أولاً مكان حفظ النسخة.</value>
+  </data>
+  <data name="Readiness_KeepPlaceGone" xml:space="preserve">
+    <value>لم يعد هذا المحرك أو المجلد موجودًا. وصّله مجددًا أو اختر غيره.</value>
+  </data>
+  <data name="Readiness_KeepCopySize" xml:space="preserve">
+    <value>نسخ {0}</value>
+  </data>
+  <data name="Readiness_KeepPercent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="Readiness_KeepAmount" xml:space="preserve">
+    <value>{0} من {1}</value>
+  </data>
+  <data name="Readiness_KeepFilesDone" xml:space="preserve">
+    <value>الملفات: {0}</value>
+  </data>
+  <data name="Readiness_KeepStop" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="Readiness_KeepOpenCopy" xml:space="preserve">
+    <value>فتح النسخة</value>
+  </data>
+  <data name="Readiness_KeepStartOver" xml:space="preserve">
+    <value>العودة إلى مجلداتك</value>
+  </data>
+  <data name="Readiness_KeepSafeTitle" xml:space="preserve">
+    <value>تم نسخ مجلداتك</value>
+  </data>
+  <data name="Readiness_KeepBackTitle" xml:space="preserve">
+    <value>عادت ملفاتك</value>
+  </data>
+  <data name="Readiness_KeepSomeLeft" xml:space="preserve">
+    <value>لم تُنسخ بعض الملفات</value>
+  </data>
+  <data name="Readiness_KeepCopyingActivity" xml:space="preserve">
+    <value>نسخ المجلدات</value>
+  </data>
+  <data name="Readiness_KeepPuttingBackActivity" xml:space="preserve">
+    <value>إعادة الملفات</value>
+  </data>
+  <data name="Readiness_OthersTitle" xml:space="preserve">
+    <value>يُمحى أيضًا، لكنه ليس مجلدًا</value>
+  </data>
+  <data name="Readiness_OthersHint" xml:space="preserve">
+    <value>انقر على سطر لمعرفة ما يجب فعله. لا تُمحى المحركات الأخرى إلا إذا هيّأتها.</value>
+  </data>
+  <data name="Readiness_OpenBrowsers" xml:space="preserve">
+    <value>النسخ الاحتياطي من صفحة «المتصفحات»</value>
+  </data>
+  <data name="Scan_Uninstall" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="Scan_UninstallName" xml:space="preserve">
+    <value>إزالة {0}</value>
+  </data>
+  <data name="Scan_UninstallTitle" xml:space="preserve">
+    <value>هل تريد إزالة {0}؟</value>
+  </data>
+  <data name="Scan_UninstallConfirm" xml:space="preserve">
+    <value>يفتح هذا برنامج الإزالة الخاص بـ {0} في نافذته الخاصة، وقد يطرح عليك أسئلة. لا يستطيع CTRL+Z التراجع عن ذلك، لكن ملفاتك الشخصية المحفوظة لا تتغيّر، فيمكنك تثبيت التطبيق منها مجددًا.</value>
+  </data>
+  <data name="Scan_UninstallConfirmStore" xml:space="preserve">
+    <value>سيزيل ويندوز {0} ويحذف كل ما خزّنه التطبيق على هذا الكمبيوتر: الإعدادات وبيانات تسجيل الدخول وأي ملفات محفوظة داخله. لا يستطيع CTRL+Z التراجع عن ذلك. يمكنك تثبيت التطبيق مجددًا من Microsoft Store، لكن لا يمكنك استعادة هذه البيانات.</value>
+  </data>
+  <data name="Scan_UninstallStarts" xml:space="preserve">
+    <value>يشغّل: {0}</value>
+  </data>
+  <data name="Scan_UninstallNoProgram" xml:space="preserve">
+    <value>برنامج إزالة هذا التطبيق مفقود، لذا لا يستطيع CTRL+Z إزالته. قد تتمكن إعدادات ويندوز من ذلك.</value>
+  </data>
+  <data name="Scan_UninstallOpenSettings" xml:space="preserve">
+    <value>فتح إعدادات ويندوز</value>
+  </data>
+  <data name="Scan_UninstallBusy" xml:space="preserve">
+    <value>يثبّت CTRL+Z تطبيقات الآن. حاول مرة أخرى عند الانتهاء.</value>
+  </data>
+  <data name="Scan_UninstallActivity" xml:space="preserve">
+    <value>إزالة {0}</value>
+  </data>
+  <data name="Scan_UninstallWaiting" xml:space="preserve">
+    <value>بانتظار برنامج إزالة {0}. أكمله في نافذته الخاصة.</value>
+  </data>
+  <data name="Scan_UninstallStopWaiting" xml:space="preserve">
+    <value>إيقاف الانتظار</value>
+  </data>
+  <data name="Scan_UninstallDismiss" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Scan_UninstallDone" xml:space="preserve">
+    <value>تمت إزالة {0}.</value>
+  </data>
+  <data name="Scan_UninstallRestart" xml:space="preserve">
+    <value>تمت إزالة {0}. أعد تشغيل ويندوز للإكمال.</value>
+  </data>
+  <data name="Scan_UninstallAlreadyGone" xml:space="preserve">
+    <value>كان {0} مزالاً بالفعل، لذا حُذف من القائمة الآن.</value>
+  </data>
+  <data name="Scan_UninstallRefused" xml:space="preserve">
+    <value>لم تتم إزالة {0} لأن ويندوز لم يحصل على إذنك.</value>
+  </data>
+  <data name="Scan_UninstallStopped" xml:space="preserve">
+    <value>توقف CTRL+Z عن انتظار {0}. لم يُمسّ برنامج إزالته؛ أعد الفحص عند انتهائه.</value>
+  </data>
+  <data name="Scan_UninstallStillThere" xml:space="preserve">
+    <value>لا يزال {0} مثبّتًا. أُلغي برنامج إزالته أو لم يتمكن من الإكمال. إن كان لا يزال يعمل، فأعد الفحص لاحقًا.</value>
+  </data>
+  <data name="Scan_UninstallFailed" xml:space="preserve">
+    <value>تعذّرت إزالة {0}.</value>
+  </data>
+  <data name="Scan_BulkButton" xml:space="preserve">
+    <value>إزالة المحدد…</value>
+  </data>
+  <data name="Scan_BulkTitle_One" xml:space="preserve">
+    <value>هل تريد إزالة التطبيقات ({0})؟</value>
+  </data>
+  <data name="Scan_BulkTitle_Other" xml:space="preserve">
+    <value>هل تريد إزالة التطبيقات ({0})؟</value>
+  </data>
+  <data name="Scan_BulkConfirm" xml:space="preserve">
+    <value>يفتح CTRL+Z برنامج الإزالة الخاص بكل تطبيق، واحدًا تلو الآخر. عند إنهاء أحدها يُفتح التالي. قد يطلب Windows إذنك في كل مرة. لا يستطيع CTRL+Z التراجع عن ذلك، لكن ملفات التعريف المحفوظة لا تتغير.</value>
+  </data>
+  <data name="Scan_BulkStore" xml:space="preserve">
+    <value>تُزال تطبيقات Microsoft Store فورًا، ويُحذف نهائيًا كل ما خزّنته على هذا الكمبيوتر.</value>
+  </data>
+  <data name="Scan_BulkWillGo" xml:space="preserve">
+    <value>ستتم إزالة:</value>
+  </data>
+  <data name="Scan_BulkLeftOut" xml:space="preserve">
+    <value>مستبعدة لأن CTRL+Z لا يستطيع إزالتها:</value>
+  </data>
+  <data name="Scan_BulkNothing" xml:space="preserve">
+    <value>لا يستطيع CTRL+Z إزالة أي من التطبيقات المحددة. قد تتمكن إعدادات Windows من ذلك.</value>
+  </data>
+  <data name="Scan_BulkActivity" xml:space="preserve">
+    <value>جارٍ إزالة التطبيقات المحددة</value>
+  </data>
+  <data name="Scan_BulkStep" xml:space="preserve">
+    <value>{0} من {1} · {2}</value>
+  </data>
+  <data name="Scan_BulkStop" xml:space="preserve">
+    <value>توقف هنا</value>
+  </data>
+  <data name="Scan_BulkDone" xml:space="preserve">
+    <value>تمت الإزالة: {0} من {1}.</value>
+  </data>
+  <data name="Scan_BulkStopped" xml:space="preserve">
+    <value>أوقفت الباقي. تُرك برنامج الإزالة المفتوح كما هو.</value>
+  </data>
+  <data name="Scan_BulkLeft" xml:space="preserve">
+    <value>ما زالت مثبّتة: {0}. إذا كان أحد برامج الإزالة لا يزال يعمل، فأعد الفحص لاحقًا.</value>
+  </data>
+  <data name="Scan_BulkRestart" xml:space="preserve">
+    <value>أعد تشغيل Windows لإكمال العملية.</value>
+  </data>
+  <data name="Readiness_KeepMissingFolders" xml:space="preserve">
+    <value>غير موجودة الآن، لذلك لا تظهر في القائمة: {0}. إذا كان أحد هذه المجلدات على قرص آخر، فوصّله ثم أعد الفحص.</value>
+  </data>
+  <data name="Readiness_KeepOnSameDisk" xml:space="preserve">
+    <value>على {0}، القرص نفسه الذي عليه Windows</value>
+  </data>
+  <data name="Readiness_KeepMayBeErased" xml:space="preserve">
+    <value>على {0}، وقد يُمسح مع Windows</value>
+  </data>
+  <data name="Readiness_KeepDriveAway" xml:space="preserve">
+    <value>نُسخ سابقًا؛ ذلك القرص غير موصول</value>
+  </data>
+  <data name="Readiness_KeepCopyGone" xml:space="preserve">
+    <value>النسخة السابقة لم تعد موجودة</value>
+  </data>
+  <data name="Readiness_KeepNotSure" xml:space="preserve">
+    <value>نُسخ سابقًا؛ تعذّر التحقق من التغييرات</value>
+  </data>
+  <data name="Readiness_KeepSameDisk" xml:space="preserve">
+    <value>القرص نفسه الذي عليه Windows: سيُمسح أيضًا إذا حذفت كل الأقسام أثناء إعادة التثبيت.</value>
+  </data>
+  <data name="Readiness_KeepUnknownDisk" xml:space="preserve">
+    <value>قرص افتراضي أو سحابي: قد تكون ملفاته موجودة فعليًا على قرص Windows.</value>
+  </data>
+  <data name="Readiness_KeepRiskAdvice" xml:space="preserve">
+    <value>قرص USB أو قرص ثانٍ أكثر أمانًا. هل تريد النسخ إلى هنا رغم ذلك؟</value>
+  </data>
+  <data name="Readiness_KeepCopyAnyway" xml:space="preserve">
+    <value>النسخ رغم ذلك</value>
+  </data>
+  <data name="Readiness_KeepNoRoomToPutBack" xml:space="preserve">
+    <value>تحتاج إعادة الملفات إلى {0}، لكن المساحة الحرة على {1} هي {2} فقط. وفّر مساحة ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Readiness_KeepDifferent" xml:space="preserve">
+    <value>منها {0} يختلف حجمها عمّا في النسخة. قارنها قبل أن تحذف النسخة.</value>
+  </data>
+  <data name="Readiness_KeepTooLarge" xml:space="preserve">
+    <value>ملفات أكبر من 4 غيغابايت لا يتسع لها تنسيق FAT32 على هذا القرص: {0}. استخدم لها قرصًا بتنسيق exFAT أو NTFS.</value>
+  </data>
+  <data name="Readiness_KeepLinks" xml:space="preserve">
+    <value>روابط إلى أماكن أخرى لم تُنسخ: {0}. إذا كنت تحتاج إلى محتواها فانسخه بنفسك.</value>
+  </data>
+  <data name="Readiness_KeepEncrypted" xml:space="preserve">
+    <value>ملفات مشفّرة بواسطة Windows: {0}. بعد إعادة التثبيت لا يمكن فتحها بدون شهادة التشفير الخاصة بك، فاحفظها أولًا أو فك تشفير الملفات.</value>
+  </data>
+  <data name="Readiness_KeepNoPlaceHere" xml:space="preserve">
+    <value>لم تُعَد لأن هذا الكمبيوتر لا يحتوي على هذه المجلدات: {0}. ما زالت في النسخة.</value>
+  </data>
+  <data name="Readiness_KeepCopyWasIncomplete" xml:space="preserve">
+    <value>لم تكن هذه النسخة كاملة عند إنشائها، لذلك قد تنقصها بعض الملفات.</value>
+  </data>
+  <data name="Readiness_KeepLook" xml:space="preserve">
+    <value>انتهى، لكن يُرجى قراءة ما يلي</value>
+  </data>
+  <data name="SourceFinder_SearchGitHub" xml:space="preserve">
+    <value>البحث في GitHub</value>
+  </data>
+  <data name="Readiness_KeepReadable" xml:space="preserve">
+    <value>ملفات مشفّرة بواسطة Windows يستطيع أي شخص قراءتها في هذه النسخة: {0}. احتفظ بمحرك الأقراص في مكان آمن؛ وستبقى غير مشفّرة بعد إعادتها.</value>
+  </data>
+  <data name="Scan_UninstallQuiet" xml:space="preserve">
+    <value>إزالة بصمت، دون نوافذ التطبيق الخاصة</value>
+  </data>
+  <data name="Scan_BulkQuiet" xml:space="preserve">
+    <value>الإزالة بصمت حيث يسمح التطبيق بذلك، دون نوافذه الخاصة</value>
+  </data>
+  <data name="Scan_UninstallQuietWaiting" xml:space="preserve">
+    <value>تجري إزالة {0} بصمت. قد يطلب Windows الإذن أولاً.</value>
+  </data>
+  <data name="Scan_LeftoversTitle" xml:space="preserve">
+    <value>مجلدات متبقية</value>
+  </data>
+  <data name="Scan_LeftoversMessage" xml:space="preserve">
+    <value>ترك برنامج الإزالة هذه المجلدات. تنتقل المجلدات المحددة إلى سلة المحذوفات، ويمكنك استعادتها من هناك. مجلدات الإعدادات غير محددة: ستستخدمها إعادة التثبيت مرة أخرى.</value>
+  </data>
+  <data name="Scan_LeftoversRecycle" xml:space="preserve">
+    <value>نقل إلى سلة المحذوفات</value>
+  </data>
+  <data name="Scan_LeftoversKeep" xml:space="preserve">
+    <value>الاحتفاظ بها</value>
+  </data>
+  <data name="Scan_LeftoverFolder" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverSettings" xml:space="preserve">
+    <value>الإعدادات: {0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverOf" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Scan_LeftoversMoved" xml:space="preserve">
+    <value>المجلدات المنقولة إلى سلة المحذوفات: {0} من {1}.</value>
+  </data>
+  <data name="Settings_InstallLanguage" xml:space="preserve">
+    <value>تثبيت التطبيقات باللغة</value>
+  </data>
+  <data name="Settings_InstallLanguageWindows" xml:space="preserve">
+    <value>مثل Windows ({0})</value>
+  </data>
+  <data name="Settings_InstallLanguageNote" xml:space="preserve">
+    <value>تحصل التطبيقات التي توفر مثبّتاً بهذه اللغة عليه؛ وتُثبَّت البقية بلغتها الافتراضية، وهي الإنجليزية عادةً. يحصل Firefox وThunderbird على حزمتهما لهذه اللغة. لا تتغير التطبيقات المثبتة مسبقاً.</value>
+  </data>
+  <data name="ScanItem_ManagerChosen" xml:space="preserve">
+    <value>اخترته أنت: {0} {1}</value>
+  </data>
+  <data name="SourceFinder_ScoopApp" xml:space="preserve">
+    <value>تطبيق Scoop (main/الاسم أو extras/الاسم)</value>
+  </data>
+  <data name="SourceFinder_ChocolateyPackage" xml:space="preserve">
+    <value>معرّف حزمة Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchScoop" xml:space="preserve">
+    <value>البحث في Scoop</value>
+  </data>
+  <data name="SourceFinder_SearchChocolatey" xml:space="preserve">
+    <value>البحث في Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchingScoop" xml:space="preserve">
+    <value>جارٍ البحث في Scoop…</value>
+  </data>
+  <data name="SourceFinder_SearchingChocolatey" xml:space="preserve">
+    <value>جارٍ البحث في Chocolatey…</value>
+  </data>
+  <data name="SourceFinder_NoScoopResults" xml:space="preserve">
+    <value>لا توجد تطبيقات Scoop بهذا الاسم. جرّب اسمًا أقصر، أو اكتب main/الاسم أو extras/الاسم أدناه.</value>
+  </data>
+  <data name="SourceFinder_NoChocolateyResults" xml:space="preserve">
+    <value>لا توجد حزم Chocolatey بهذا الاسم. جرّب اسمًا أقصر، أو اكتب معرّف الحزمة أدناه.</value>
+  </data>
+  <data name="SourceFinder_ManagerResults" xml:space="preserve">
+    <value>تم العثور على: {0}. اختر ما يطابق هذا التطبيق.</value>
+  </data>
+  <data name="SourceFinder_BadScoopId" xml:space="preserve">
+    <value>اكتب main/الاسم أو extras/الاسم، مثل extras/obs-studio.</value>
+  </data>
+  <data name="SourceFinder_BadChocolateyId" xml:space="preserve">
+    <value>اكتب معرّف حزمة Chocolatey، مثل vlc.</value>
+  </data>
+  <data name="SourceFinder_ScoopNote" xml:space="preserve">
+    <value>Scoop مثبّت، لذا سيثبّته Scoop لك.</value>
+  </data>
+  <data name="SourceFinder_ScoopNoteMissing" xml:space="preserve">
+    <value>Scoop غير مثبّت. لا يزال CTRL+Z قادرًا على تثبيت التطبيقات التي هي ملف محمول واحد له SHA-256؛ أما غيرها فتحتاج إلى Scoop من scoop.sh.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNote" xml:space="preserve">
+    <value>Chocolatey مثبّت. يحتاج إلى صلاحيات المسؤول، لذا سيطلب Windows الإذن.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNoteMissing" xml:space="preserve">
+    <value>Chocolatey غير مثبّت. ستُثبَّت تطبيقاته بعد تثبيت Chocolatey من chocolatey.org.</value>
+  </data>
+  <data name="SourceFinder_TabScoop" xml:space="preserve">
+    <value>Scoop</value>
+  </data>
+  <data name="SourceFinder_TabChocolatey" xml:space="preserve">
+    <value>Chocolatey</value>
+  </data>
+  <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
+    <value>بلا نوافذ: {0}</value>
   </data>
 </root>

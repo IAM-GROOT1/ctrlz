@@ -100,21 +100,19 @@ public partial class AppIcon : UserControl
         }
 
         var text = FallbackText;
-        var image = IconLoader.TryLoad(IconPath);
-        Showing = image is null ? "initials" : "file";
-        if (image is null)
+        ImageSource? image;
+        BrandIcons.Brand? brand;
+        try
         {
-            image = IconLoader.TryLoad(InstalledIcons.Find(text));
-            Showing = image is null ? "initials" : "installed";
+            (image, brand) = Lookup(text);
+        }
+        catch (Exception)
+        {
+            // An icon is cosmetic: a name a lookup cannot handle gets initials, never a crash (#92).
+            (image, brand) = (null, null);
+            Showing = "initials";
         }
 
-        if (image is null)
-        {
-            image = CatalogIcons.Find(PackageId, text);
-            Showing = image is null ? "initials" : "catalog";
-        }
-
-        var brand = image is null ? BrandIcons.Find(PackageId, text) : null;
         if (brand is not null)
         {
             Showing = "brand";
@@ -134,6 +132,25 @@ public partial class AppIcon : UserControl
         IconImage.Visibility = image is null ? Visibility.Collapsed : Visibility.Visible;
         BrandTile.Visibility = brand is null ? Visibility.Collapsed : Visibility.Visible;
         Fallback.Visibility = image is null && brand is null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private (ImageSource? Image, BrandIcons.Brand? Brand) Lookup(string text)
+    {
+        var image = IconLoader.TryLoad(IconPath);
+        Showing = image is null ? "initials" : "file";
+        if (image is null)
+        {
+            image = IconLoader.TryLoad(InstalledIcons.Find(text));
+            Showing = image is null ? "initials" : "installed";
+        }
+
+        if (image is null)
+        {
+            image = CatalogIcons.Find(PackageId, text);
+            Showing = image is null ? "initials" : "catalog";
+        }
+
+        return (image, image is null ? BrandIcons.Find(PackageId, text) : null);
     }
 
     private static string BuildInitials(string? name)

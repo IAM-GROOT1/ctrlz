@@ -53,7 +53,7 @@ public sealed class DetectedBrowser
         ? CoreText.Get("BrowserModels_ProfileFolderNotFound")
         : Profiles.Count == 0
             ? CoreText.Get("BrowserModels_NoProfilesFound")
-            : $"{Profiles.Count} profile{(Profiles.Count == 1 ? string.Empty : "s")}";
+            : CoreText.Plural("BrowserModels_Profiles", Profiles.Count);
 }
 
 public sealed class BrowserRunningException : Exception

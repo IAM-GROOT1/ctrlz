@@ -36,8 +36,15 @@ public sealed class AppServices : IDisposable
     public IAppActivityMonitor Activity { get; private init; } = null!;
     public ProcessRunner Runner { get; private init; } = null!;
     public WingetCli Winget { get; private init; } = null!;
+    /// <summary>winget's public catalog, for PCs without winget.</summary>
+    public CtrlZ.Core.WingetData.WingetCatalog WingetCatalog { get; private init; } = null!;
     public DownloadService Downloads { get; private init; } = null!;
     public GitHubReleaseService GitHub { get; private init; } = null!;
+
+    /// <summary>Finds GitHub projects for apps winget does not know.</summary>
+    public GitHubSourceFinder GitHubFinder { get; private init; } = null!;
+    public CtrlZ.Core.Scoop.ScoopCatalog Scoop { get; private init; } = null!;
+    public CtrlZ.Core.Scoop.ChocolateyFeed Chocolatey { get; private init; } = null!;
     public FileInstallService FileInstaller { get; private init; } = null!;
 
     /// <summary>Which GitHub release each app was installed from.</summary>
@@ -46,6 +53,9 @@ public sealed class AppServices : IDisposable
     /// <summary>Installs (and updates) apps from GitHub releases, recording the release.</summary>
     public GitHubSourceInstaller GitHubInstaller { get; private init; } = null!;
     public AppScanner Scanner { get; private init; } = null!;
+
+    /// <summary>Removes one app with its own uninstaller.</summary>
+    public CtrlZ.Core.Uninstall.AppUninstaller Uninstaller { get; private init; } = null!;
     public InstallStateStore InstallStates { get; private init; } = null!;
     public InstallEngine InstallEngine { get; private init; } = null!;
     public WingetBootstrapService WingetBootstrap { get; private init; } = null!;
@@ -84,31 +94,44 @@ public sealed class AppServices : IDisposable
         var installStates = new InstallStateStore(paths.InstallStateFile, log);
         var wingetBootstrap = new WingetBootstrapService(winget, downloads, runner, paths, log);
         var githubInstaller = new GitHubSourceInstaller(github, downloads, fileInstaller, githubReleases);
+        var catalog = new WinUtilCatalogService(paths, downloads, log);
+        // One instance: it holds its checked index file open.
+        var wingetCatalog = new CtrlZ.Core.WingetData.WingetCatalog(
+            paths, new CtrlZ.Core.WingetData.DownloadServiceCatalogClient(downloads), log);
+        var scoopCatalog = new CtrlZ.Core.Scoop.ScoopCatalog(paths, downloads, log);
+        var chocolateyFeed = new CtrlZ.Core.Scoop.ChocolateyFeed(downloads, log);
         var installers = new ISourceInstaller[]
         {
-            new WingetSourceInstaller(winget),
+            new WingetSourceInstaller(winget, new WingetDirectInstaller(
+                wingetCatalog, downloads, fileInstaller, log, githubInstaller, catalog.WebsiteLookup(), () => settings.InstallLanguage), () => settings.InstallLanguage),
             new DirectUrlSourceInstaller(downloads, fileInstaller),
             githubInstaller,
-            new LocalFileSourceInstaller(fileInstaller)
+            new LocalFileSourceInstaller(fileInstaller),
+            new CtrlZ.Core.Scoop.ScoopSourceInstaller(scoopCatalog, downloads, fileInstaller, runner, log),
+            new CtrlZ.Core.Scoop.ChocolateySourceInstaller(runner, log)
         };
         var installEngine = new InstallEngine(
             paths, installers, installStates, profiles, wingetBootstrap, log, DependencyCatalog.LoadEmbedded());
         var scanner = new AppScanner(winget, new RegistryAppScanner(log), new StoreAppScanner(runner, log), log);
         var browserProcesses = new BrowserProcessService(log);
         var archiveReader = new BrowserArchiveReader();
-        var catalog = new WinUtilCatalogService(paths, downloads, log);
 
         return new AppServices(paths, log, settingsStore, profiles, state)
         {
             Activity = new AppActivityMonitor(),
             Runner = runner,
             Winget = winget,
+            WingetCatalog = wingetCatalog,
             Downloads = downloads,
             GitHub = github,
+            GitHubFinder = new GitHubSourceFinder(downloads, log),
+            Scoop = scoopCatalog,
+            Chocolatey = chocolateyFeed,
             GitHubReleases = githubReleases,
             GitHubInstaller = githubInstaller,
             FileInstaller = fileInstaller,
             Scanner = scanner,
+            Uninstaller = new CtrlZ.Core.Uninstall.AppUninstaller(new CtrlZ.Core.Uninstall.WindowsUninstallSystem(runner), log),
             InstallStates = installStates,
             InstallEngine = installEngine,
             WingetBootstrap = wingetBootstrap,

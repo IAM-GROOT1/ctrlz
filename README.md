@@ -130,10 +130,26 @@ the fresh install) and opens the right page. Open it again with **Settings → W
 - Scan three sources: **winget**, **Windows registry Uninstall keys**, and **Microsoft Store
   (Appx)** apps.
 - Match installed names to winget package ids with a conservative, tested matcher.
-  Unmatched entries are grouped for manual fixing with a winget search dialog.
-- Searchable, filterable lists; filter by **All apps / Matched / Unmatched**, filter by category,
+  Apps without a match are grouped, and **Find source** on their row searches winget and GitHub,
+  opens the app's website, or lets you add the app by hand.
+- Searchable, filterable lists; filter by **All apps / Has a source / No source**, filter by category,
   group by category or source, and multi-select. **Select all** selects every app visible under the
-  active filter; **Select matched** is the matched-only shortcut.
+  active filter; **Select with a source** skips the apps that cannot be installed again.
+- **Save all as a profile** keeps everything the scan found that has an install source, in one click.
+- **Uninstall** an app from the Scan page. CTRL+Z asks first and then starts the app's own
+  uninstaller in its own window. Windows still asks for permission when it is needed. The app
+  leaves the list once Windows no longer has it, and your profiles do not change. Tick several apps
+  and choose **Uninstall selected** to go through them one after another; you see every name first
+  and can stop at any point.
+  - **Remove quietly** is offered when the app supports it: it has a quiet uninstall command of
+    its own, uses Windows Installer (a progress bar only, and no restart by itself), or uses an
+    Inno Setup uninstaller. Other uninstallers always open their own window. It is off until you
+    tick it.
+  - **Folders left behind** are offered once an app is gone: its program folder (ticked) and a
+    settings folder of the same name in AppData (not ticked, because a reinstall would use it
+    again). Only folders that clearly belonged to that app are listed. Folders of Windows, shared
+    folders such as *Common Files*, folders another installed app uses, and CTRL+Z's own are never
+    listed. Ticked folders go to the **Recycle Bin**, so you can put them back.
 - Save **multiple portable profiles** (`Work PC`, `Gaming PC`, …) as human-readable JSON;
   import/export them anywhere. **Export** says what needs attention on the other PC (local
   installers to copy along, post-install commands that stay blocked until reviewed there) and
@@ -156,6 +172,21 @@ the fresh install) and opens the right page. Open it again with **Settings → W
   embedded snapshot + cached fallback for offline use.
 - Silent, ordered installation with **per-app status, progress, live logs, retry, pause,
   resume after reboot, failed-app isolation, and UAC relaunch**.
+- **Install now** in the Catalog and Add App installs without saving a profile first, with the same
+  preview and checks.
+- **Install in your language.** Apps install in Windows' display language when they offer an
+  installer in it, and in their default language otherwise. **Settings → Installing → Install apps
+  in** picks another language, and a profile can set `installLanguage` (such as `"en-US"`) for one
+  app. Firefox and Thunderbird get their package for that language, such as `Mozilla.Firefox.de`.
+- **winget is not required.** When winget is missing or fails, CTRL+Z reads winget's public catalog
+  itself, checks Microsoft's signature on it, and checks the SHA-256 of each installer before it
+  runs. Microsoft Store apps still need winget, and where an administrator turned winget off,
+  CTRL+Z does not work around it.
+- **Scoop and Chocolatey.** **Find source** on the Scan page also searches Scoop's main and
+  extras buckets and the Chocolatey community repository. With Scoop installed, Scoop installs the
+  app. Without it, CTRL+Z installs the app itself when its manifest is one portable file with a
+  SHA-256 and no scripts, and asks for Scoop otherwise. Chocolatey apps need Chocolatey, which asks
+  for administrator rights; CTRL+Z never installs Scoop or Chocolatey for you.
 - winget bootstrap: if winget is missing, CTRL+Z downloads Microsoft App Installer; if it
   is old, it attempts an App Installer upgrade. If Microsoft's short link fails, the same bundle
   is fetched from Microsoft's own winget-cli releases.
@@ -289,25 +320,31 @@ Fifteen Windows tweaks with **Undo**, light and dark themes, keyboard shortcuts,
 
 Three checks help make sure a clean install does not lose anything.
 
-- **Ready to wipe?** looks for things you may need to save first.
+- **Ready to wipe** copies your folders to another drive and lists what else to save first.
 - **Profile drift** compares your saved profile with the apps installed now.
 - **Install preview** shows what an install will do. Its **Dry run** checks every source without installing anything.
 
 <details>
 <summary>How each check works</summary>
 
-**Ready to wipe?** (Workspace → Ready to wipe) is a read-only report with a pass / warning / fail
-verdict. It sizes Desktop, Documents, Downloads, Pictures, Videos and Music (plus any other fixed
-drive), finds game launchers and the folders saves usually live in, notes developer material such
-as `~/.ssh`, `.gitconfig`, `.env` files and WSL distributions, checks how old each browser backup
-is, and lists the reminders only you can tick off — password-manager export, licence keys,
-deactivating software, saving Wi-Fi passwords and recovery keys. Items you mark **handled** or
-**ignore** are remembered on this PC.
+**Ready to wipe** (Workspace → Ready to wipe) copies the folders a clean install erases, in three
+steps: choose the folders (Desktop, Documents, Downloads, Pictures, Videos and Music, with their
+sizes), choose another drive, and copy. It shows the progress per folder, names files that could
+not be copied, and can be stopped at any time. After the reinstall, the same page puts the files
+back; a file that is already there is never replaced. Cloud files that are not downloaded, links to
+other folders and files too large for the drive's format are left out and counted. Files encrypted
+by Windows usually stay encrypted in the copy and need your key to open; where the drive cannot keep
+the encryption they become normal files. The page says which of the two happened. CTRL+Z warns when the drive you pick
+is on the same disk as Windows, or is virtual, shared or cloud storage.
 
-It never modifies, moves or deletes a file, makes **no network requests**, and writes only counts
-and sizes to the log — never the names of files in your personal folders. Large folders are walked
-with depth, file-count and time limits, junctions are skipped so a loop cannot hang the scan, and
-the check runs in the background with progress and a Cancel button.
+Below the steps it lists what else goes: game launchers and their save folders, developer material
+such as `~/.ssh`, `.gitconfig`, `.env` files and WSL distributions, how old each browser backup is,
+and reminders such as password-manager export, licence keys, Wi-Fi passwords and recovery keys.
+
+It never changes or deletes your originals, makes **no network requests** (unless you pick a network
+drive for the copy), and writes only counts and sizes to the log — never the names of files in your
+personal folders. The check runs in the background, skips junctions so a loop cannot hang it, and
+has a Cancel button.
 
 **Profile drift** (My Apps → Check drift) compares the saved profile with what is actually
 installed and groups the difference into Missing, Extra and Outdated. Apps are matched by winget
@@ -379,15 +416,18 @@ CTRL+Z is local-first: no account, no telemetry, no analytics.
   local state only — directory listings, registry keys, file timestamps and the app list.
 - **The install dry run is the only safety check that touches the network, and only when you
   press Dry run.** It performs read-only lookups (a winget search, the GitHub release API, and a
-  HEAD request for direct links) to confirm each source exists. Opening the preview, or viewing
+  HEAD request for direct links) to confirm each source exists. Without winget it reads winget's
+  public catalog instead. Opening the preview, or viewing
   the checklist, never triggers a request.
+- **Find source searches when its window opens.** It sends the app's name to winget's search or to
+  GitHub's, and nothing else.
 - **Logs contain counts and sizes only.** No file or folder name from your personal folders is
   written to the application log or to the diagnostics copy. Every log line, including install
   logs, writes your personal folders as `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%` or `%TEMP%`
   and replaces your Windows account and PC names, and `state/install-state.json` stores the same
   tokens.
-- **Checklist state contains no paths.** `state/safety-state.json` holds only checklist item ids,
-  handled/ignored flags and ignored drift keys.
+- **Very little is remembered.** `state/safety-state.json` holds only ignored drift keys and, for
+  folders you copied with CTRL+Z, which folder it was, when, and where the copy went.
 - **Private material is never read.** The developer check counts `.env` files and `~/.ssh`
   entries by listing directories; it never opens them. A test holds those files open
   exclusively and still expects the scan to succeed, which proves no read is attempted.
@@ -535,6 +575,16 @@ Profiles are intentionally simple and diffable:
       "gitHubRepo": "obsidianmd/obsidian-releases",
       "gitHubAssetExtension": ".exe",
       "gitHubAssetKind": "installer"
+    },
+    {
+      "name": "OBS Studio",
+      "source": "scoop",
+      "packageId": "extras/obs-studio"
+    },
+    {
+      "name": "VLC",
+      "source": "chocolatey",
+      "packageId": "vlc"
     }
   ]
 }
@@ -599,8 +649,8 @@ Help with winget, apps that do not install silently, locked browser files, GitHu
 <summary>Common problems and fixes</summary>
 
 - **winget missing/outdated on a fresh PC** — CTRL+Z offers to install/update Microsoft App
-  Installer. If the automatic bootstrap fails, install it manually from
-  <https://aka.ms/getwinget> and retry.
+  Installer. If that fails, apps are installed from winget's public catalog without it. Only
+  Microsoft Store apps then need winget: install it from <https://aka.ms/getwinget> and retry.
 - **A winget app opens a GUI instead of installing silently** — some packages ignore
   `--silent`. Test the installer switches from **Add App**, or use the vendor's direct
   installer with the correct switches in the profile.
@@ -617,12 +667,12 @@ Help with winget, apps that do not install silently, locked browser files, GitHu
 
 ## Why this stack
 
-CTRL+Z uses **.NET 8 + WPF** and runs as a single self-contained `.exe`.
+CTRL+Z uses **.NET 10 + WPF** and runs as a single self-contained `.exe`.
 
 <details>
 <summary>Why I chose it</summary>
 
-I chose **.NET 8 + WPF** with a custom Fluent-inspired theme rather than Tauri/Electron:
+I chose **.NET 10 + WPF** with a custom Fluent-inspired theme rather than Tauri/Electron:
 
 - **No WebView2, Node, Rust, or JS runtime requirement.** A self-contained single-file
   `.exe` runs on a clean Windows 10/11 install.
@@ -649,7 +699,7 @@ The main logic is in `CtrlZ.Core`, separate from the WPF app.
 <summary>Project layout and design decisions</summary>
 
 ```text
-src/CtrlZ.Core                 UI-independent logic (net8.0-windows)
+src/CtrlZ.Core                 UI-independent logic (net10.0-windows)
   Models/                      Profiles, app entries, install state, browser archives
   Services/                    Scanner, winget CLI/parser/matcher, GitHub, catalog,
                                browser detection/process/archive services
@@ -708,7 +758,7 @@ so this can be added without touching the installer or browser modules:
 ### Requirements
 
 - Windows 10 1809+ or Windows 11, x64.
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 - Optional, only for the installer: [Inno Setup 6.3+](https://jrsoftware.org/isdl.php)
   (`ISCC.exe` on `PATH`, or under `.tools/InnoSetup6/ISCC.exe`).
 
@@ -906,7 +956,8 @@ See [ROADMAP.md](ROADMAP.md) for the detail behind each section.
 >
 > [![Support CTRL+Z on Ko-fi](https://img.shields.io/badge/Buy%20me%20a%20coffee-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/iamgroot1)
 
-Support is optional: nothing in the app depends on it, and you never need an account. Reporting a bug, suggesting an
+Support is optional: nothing in the app depends on it, and you never need an account. The app has
+the same link under *Support CTRL+Z* in the sidebar and in Settings. Reporting a bug, suggesting an
 idea or starring the repository helps just as much.
 
 [↑ Back to topics](#topics)

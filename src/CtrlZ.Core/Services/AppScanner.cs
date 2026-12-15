@@ -20,8 +20,9 @@ public sealed class ScanResult
     public List<string> Warnings { get; init; } = new();
     public string? WingetVersion { get; init; }
 
-    public int MatchedCount => Apps.Count(a => a.IsMatched);
-    public int UnmatchedCount => Apps.Count(a => !a.IsMatched);
+    /// <summary>Apps with an install source (a winget id or a GitHub project).</summary>
+    public int MatchedCount => Apps.Count(a => a.HasSource);
+    public int UnmatchedCount => Apps.Count(a => !a.HasSource);
 }
 
 /// <summary>
@@ -66,7 +67,7 @@ public sealed class AppScanner
         IReadOnlyList<ScannedApp> registryApps;
         try
         {
-            registryApps = await Task.Run(_registry.Scan, cancellationToken).ConfigureAwait(false);
+            registryApps = await Task.Run(() => _registry.Scan(), cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -201,6 +202,14 @@ public sealed class AppScanner
             app.Notes = CoreText.Get("AppScanner_WeakWingetMatchReviewBefore");
         }
 
+        // winget does not know it, but the app's own installer named its GitHub project.
+        if (!app.IsMatched && !app.IsStoreApp && GitHubSourceFinder.RepoFromLinks(app.Links) is { } repository)
+        {
+            app.GitHubRepo = repository;
+            app.MatchReason = CoreText.Format("AppScanner_GitHubFromOwnLink", repository);
+            app.Notes ??= app.MatchReason;
+        }
+
         return app;
     }
 
@@ -222,6 +231,16 @@ public sealed class AppScanner
                     existing.MatchScore = app.MatchScore;
                     existing.MatchReason = app.MatchReason;
                     existing.PackageId = app.PackageId;
+                }
+
+                if (!existing.IsMatched)
+                {
+                    existing.GitHubRepo ??= app.GitHubRepo;
+                }
+
+                if (existing.Links.Count == 0)
+                {
+                    existing.Links = app.Links;
                 }
 
                 existing.IsStoreApp |= app.IsStoreApp;

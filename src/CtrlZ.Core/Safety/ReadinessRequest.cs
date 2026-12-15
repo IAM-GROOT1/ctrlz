@@ -8,7 +8,17 @@ namespace CtrlZ.Core.Safety;
 /// <summary>A user folder to size up, with the label shown in the UI.</summary>
 /// <param name="Options">Per-folder limits; falls back to the request's limits when null.</param>
 /// <summary>A folder to look at. <paramref name="Id"/> names it in saved state; it defaults to the label.</summary>
-public sealed record UserFolder(string Label, string Path, FolderUsageOptions? Options = null, string? Id = null);
+public sealed record UserFolder(string Label, string Path, FolderUsageOptions? Options = null, string? Id = null)
+{
+    /// <summary>False when the folder is known not to be on this PC.</summary>
+    public bool Exists { get; init; } = true;
+
+    /// <summary>True when the folder is on the drive that holds Windows, so a reinstall erases it.</summary>
+    public bool OnWindowsDrive { get; init; } = true;
+
+    /// <summary>For a folder on another drive: whether the reinstall could erase that too.</summary>
+    public CopyRisk Risk { get; init; }
+}
 
 /// <summary>A browser the app detected, reduced to what the report needs.</summary>
 public sealed record DetectedBrowserSummary(string Name, int ProfileCount);

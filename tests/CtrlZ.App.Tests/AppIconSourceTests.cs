@@ -59,6 +59,22 @@ public class AppIconSourceTests
     }
 
     [Fact]
+    public void A_name_with_broken_unicode_finds_no_icon_instead_of_crashing()
+    {
+        // #92: a registry name with leftover memory and a lone surrogate closed the app.
+        const string broken = "Marvel Rivals\0\0\uDBB5\u9CEF";
+
+        Assert.NotEmpty(BrandIcons.NameKeys(broken));
+        Assert.Equal("marvelrivals", BrandIcons.Normalize("Marvel Rivals \uDBB5"));
+        Assert.Null(BrandIcons.Find(null, broken));
+        Assert.Null(CatalogIcons.Find(null, broken));
+
+        InstalledIcons.Use([(broken, @"C:\Games\MarvelRivals.exe")]);
+        Assert.Null(InstalledIcons.Find("Thunderbird"));
+        Assert.Equal(@"C:\Games\MarvelRivals.exe", InstalledIcons.Find(broken));
+    }
+
+    [Fact]
     public void Almost_every_catalog_app_has_a_full_colour_icon()
     {
         using var catalog = JsonDocument.Parse(File.ReadAllText(RepoFile("src", "CtrlZ.Core", "Resources", "winutil-applications.json")));

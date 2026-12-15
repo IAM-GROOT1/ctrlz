@@ -230,11 +230,13 @@
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Brush.Danger}" FontSize="11.5"
                            TextWrapping="Wrap" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
-                <TextBlock Text="{l:Tr AddApp_TheAppIsSavedIn}"
+                <TextBlock Text="{l:Tr AddApp_TheAppIsSavedIn}" TextWrapping="Wrap" Margin="0,0,12,0"
                            Style="{StaticResource Text.Caption}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="{l:Tr AddApp_Clear}" Style="{StaticResource Button.Ghost}" Margin="0,0,8,0" Command="{Binding ClearFormCommand}" />
+                <Button Content="{l:Tr Catalog_InstallSelectedNow}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0"
+                        Command="{Binding InstallNowCommand}" ToolTip="{l:Tr Catalog_InstallNowTooltip}" />
                 <Button Content="{Binding AddButtonText}" Style="{StaticResource Button.Primary}" MinWidth="150"
                         Command="{Binding AddCommand}" />
             </StackPanel>

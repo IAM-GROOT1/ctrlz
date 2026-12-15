@@ -31,7 +31,7 @@
     <value>БРАУЗЕРЫ</value>
   </data>
   <data name="Main_LocalFirstNoAccount" xml:space="preserve">
-    <value>Всё локально · без учётной записи</value>
+    <value>Локально · без аккаунта</value>
   </data>
   <data name="AddApp_DirectLink" xml:space="preserve">
     <value>Прямая ссылка</value>
@@ -145,7 +145,7 @@
     <value>Пароли и файлы cookie не попадают в резервные копии браузеров. Скачанные установщики проверяются, если доступен хэш.</value>
   </data>
   <data name="AddApp_TheAppIsSavedIn" xml:space="preserve">
-    <value>Приложение сохраняется только в профиле. Установщики скачиваются только во время установки.</value>
+    <value>Установите сейчас или добавьте в «Мои приложения», чтобы установить позже.</value>
   </data>
   <data name="AddApp_Clear" xml:space="preserve">
     <value>Очистить</value>
@@ -468,9 +468,6 @@
   <data name="Catalog_Clear" xml:space="preserve">
     <value>Очистить</value>
   </data>
-  <data name="Catalog_AddSelected" xml:space="preserve">
-    <value>Добавить выбранные</value>
-  </data>
   <data name="CommandReview_ReviewCommands" xml:space="preserve">
     <value>Проверка команд</value>
   </data>
@@ -565,7 +562,7 @@
     <value>Очередь пока пуста</value>
   </data>
   <data name="Install_AddAppsToAProfile" xml:space="preserve">
-    <value>Сначала добавьте приложения в профиль. Очередь установки строится из включённых приложений этого профиля.</value>
+    <value>Отметьте приложения в каталоге и нажмите «Установить сейчас». Профиль не нужен. Приложения из «Мои приложения» тоже появятся здесь.</value>
   </data>
   <data name="Install_OpenMyApps" xml:space="preserve">
     <value>Открыть «Мои приложения»</value>
@@ -717,15 +714,6 @@
   <data name="Preview_InstallNow" xml:space="preserve">
     <value>Установить сейчас</value>
   </data>
-  <data name="Readiness_Handled" xml:space="preserve">
-    <value>Сделано</value>
-  </data>
-  <data name="Readiness_Ignore" xml:space="preserve">
-    <value>Игнорировать</value>
-  </data>
-  <data name="Readiness_UnIgnore" xml:space="preserve">
-    <value>Не игнорировать</value>
-  </data>
   <data name="Readiness_ReviewDriftInMyApps" xml:space="preserve">
     <value>Проверить расхождения в «Моих приложениях»</value>
   </data>
@@ -735,26 +723,17 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>Отмена</value>
   </data>
-  <data name="Readiness_ShowHandledAndIgnored" xml:space="preserve">
-    <value>Показывать сделанное и проигнорированное</value>
-  </data>
-  <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
-    <value>Здесь ничего не отправляется в сеть и ни один файл не изменяется.</value>
-  </data>
-  <data name="Readiness_NothingToShowRunA" xml:space="preserve">
-    <value>Нечего показать. Запустите проверку или включите «Показывать сделанное и проигнорированное», чтобы увидеть то, чем вы уже занялись.</value>
-  </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
-    <value>Что здесь не учитывается: CTRL+Z не видит файлы внутри программ резервного копирования, защищённых паролем, файлы, которые хранятся только в облаке и не скачаны, и данные, которые есть только в онлайн-аккаунте. Кроме того, на этой странице ничего не копируется — для этого используйте страницу «Браузеры» и собственные внешние копии.</value>
+    <value>Не учитывается: файлы внутри защищённых паролем программ резервного копирования, нескачанные облачные файлы, данные, которые есть только в онлайн-аккаунте, и папки, созданные вами вне перечисленных.</value>
   </data>
   <data name="Scan_IncludeApp" xml:space="preserve">
     <value>Включить приложение</value>
   </data>
   <data name="Scan_Fix" xml:space="preserve">
-    <value>Исправить</value>
+    <value>Найти источник</value>
   </data>
   <data name="Scan_AssignAWingetPackageId" xml:space="preserve">
-    <value>Указать ID пакета winget вручную</value>
+    <value>Выберите, откуда устанавливать: winget, GitHub, сайт приложения или вручную</value>
   </data>
   <data name="Scan_ScanThisPC" xml:space="preserve">
     <value>Сканировать этот компьютер</value>
@@ -778,16 +757,16 @@
     <value>Фильтр по сопоставлению</value>
   </data>
   <data name="Scan_ShowAllAppsOnlyMatched" xml:space="preserve">
-    <value>Показывать все приложения, только сопоставленные или только несопоставленные</value>
+    <value>Показать все приложения, только с источником установки или только без него</value>
   </data>
   <data name="Scan_Total" xml:space="preserve">
     <value> всего</value>
   </data>
   <data name="Scan_Matched" xml:space="preserve">
-    <value> сопоставлено</value>
+    <value> с источником</value>
   </data>
   <data name="Scan_Unmatched" xml:space="preserve">
-    <value> не сопоставлено</value>
+    <value> без источника</value>
   </data>
   <data name="Scan_ReadingInstalledPrograms" xml:space="preserve">
     <value>Чтение установленных программ</value>
@@ -811,7 +790,7 @@
     <value>ИСТОЧНИК</value>
   </data>
   <data name="Scan_WINGETMATCH" xml:space="preserve">
-    <value>СОПОСТАВЛЕНИЕ WINGET</value>
+    <value>ИСТОЧНИК УСТАНОВКИ</value>
   </data>
   <data name="Scan_NoProgramsMatchTheseFilters" xml:space="preserve">
     <value>Нет программ, подходящих под эти фильтры.</value>
@@ -823,10 +802,10 @@
     <value>Выбрать все приложения, видимые с текущим фильтром сопоставления</value>
   </data>
   <data name="Scan_SelectMatched" xml:space="preserve">
-    <value>Выбрать сопоставленные</value>
+    <value>Выбрать с источником</value>
   </data>
   <data name="Scan_SelectMatchedAppsVisibleUnder" xml:space="preserve">
-    <value>Выбрать сопоставленные приложения, видимые с текущими фильтрами</value>
+    <value>Выбрать приложения с источником установки, видимые при текущих фильтрах</value>
   </data>
   <data name="Scan_Clear" xml:space="preserve">
     <value>Очистить</value>
@@ -1041,14 +1020,8 @@
   <data name="Welcome_StartWithAScan" xml:space="preserve">
     <value>Начать со сканирования</value>
   </data>
-  <data name="WingetMatch_MatchToWinget" xml:space="preserve">
-    <value>Сопоставить с winget</value>
-  </data>
   <data name="WingetMatch_Close" xml:space="preserve">
     <value>Закрыть</value>
-  </data>
-  <data name="WingetMatch_FindTheWingetPackageFor" xml:space="preserve">
-    <value>Найдите пакет winget для этого установленного приложения.</value>
   </data>
   <data name="WingetMatch_SearchWinget" xml:space="preserve">
     <value>Поиск в winget</value>
@@ -1064,9 +1037,6 @@
   </data>
   <data name="WingetMatch_Cancel" xml:space="preserve">
     <value>Отмена</value>
-  </data>
-  <data name="WingetMatch_UseThisId" xml:space="preserve">
-    <value>Использовать этот ID</value>
   </data>
   <data name="Browsers_BackUpName" xml:space="preserve">
     <value>Создать резервную копию {0}</value>
@@ -1765,7 +1735,7 @@
     <value>Не загружено</value>
   </data>
   <data name="Catalog_PickAppsFromTheCatalog" xml:space="preserve">
-    <value>Выберите приложения в каталоге и добавьте их в профиль.</value>
+    <value>Отметьте нужные приложения и нажмите «Установить сейчас».</value>
   </data>
   <data name="Catalog_NothingSelected" xml:space="preserve">
     <value>Ничего не выбрано</value>
@@ -2359,32 +2329,17 @@
   <data name="ReadinessRow_LooksFine" xml:space="preserve">
     <value>Всё в порядке</value>
   </data>
-  <data name="Readiness_ReadyToWipe" xml:space="preserve">
-    <value>Готовы к очистке?</value>
-  </data>
   <data name="Readiness_WhatACleanInstallWould" xml:space="preserve">
-    <value>Что удалит чистая установка. Работает локально: без сети и без телеметрии.</value>
+    <value>Сохраните файлы перед переустановкой Windows и верните их после неё. Всё остаётся на ваших собственных дисках.</value>
   </data>
   <data name="Readiness_RunACheckToSee" xml:space="preserve">
     <value>Запустите проверку, чтобы узнать, что будет потеряно.</value>
-  </data>
-  <data name="Readiness_NotCheckedYet" xml:space="preserve">
-    <value>Ещё не проверено</value>
-  </data>
-  <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
-    <value>В порядке: {0} · проверить: {1} · нужно действие: {2}</value>
-  </data>
-  <data name="Readiness_HandledOrIgnored" xml:space="preserve">
-    <value> · сделано или игнорируется: {0}</value>
   </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>Сканирование…</value>
   </data>
   <data name="Readiness_Scanning2" xml:space="preserve">
     <value>Сканирование: {0} ({1}/{2})…</value>
-  </data>
-  <data name="Readiness_CheckComplete" xml:space="preserve">
-    <value>Проверка завершена.</value>
   </data>
   <data name="Readiness_CheckCancelled" xml:space="preserve">
     <value>Проверка отменена.</value>
@@ -2396,18 +2351,6 @@
     <value>Не удалось завершить проверку.
 
 </value>
-  </data>
-  <data name="Readiness_ReadyToWipe2" xml:space="preserve">
-    <value>Готово к очистке</value>
-  </data>
-  <data name="Readiness_EverythingOnTheListIs" xml:space="preserve">
-    <value>Всё в списке сделано или игнорируется. Сначала скопируйте на внешний носитель всё, что ещё нужно.</value>
-  </data>
-  <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
-    <value>Готово к очистке — все пункты в порядке ({0})</value>
-  </data>
-  <data name="Readiness_ItemsYouMarkHandledOr" xml:space="preserve">
-    <value>Пункты, отмеченные как сделанные или игнорируемые, исчезают из этого списка и запоминаются на этом компьютере.</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>Рабочий стол</value>
@@ -2424,9 +2367,6 @@
   <data name="Readiness_Music" xml:space="preserve">
     <value>Музыка</value>
   </data>
-  <data name="Readiness_Drive" xml:space="preserve">
-    <value>Диск {0}</value>
-  </data>
   <data name="ScanItem_WingetExact" xml:space="preserve">
     <value>winget · точно</value>
   </data>
@@ -2440,7 +2380,7 @@
     <value>winget · вручную</value>
   </data>
   <data name="ScanItem_Unmatched" xml:space="preserve">
-    <value>Не сопоставлено</value>
+    <value>Без источника</value>
   </data>
   <data name="ScanItem_Other" xml:space="preserve">
     <value>Другое</value>
@@ -2452,7 +2392,7 @@
     <value>Сканировать этот компьютер</value>
   </data>
   <data name="Scan_FindInstalledProgramsAndMatch" xml:space="preserve">
-    <value>Найдите установленные программы и сопоставьте их с winget, чтобы потом восстановить эту конфигурацию.</value>
+    <value>Найдите установленные программы, сопоставьте их с winget, чтобы потом восстановить эту конфигурацию, или удалите ненужное.</value>
   </data>
   <data name="Scan_AllCategories" xml:space="preserve">
     <value>Все категории</value>
@@ -2461,10 +2401,10 @@
     <value>Все приложения</value>
   </data>
   <data name="Scan_Matched2" xml:space="preserve">
-    <value>Сопоставленные</value>
+    <value>С источником</value>
   </data>
   <data name="Scan_Unmatched2" xml:space="preserve">
-    <value>Несопоставленные</value>
+    <value>Без источника</value>
   </data>
   <data name="Scan_ReadyScanToFindInstalled" xml:space="preserve">
     <value>Готово. Запустите сканирование, чтобы найти установленные программы.</value>
@@ -2479,7 +2419,7 @@
     <value>Отсканировано в {0:HH:mm}</value>
   </data>
   <data name="Scan_FoundProgramsMatchedUnmatched" xml:space="preserve">
-    <value>Найдено программ: {0} · сопоставлено: {1} · не сопоставлено: {2}</value>
+    <value>Найдено программ: {0} · с источником: {1} · без источника: {2}</value>
   </data>
   <data name="Scan_ScanCancelled" xml:space="preserve">
     <value>Сканирование отменено.</value>
@@ -2496,10 +2436,10 @@
     <value>Сначала отметьте приложения, которые хотите добавить.</value>
   </data>
   <data name="Scan_UseFixOnThoseRows" xml:space="preserve">
-    <value>Нажмите «Исправить» в этих строках или снимите с них отметку, затем добавьте остальные.</value>
+    <value>Нажмите «Найти источник» в этих строках или снимите с них отметку, затем добавьте остальные.</value>
   </data>
   <data name="Scan_UnmatchedApps" xml:space="preserve">
-    <value>Несопоставленные приложения</value>
+    <value>Приложения без источника</value>
   </data>
   <data name="Scan_NoNewAppsAddedAlready" xml:space="preserve">
     <value>Новые приложения не добавлены (уже в профиле: {0}).</value>
@@ -2508,7 +2448,7 @@
     <value> · уже были: {0}.</value>
   </data>
   <data name="Scan_TickAtLeastOneMatched" xml:space="preserve">
-    <value>Перед сохранением профиля отметьте хотя бы одно сопоставленное приложение.</value>
+    <value>Перед сохранением профиля отметьте хотя бы одно приложение с источником.</value>
   </data>
   <data name="Scan_SaveProfile" xml:space="preserve">
     <value>Сохранить профиль</value>
@@ -2998,20 +2938,14 @@
   <data name="Preview_AppsInRun_Other" xml:space="preserve">
     <value>Приложений в этом запуске: {0} · </value>
   </data>
-  <data name="Readiness_NeedAttention_One" xml:space="preserve">
-    <value>Требуют вашего внимания: {0}</value>
-  </data>
-  <data name="Readiness_NeedAttention_Other" xml:space="preserve">
-    <value>Требуют вашего внимания: {0}</value>
-  </data>
   <data name="Readiness_Downloads" xml:space="preserve">
     <value>Загрузки</value>
   </data>
   <data name="Scan_SelectedNoMatch_One" xml:space="preserve">
-    <value>Выбранных приложений без сопоставления в winget: {0}. </value>
+    <value>Выбранных приложений без источника установки: {0}. </value>
   </data>
   <data name="Scan_SelectedNoMatch_Other" xml:space="preserve">
-    <value>Выбранных приложений без сопоставления в winget: {0}. </value>
+    <value>Выбранных приложений без источника установки: {0}. </value>
   </data>
   <data name="Scan_AddedApps_One" xml:space="preserve">
     <value>Добавлено приложений в {1}: {0}</value>
@@ -3039,9 +2973,6 @@
   </data>
   <data name="App_UpdateRolledBack" xml:space="preserve">
     <value>В прошлый раз новая версия не запустилась до конца, поэтому CTRL+Z вернулся к предыдущей версии.</value>
-  </data>
-  <data name="Readiness_NoScanSummary" xml:space="preserve">
-    <value>Проверка измеряет ваши папки и ищет то, что CTRL+Z не может скопировать. Она никогда не изменяет файлы.</value>
   </data>
   <data name="MyApps_ImportListHint" xml:space="preserve">
     <value>
@@ -3186,7 +3117,7 @@
     <value>Сохраните свои файлы</value>
   </data>
   <data name="Readiness_KeepIntro" xml:space="preserve">
-    <value>Скопируйте эти папки на USB-накопитель или другой диск перед переустановкой Windows. На этом компьютере ничего не меняется и не удаляется. После переустановки используйте «Вернуть».</value>
+    <value>При переустановке Windows эти папки стираются. Копирование ничего не меняет и не удаляет на этом компьютере.</value>
   </data>
   <data name="Readiness_KeepNothingTicked" xml:space="preserve">
     <value>Отметьте хотя бы одну папку для копирования.</value>
@@ -3206,20 +3137,14 @@
   <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
     <value>Для копии нужно {0}, но на этом диске свободно только {1}. Освободите место или выберите другой диск.</value>
   </data>
-  <data name="Readiness_KeepConfirm" xml:space="preserve">
-    <value>Скопировать {0} ({1}) в новую папку в {2}? На этом компьютере ничего не меняется и не удаляется. Файлы, которые есть только в OneDrive или другом облаке, пропускаются: они уже там в сохранности.</value>
-  </data>
   <data name="Readiness_KeepCopy" xml:space="preserve">
     <value>Копировать</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
-    <value>Копирование {0}: файлов {1}, {2}</value>
-  </data>
-  <data name="Readiness_KeepCancelled" xml:space="preserve">
-    <value>Копирование отменено.</value>
+    <value>Копирование: {0}…</value>
   </data>
   <data name="Readiness_KeepFailed" xml:space="preserve">
-    <value>Не удалось завершить копирование: </value>
+    <value>Копирование прервалось. Скопировано не всё.</value>
   </data>
   <data name="Readiness_KeepPickCopy" xml:space="preserve">
     <value>Выберите копию папок CTRL+Z, которую нужно вернуть</value>
@@ -3237,7 +3162,7 @@
     <value>Вернуть</value>
   </data>
   <data name="Readiness_KeepPuttingBack" xml:space="preserve">
-    <value>Возврат {0}: файлов {1}, {2}</value>
+    <value>Возврат: {0}…</value>
   </data>
   <data name="Readiness_KeepStopped" xml:space="preserve">
     <value>Остановлено. Уже скопированные файлы сохранены.</value>
@@ -3246,10 +3171,10 @@
     <value>Скопировано файлов: {0} ({1}) в {2}.</value>
   </data>
   <data name="Readiness_KeepPutBackDone" xml:space="preserve">
-    <value>Возвращено файлов: {0} ({1}) из {2}.</value>
+    <value>Возвращено файлов: {0} ({1}).</value>
   </data>
   <data name="Readiness_KeepSkipped" xml:space="preserve">
-    <value>Пропущено файлов, которые не удалось прочитать: {0}.</value>
+    <value>Не удалось скопировать файлов: {0}. Закройте программы, которые их используют, и скопируйте снова.</value>
   </data>
   <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
     <value>Файлов уже было на этом компьютере и оставлено как есть: {0}.</value>
@@ -3257,16 +3182,558 @@
   <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
     <value>Пропущено файлов, которые есть только в облаке: {0}; они остаются в облаке.</value>
   </data>
-  <data name="Readiness_KeepCopyTo" xml:space="preserve">
-    <value>Копировать в…</value>
-  </data>
-  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
-    <value>Скопировать отмеченные папки на USB-накопитель или другой диск</value>
-  </data>
   <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
-    <value>Вернуть…</value>
+    <value>Уже переустановили? Вернуть файлы…</value>
   </data>
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>После переустановки Windows: скопировать копию папок CTRL+Z обратно на этот компьютер</value>
+  </data>
+  <data name="Catalog_Install" xml:space="preserve">
+    <value>Установить</value>
+  </data>
+  <data name="Catalog_InstallNameNow" xml:space="preserve">
+    <value>Установить {0} сейчас</value>
+  </data>
+  <data name="Catalog_InstallNowTooltip" xml:space="preserve">
+    <value>Установить сейчас, не добавляя в профиль</value>
+  </data>
+  <data name="Catalog_InstallSelectedNow" xml:space="preserve">
+    <value>Установить сейчас</value>
+  </data>
+  <data name="Catalog_InstallNowSessionName" xml:space="preserve">
+    <value>Установлено из каталога</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedTitle" xml:space="preserve">
+    <value>Заменить незавершённую установку?</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
+    <value>Предыдущая установка не завершена. Установить эти приложения вместо неё? Незавершённый список будет заменён, и приложения из него, не сохранённые в профиле, будут забыты.</value>
+  </data>
+  <data name="Install_InstallNow" xml:space="preserve">
+    <value>Установить сейчас</value>
+  </data>
+  <data name="ScanItem_GitHubProject" xml:space="preserve">
+    <value>Проект GitHub</value>
+  </data>
+  <data name="ScanItem_GitHubChosen" xml:space="preserve">
+    <value>Выбрано вами: github.com/{0}</value>
+  </data>
+  <data name="Scan_NoSourceHint" xml:space="preserve">
+    <value>Приложений без источника установки: {0}. Нажмите «Найти источник» в строке, чтобы поискать в winget или GitHub, открыть сайт приложения или добавить его вручную.</value>
+  </data>
+  <data name="SourceFinder_Title" xml:space="preserve">
+    <value>Найти источник</value>
+  </data>
+  <data name="SourceFinder_WhereFrom" xml:space="preserve">
+    <value>Откуда CTRL+Z должен устанавливать это приложение?</value>
+  </data>
+  <data name="SourceFinder_SearchingGitHub" xml:space="preserve">
+    <value>Поиск на GitHub…</value>
+  </data>
+  <data name="SourceFinder_GitHubResults" xml:space="preserve">
+    <value>Найдено проектов GitHub: {0}. Выберите тот, который является этим приложением.</value>
+  </data>
+  <data name="SourceFinder_NoGitHubResults" xml:space="preserve">
+    <value>Проектов GitHub с таким именем нет. Попробуйте имя короче или вставьте ниже github.com/owner/project.</value>
+  </data>
+  <data name="SourceFinder_GitHubLimit" xml:space="preserve">
+    <value>Достигнут лимит поиска GitHub. Подождите минуту и повторите.</value>
+  </data>
+  <data name="SourceFinder_WingetMissing" xml:space="preserve">
+    <value>winget на этом ПК недоступен. Поищите на GitHub или добавьте приложение вручную.</value>
+  </data>
+  <data name="SourceFinder_GitHubProject" xml:space="preserve">
+    <value>Проект GitHub</value>
+  </data>
+  <data name="SourceFinder_EnterGitHubProject" xml:space="preserve">
+    <value>Выберите результат или вставьте github.com/owner/project.</value>
+  </data>
+  <data name="SourceFinder_CheckingRelease" xml:space="preserve">
+    <value>Проверка последнего выпуска проекта…</value>
+  </data>
+  <data name="SourceFinder_NoWindowsDownload" xml:space="preserve">
+    <value>В последнем выпуске этого проекта нет загрузки для Windows, поэтому CTRL+Z не может установить его оттуда.</value>
+  </data>
+  <data name="SourceFinder_NoReleases" xml:space="preserve">
+    <value>Не удалось прочитать выпуски проекта: {0}</value>
+  </data>
+  <data name="SourceFinder_UseThis" xml:space="preserve">
+    <value>Использовать этот источник</value>
+  </data>
+  <data name="SourceFinder_OpenWebsite" xml:space="preserve">
+    <value>Открыть сайт</value>
+  </data>
+  <data name="SourceFinder_OpenWebsiteTip" xml:space="preserve">
+    <value>Открыть страницу приложения, чтобы найти загрузку</value>
+  </data>
+  <data name="SourceFinder_AddByHand" xml:space="preserve">
+    <value>Добавить вручную…</value>
+  </data>
+  <data name="SourceFinder_AddByHandTip" xml:space="preserve">
+    <value>Открыть «Добавить приложение» с данными этого приложения: ссылка на загрузку, проект GitHub или файл на этом ПК</value>
+  </data>
+  <data name="AddApp_PrefilledFromScan" xml:space="preserve">
+    <value>Укажите, откуда скачивать {0}, затем добавьте.</value>
+  </data>
+  <data name="AddApp_WebsiteNote" xml:space="preserve">
+    <value>Сайт: {0}</value>
+  </data>
+  <data name="SourceFinder_TabWinget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="SourceFinder_TabGitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="Catalog_AddToMyAppsTooltip" xml:space="preserve">
+    <value>Сохранить в профиле, чтобы установить позже или на другом компьютере</value>
+  </data>
+  <data name="Welcome_JUSTWANTSOMEAPPS" xml:space="preserve">
+    <value>НУЖНЫ ТОЛЬКО ПРИЛОЖЕНИЯ?</value>
+  </data>
+  <data name="Welcome_TickAppsInTheCatalog" xml:space="preserve">
+    <value>Отметьте их в каталоге и нажмите «Установить сейчас». Профиль не нужен.</value>
+  </data>
+  <data name="Welcome_PickApps" xml:space="preserve">
+    <value>Просто установить приложения</value>
+  </data>
+  <data name="Main_CloseWhileBusyTitle" xml:space="preserve">
+    <value>Закрыть CTRL+Z?</value>
+  </data>
+  <data name="Main_CloseWhileBusyMessage" xml:space="preserve">
+    <value>CTRL+Z ещё работает: {0}. Если закрыть сейчас, работа прервётся на полпути.</value>
+  </data>
+  <data name="Main_CloseAnyway" xml:space="preserve">
+    <value>Всё равно закрыть</value>
+  </data>
+  <data name="Main_KeepOpen" xml:space="preserve">
+    <value>Не закрывать</value>
+  </data>
+  <data name="Main_ChangesNotSaved" xml:space="preserve">
+    <value>Не удалось сохранить последнее изменение на диск. Список ещё открыт здесь: попробуйте снова или экспортируйте его. Причина: {0}</value>
+  </data>
+  <data name="Browsers_Measuring" xml:space="preserve">
+    <value>Определение размера…</value>
+  </data>
+  <data name="Scan_SaveAllAsProfile" xml:space="preserve">
+    <value>Сохранить все как профиль…</value>
+  </data>
+  <data name="Scan_SaveAllTip" xml:space="preserve">
+    <value>Сохранить все приложения с источником установки, ничего не отмечая</value>
+  </data>
+  <data name="Scan_NothingToSaveYet" xml:space="preserve">
+    <value>Ни у одного приложения в этом списке пока нет источника установки. Нажмите «Найти источник» у тех, которые хотите сохранить.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_One" xml:space="preserve">
+    <value>Приложений с источником установки будет сохранено: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_Other" xml:space="preserve">
+    <value>Приложений с источником установки будет сохранено: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_One" xml:space="preserve">
+    <value>Без источника, не войдёт: {0}.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
+    <value>Без источника, не войдут: {0}.</value>
+  </data>
+  <data name="Main_SupportCtrlZ" xml:space="preserve">
+    <value>Поддержать CTRL+Z</value>
+  </data>
+  <data name="Main_SupportOpensKofi" xml:space="preserve">
+    <value>Откроет ko-fi.com в браузере</value>
+  </data>
+  <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
+    <value>CTRL+Z — бесплатная программа с открытым исходным кодом. Если она сэкономила вам время, можете угостить меня кофе.</value>
+  </data>
+  <data name="Settings_CouldNotOpenTheSupport" xml:space="preserve">
+    <value>Не удалось открыть страницу поддержки.
+
+</value>
+  </data>
+  <data name="Settings_SUPPORT" xml:space="preserve">
+    <value>ПОДДЕРЖАТЬ CTRL+Z</value>
+  </data>
+  <data name="Settings_SupportOnKofi" xml:space="preserve">
+    <value>Поддержать на Ko-fi</value>
+  </data>
+  <data name="Readiness_LoadingTitle" xml:space="preserve">
+    <value>Просматриваем ваши папки</value>
+  </data>
+  <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
+    <value>осталось меньше минуты</value>
+  </data>
+  <data name="Readiness_KeepMinutesLeft" xml:space="preserve">
+    <value>осталось примерно {0} мин</value>
+  </data>
+  <data name="Readiness_KeepHoursLeft" xml:space="preserve">
+    <value>осталось примерно {0} ч</value>
+  </data>
+  <data name="Readiness_StepChoose" xml:space="preserve">
+    <value>Выбор</value>
+  </data>
+  <data name="Readiness_StepWhere" xml:space="preserve">
+    <value>Куда</value>
+  </data>
+  <data name="Readiness_StepCopy" xml:space="preserve">
+    <value>Копирование</value>
+  </data>
+  <data name="Readiness_KeepWhat" xml:space="preserve">
+    <value>Что вы хотите сохранить?</value>
+  </data>
+  <data name="Readiness_KeepNext" xml:space="preserve">
+    <value>Далее</value>
+  </data>
+  <data name="Readiness_KeepGoBack" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Readiness_KeepFolders_One" xml:space="preserve">
+    <value>Отмечено папок: {0}</value>
+  </data>
+  <data name="Readiness_KeepFolders_Other" xml:space="preserve">
+    <value>Отмечено папок: {0}</value>
+  </data>
+  <data name="Readiness_KeepCopied" xml:space="preserve">
+    <value>Скопировано, без изменений</value>
+  </data>
+  <data name="Readiness_KeepChanged" xml:space="preserve">
+    <value>Изменено после копирования</value>
+  </data>
+  <data name="Readiness_KeepNotErased" xml:space="preserve">
+    <value>На {0}, не стирается вместе с Windows</value>
+  </data>
+  <data name="Readiness_KeepWhere" xml:space="preserve">
+    <value>Куда сохранить копию?</value>
+  </data>
+  <data name="Readiness_KeepWhereHint" xml:space="preserve">
+    <value>Диска с Windows здесь нет, потому что он стирается. Файлы, которые есть только в OneDrive или другом облаке, не копируются: там они в безопасности.</value>
+  </data>
+  <data name="Readiness_KeepPlugIn" xml:space="preserve">
+    <value>Других дисков не найдено. Подключите USB-накопитель — он появится здесь сам.</value>
+  </data>
+  <data name="Readiness_KeepUsbDrive" xml:space="preserve">
+    <value>USB-накопитель</value>
+  </data>
+  <data name="Readiness_KeepOtherDrive" xml:space="preserve">
+    <value>Диск</value>
+  </data>
+  <data name="Readiness_KeepFree" xml:space="preserve">
+    <value>Свободно {0} из {1}</value>
+  </data>
+  <data name="Readiness_KeepOtherPlace" xml:space="preserve">
+    <value>Выбрать другую папку или сетевой диск…</value>
+  </data>
+  <data name="Readiness_KeepNoPlace" xml:space="preserve">
+    <value>Сначала выберите, куда сохранить копию.</value>
+  </data>
+  <data name="Readiness_KeepPlaceGone" xml:space="preserve">
+    <value>Этого диска или папки больше нет. Подключите его снова или выберите другое место.</value>
+  </data>
+  <data name="Readiness_KeepCopySize" xml:space="preserve">
+    <value>Копировать {0}</value>
+  </data>
+  <data name="Readiness_KeepPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Readiness_KeepAmount" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
+  <data name="Readiness_KeepFilesDone" xml:space="preserve">
+    <value>Файлов: {0}</value>
+  </data>
+  <data name="Readiness_KeepStop" xml:space="preserve">
+    <value>Остановить</value>
+  </data>
+  <data name="Readiness_KeepOpenCopy" xml:space="preserve">
+    <value>Открыть копию</value>
+  </data>
+  <data name="Readiness_KeepStartOver" xml:space="preserve">
+    <value>Назад к папкам</value>
+  </data>
+  <data name="Readiness_KeepSafeTitle" xml:space="preserve">
+    <value>Ваши папки скопированы</value>
+  </data>
+  <data name="Readiness_KeepBackTitle" xml:space="preserve">
+    <value>Ваши файлы на месте</value>
+  </data>
+  <data name="Readiness_KeepSomeLeft" xml:space="preserve">
+    <value>Некоторые файлы не скопированы</value>
+  </data>
+  <data name="Readiness_KeepCopyingActivity" xml:space="preserve">
+    <value>Копирование папок</value>
+  </data>
+  <data name="Readiness_KeepPuttingBackActivity" xml:space="preserve">
+    <value>Возврат файлов</value>
+  </data>
+  <data name="Readiness_OthersTitle" xml:space="preserve">
+    <value>Тоже стирается, но это не папки</value>
+  </data>
+  <data name="Readiness_OthersHint" xml:space="preserve">
+    <value>Нажмите строку, чтобы увидеть, что делать. Другие диски не стираются, если вы их не форматируете.</value>
+  </data>
+  <data name="Readiness_OpenBrowsers" xml:space="preserve">
+    <value>Сохранить на странице «Браузеры»</value>
+  </data>
+  <data name="Scan_Uninstall" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Scan_UninstallName" xml:space="preserve">
+    <value>Удалить {0}</value>
+  </data>
+  <data name="Scan_UninstallTitle" xml:space="preserve">
+    <value>Удалить {0}?</value>
+  </data>
+  <data name="Scan_UninstallConfirm" xml:space="preserve">
+    <value>Откроется собственная программа удаления {0} в отдельном окне. Она может задать вопросы. CTRL+Z не сможет это отменить, но сохранённые профили не меняются, и приложение можно установить оттуда снова.</value>
+  </data>
+  <data name="Scan_UninstallConfirmStore" xml:space="preserve">
+    <value>Windows удалит {0} и всё, что приложение хранит на этом компьютере: настройки, данные входа и файлы внутри приложения. CTRL+Z не сможет это отменить. Приложение можно снова установить из Microsoft Store, но эти данные вернуть нельзя.</value>
+  </data>
+  <data name="Scan_UninstallStarts" xml:space="preserve">
+    <value>Запускается: {0}</value>
+  </data>
+  <data name="Scan_UninstallNoProgram" xml:space="preserve">
+    <value>Программа удаления этого приложения отсутствует, поэтому CTRL+Z не может его удалить. Возможно, это получится в параметрах Windows.</value>
+  </data>
+  <data name="Scan_UninstallOpenSettings" xml:space="preserve">
+    <value>Открыть параметры Windows</value>
+  </data>
+  <data name="Scan_UninstallBusy" xml:space="preserve">
+    <value>CTRL+Z сейчас устанавливает приложения. Повторите попытку, когда установка закончится.</value>
+  </data>
+  <data name="Scan_UninstallActivity" xml:space="preserve">
+    <value>Удаление {0}</value>
+  </data>
+  <data name="Scan_UninstallWaiting" xml:space="preserve">
+    <value>Ожидание программы удаления {0}. Завершите её в отдельном окне.</value>
+  </data>
+  <data name="Scan_UninstallStopWaiting" xml:space="preserve">
+    <value>Не ждать</value>
+  </data>
+  <data name="Scan_UninstallDismiss" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Scan_UninstallDone" xml:space="preserve">
+    <value>{0}: удалено.</value>
+  </data>
+  <data name="Scan_UninstallRestart" xml:space="preserve">
+    <value>{0}: удалено. Перезагрузите Windows, чтобы завершить.</value>
+  </data>
+  <data name="Scan_UninstallAlreadyGone" xml:space="preserve">
+    <value>{0}: уже было удалено и теперь убрано из списка.</value>
+  </data>
+  <data name="Scan_UninstallRefused" xml:space="preserve">
+    <value>{0}: не удалено, потому что Windows не получила ваше разрешение.</value>
+  </data>
+  <data name="Scan_UninstallStopped" xml:space="preserve">
+    <value>CTRL+Z больше не ждёт {0}. Программу удаления никто не трогал; просканируйте снова, когда она закончит.</value>
+  </data>
+  <data name="Scan_UninstallStillThere" xml:space="preserve">
+    <value>{0}: всё ещё установлено. Удаление было отменено или не завершилось. Если оно ещё идёт, просканируйте позже.</value>
+  </data>
+  <data name="Scan_UninstallFailed" xml:space="preserve">
+    <value>Не удалось удалить {0}.</value>
+  </data>
+  <data name="Scan_BulkButton" xml:space="preserve">
+    <value>Удалить выбранные…</value>
+  </data>
+  <data name="Scan_BulkTitle_One" xml:space="preserve">
+    <value>Удалить приложения ({0})?</value>
+  </data>
+  <data name="Scan_BulkTitle_Other" xml:space="preserve">
+    <value>Удалить приложения ({0})?</value>
+  </data>
+  <data name="Scan_BulkConfirm" xml:space="preserve">
+    <value>CTRL+Z по очереди откроет собственную программу удаления каждого приложения. Когда вы закончите с одной, откроется следующая. Windows может каждый раз запрашивать разрешение. CTRL+Z не сможет это отменить, но сохранённые профили не меняются.</value>
+  </data>
+  <data name="Scan_BulkStore" xml:space="preserve">
+    <value>Приложения из Microsoft Store удаляются сразу, а всё, что они хранят на этом компьютере, стирается безвозвратно.</value>
+  </data>
+  <data name="Scan_BulkWillGo" xml:space="preserve">
+    <value>Будут удалены:</value>
+  </data>
+  <data name="Scan_BulkLeftOut" xml:space="preserve">
+    <value>Пропущены, потому что CTRL+Z не может их удалить:</value>
+  </data>
+  <data name="Scan_BulkNothing" xml:space="preserve">
+    <value>CTRL+Z не может удалить ни одно из выбранных приложений. Возможно, это получится в параметрах Windows.</value>
+  </data>
+  <data name="Scan_BulkActivity" xml:space="preserve">
+    <value>Удаление выбранных приложений</value>
+  </data>
+  <data name="Scan_BulkStep" xml:space="preserve">
+    <value>{0} из {1} · {2}</value>
+  </data>
+  <data name="Scan_BulkStop" xml:space="preserve">
+    <value>Остановиться</value>
+  </data>
+  <data name="Scan_BulkDone" xml:space="preserve">
+    <value>Удалено: {0} из {1}.</value>
+  </data>
+  <data name="Scan_BulkStopped" xml:space="preserve">
+    <value>Вы остановили остальные. Открытая программа удаления продолжает работать.</value>
+  </data>
+  <data name="Scan_BulkLeft" xml:space="preserve">
+    <value>Ещё установлены: {0}. Если программа удаления ещё работает, повторите сканирование позже.</value>
+  </data>
+  <data name="Scan_BulkRestart" xml:space="preserve">
+    <value>Перезапустите Windows, чтобы завершить.</value>
+  </data>
+  <data name="Readiness_KeepMissingFolders" xml:space="preserve">
+    <value>Сейчас не найдены и поэтому не показаны: {0}. Если папка находится на другом диске, подключите его и проверьте ещё раз.</value>
+  </data>
+  <data name="Readiness_KeepOnSameDisk" xml:space="preserve">
+    <value>На {0}, том же физическом диске, что и Windows</value>
+  </data>
+  <data name="Readiness_KeepMayBeErased" xml:space="preserve">
+    <value>На {0}, может быть стёрта вместе с Windows</value>
+  </data>
+  <data name="Readiness_KeepDriveAway" xml:space="preserve">
+    <value>Скопирована ранее; тот диск не подключён</value>
+  </data>
+  <data name="Readiness_KeepCopyGone" xml:space="preserve">
+    <value>Прежней копии больше нет</value>
+  </data>
+  <data name="Readiness_KeepNotSure" xml:space="preserve">
+    <value>Скопирована ранее; проверить изменения не удалось</value>
+  </data>
+  <data name="Readiness_KeepSameDisk" xml:space="preserve">
+    <value>Тот же физический диск, что и у Windows: будет стёрт, если при переустановке удалить все разделы.</value>
+  </data>
+  <data name="Readiness_KeepUnknownDisk" xml:space="preserve">
+    <value>Виртуальный или облачный диск: его файлы могут на самом деле находиться на диске Windows.</value>
+  </data>
+  <data name="Readiness_KeepRiskAdvice" xml:space="preserve">
+    <value>USB-накопитель или второй диск надёжнее. Всё равно скопировать сюда?</value>
+  </data>
+  <data name="Readiness_KeepCopyAnyway" xml:space="preserve">
+    <value>Всё равно скопировать</value>
+  </data>
+  <data name="Readiness_KeepNoRoomToPutBack" xml:space="preserve">
+    <value>Чтобы вернуть файлы, нужно {0}, но на {1} свободно только {2}. Освободите место и повторите попытку.</value>
+  </data>
+  <data name="Readiness_KeepDifferent" xml:space="preserve">
+    <value>Из них отличаются размером от копии: {0}. Сравните их, прежде чем удалять копию.</value>
+  </data>
+  <data name="Readiness_KeepTooLarge" xml:space="preserve">
+    <value>Файлы больше 4 ГБ, которые не помещаются на диск с форматом FAT32: {0}. Используйте для них диск с форматом exFAT или NTFS.</value>
+  </data>
+  <data name="Readiness_KeepLinks" xml:space="preserve">
+    <value>Ссылки на другие места, не скопированы: {0}. Если вам нужно их содержимое, скопируйте его сами.</value>
+  </data>
+  <data name="Readiness_KeepEncrypted" xml:space="preserve">
+    <value>Файлы, зашифрованные Windows: {0}. После переустановки их нельзя открыть без вашего сертификата шифрования: сначала сохраните его или расшифруйте файлы.</value>
+  </data>
+  <data name="Readiness_KeepNoPlaceHere" xml:space="preserve">
+    <value>Не возвращены, потому что на этом компьютере нет таких папок: {0}. Они остались в копии.</value>
+  </data>
+  <data name="Readiness_KeepCopyWasIncomplete" xml:space="preserve">
+    <value>Эта копия была неполной уже при создании, поэтому некоторых файлов в ней может не быть.</value>
+  </data>
+  <data name="Readiness_KeepLook" xml:space="preserve">
+    <value>Готово, но прочитайте это</value>
+  </data>
+  <data name="SourceFinder_SearchGitHub" xml:space="preserve">
+    <value>Поиск на GitHub</value>
+  </data>
+  <data name="Readiness_KeepReadable" xml:space="preserve">
+    <value>Файлы, зашифрованные Windows, которые в этой копии может прочитать любой: {0}. Храните диск в надёжном месте; после возврата они останутся незашифрованными.</value>
+  </data>
+  <data name="Scan_UninstallQuiet" xml:space="preserve">
+    <value>Удалить тихо, без окон самого приложения</value>
+  </data>
+  <data name="Scan_BulkQuiet" xml:space="preserve">
+    <value>Удалять тихо, где приложение это позволяет, без его собственных окон</value>
+  </data>
+  <data name="Scan_UninstallQuietWaiting" xml:space="preserve">
+    <value>{0} удаляется тихо. Windows может сначала запросить разрешение.</value>
+  </data>
+  <data name="Scan_LeftoversTitle" xml:space="preserve">
+    <value>Оставшиеся папки</value>
+  </data>
+  <data name="Scan_LeftoversMessage" xml:space="preserve">
+    <value>Программа удаления оставила эти папки. Отмеченные папки попадут в корзину, откуда их ещё можно восстановить. Папки с настройками не отмечены: при повторной установке они будут использованы снова.</value>
+  </data>
+  <data name="Scan_LeftoversRecycle" xml:space="preserve">
+    <value>Переместить в корзину</value>
+  </data>
+  <data name="Scan_LeftoversKeep" xml:space="preserve">
+    <value>Оставить</value>
+  </data>
+  <data name="Scan_LeftoverFolder" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverSettings" xml:space="preserve">
+    <value>Настройки: {0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverOf" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Scan_LeftoversMoved" xml:space="preserve">
+    <value>Папок перемещено в корзину: {0} из {1}.</value>
+  </data>
+  <data name="Settings_InstallLanguage" xml:space="preserve">
+    <value>Язык устанавливаемых приложений</value>
+  </data>
+  <data name="Settings_InstallLanguageWindows" xml:space="preserve">
+    <value>Как в Windows ({0})</value>
+  </data>
+  <data name="Settings_InstallLanguageNote" xml:space="preserve">
+    <value>Приложения, у которых есть установщик на этом языке, получат его; остальные установятся на языке по умолчанию, обычно английском. Firefox и Thunderbird получат свой пакет для этого языка. Уже установленные приложения не меняются.</value>
+  </data>
+  <data name="ScanItem_ManagerChosen" xml:space="preserve">
+    <value>Выбрано вами: {0} {1}</value>
+  </data>
+  <data name="SourceFinder_ScoopApp" xml:space="preserve">
+    <value>Приложение Scoop (main/имя или extras/имя)</value>
+  </data>
+  <data name="SourceFinder_ChocolateyPackage" xml:space="preserve">
+    <value>Идентификатор пакета Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchScoop" xml:space="preserve">
+    <value>Поиск в Scoop</value>
+  </data>
+  <data name="SourceFinder_SearchChocolatey" xml:space="preserve">
+    <value>Поиск в Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchingScoop" xml:space="preserve">
+    <value>Поиск в Scoop…</value>
+  </data>
+  <data name="SourceFinder_SearchingChocolatey" xml:space="preserve">
+    <value>Поиск в Chocolatey…</value>
+  </data>
+  <data name="SourceFinder_NoScoopResults" xml:space="preserve">
+    <value>Приложений Scoop с таким именем нет. Попробуйте имя короче или введите ниже main/имя или extras/имя.</value>
+  </data>
+  <data name="SourceFinder_NoChocolateyResults" xml:space="preserve">
+    <value>Пакетов Chocolatey с таким именем нет. Попробуйте имя короче или введите ниже идентификатор пакета.</value>
+  </data>
+  <data name="SourceFinder_ManagerResults" xml:space="preserve">
+    <value>Найдено: {0}. Выберите то, что соответствует этому приложению.</value>
+  </data>
+  <data name="SourceFinder_BadScoopId" xml:space="preserve">
+    <value>Введите main/имя или extras/имя, например extras/obs-studio.</value>
+  </data>
+  <data name="SourceFinder_BadChocolateyId" xml:space="preserve">
+    <value>Введите идентификатор пакета Chocolatey, например vlc.</value>
+  </data>
+  <data name="SourceFinder_ScoopNote" xml:space="preserve">
+    <value>Scoop установлен, поэтому установку выполнит Scoop.</value>
+  </data>
+  <data name="SourceFinder_ScoopNoteMissing" xml:space="preserve">
+    <value>Scoop не установлен. CTRL+Z всё равно может установить приложения из одного переносимого файла с SHA-256; для остальных нужен Scoop с scoop.sh.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNote" xml:space="preserve">
+    <value>Chocolatey установлен. Ему нужны права администратора, поэтому Windows запросит разрешение.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNoteMissing" xml:space="preserve">
+    <value>Chocolatey не установлен. Приложения из него установятся, когда вы установите Chocolatey с chocolatey.org.</value>
+  </data>
+  <data name="SourceFinder_TabScoop" xml:space="preserve">
+    <value>Scoop</value>
+  </data>
+  <data name="SourceFinder_TabChocolatey" xml:space="preserve">
+    <value>Chocolatey</value>
+  </data>
+  <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
+    <value>Без окон: {0}</value>
   </data>
 </root>

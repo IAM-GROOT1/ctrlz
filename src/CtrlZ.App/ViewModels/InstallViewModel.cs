@@ -101,6 +101,12 @@ public sealed partial class InstallViewModel : PageViewModelBase
     {
         _activated = true;
         ElevationLabel = IsElevated ? Loc.Get("Install_RunningAsAdministrator") : Loc.Get("Install_RunningAsStandardUser");
+        if (IsInstalling || _starting)
+        {
+            // The page already shows the run. What is on disk is an older copy of it.
+            return;
+        }
+
         var saved = _services.InstallEngine.LoadSavedState();
         if (saved is not null)
         {
@@ -220,6 +226,76 @@ public sealed partial class InstallViewModel : PageViewModelBase
         }
 
         await RunStateAsync(state, retryFailed: state.FailedCount > 0);
+    }
+
+    /// <summary>
+    /// Installs these apps right away, without adding them to a profile (the Catalog's "Install now").
+    /// They run as their own install session, with the same preview, administrator and command checks
+    /// as any other run.
+    /// </summary>
+    /// <param name="onStarted">Called once, when the install really starts.</param>
+    /// <returns>False when the user backed out before anything started; nothing is left to resume then.</returns>
+    public async Task<bool> InstallNowAsync(IReadOnlyList<AppEntry> apps, string sessionName, Action? onStarted = null)
+    {
+        ArgumentNullException.ThrowIfNull(apps);
+        if (apps.Count == 0)
+        {
+            return false;
+        }
+
+        if (IsInstalling || _starting)
+        {
+            // Stay on the Install page: it shows the run that is in the way.
+            _dialogs.Info(Loc.Get("Install_AnotherCTRLZInstallIs"));
+            return true;
+        }
+
+        if (!_activated)
+        {
+            await ActivateAsync();
+        }
+
+        if (_state is { HasUnfinishedWork: true } &&
+            !_dialogs.Confirm(Loc.Get("Install_ReplaceUnfinishedTitle"),
+                Loc.Get("Install_ReplaceUnfinishedMessage"),
+                Loc.Get("Install_InstallNow"), Loc.Get("Install_Cancel")))
+        {
+            return false;
+        }
+
+        var profile = new AppProfile
+        {
+            Name = sessionName,
+            Apps = apps.Select(app => app.Clone()).ToList()
+        };
+        var previous = _state;
+        var state = _services.InstallEngine.CreateState(profile, null);
+        _state = state;
+        ProfileName = profile.Name;
+        BuildRowsFromState(state);
+        UpdateCounts();
+
+        if (_services.State.Settings.ShowInstallPreview &&
+            !_dialogs.ShowInstallPreview(_services, profile))
+        {
+            DiscardUnstartedSession(previous);
+            return false;
+        }
+
+        if (!await EnsureElevationAsync(state))
+        {
+            if (_relaunching)
+            {
+                // The elevated copy continues this session from disk.
+                return true;
+            }
+
+            DiscardUnstartedSession(previous);
+            return false;
+        }
+
+        await RunStateAsync(state, retryFailed: false, onStarted: onStarted);
+        return true;
     }
 
     [RelayCommand]
@@ -365,6 +441,12 @@ public sealed partial class InstallViewModel : PageViewModelBase
             danger: false);
         if (result.Outcome == DialogOutcome.Primary)
         {
+            // Asked before the other copy starts: once it runs, this one has to close.
+            if (!_main.MayClose())
+            {
+                return Task.FromResult(false);
+            }
+
             _services.InstallStates.Save(state);
             if (!ElevationService.TryRelaunchElevated(["--auto-install"], out var error))
             {
@@ -372,6 +454,8 @@ public sealed partial class InstallViewModel : PageViewModelBase
                 return Task.FromResult(false);
             }
 
+            _relaunching = true;
+            _main.IsHandingOver = true;
             Application.Current.Shutdown();
             return Task.FromResult(false);
         }
@@ -379,7 +463,10 @@ public sealed partial class InstallViewModel : PageViewModelBase
         return Task.FromResult(result.Outcome == DialogOutcome.Secondary);
     }
 
-    private async Task RunStateAsync(InstallState state, bool retryFailed, bool isAutoStart = false)
+    /// <summary>Set once an elevated copy of CTRL+Z has taken over and this one is closing.</summary>
+    private bool _relaunching;
+
+    private async Task RunStateAsync(InstallState state, bool retryFailed, bool isAutoStart = false, Action? onStarted = null)
     {
         if (_starting || IsInstalling)
         {
@@ -411,22 +498,24 @@ public sealed partial class InstallViewModel : PageViewModelBase
         IsInstalling = true;
         // Keeps the updater from prompting or applying while the queue is running.
         using var activity = _services.Activity.Begin(Loc.Get("Install_InstallingApps"));
-        _state = state;
-        HasResume = false;
-        HasReboot = false;
-        Summary = null;
-        StatusMessage = retryFailed ? Loc.Get("Install_RetryingFailedApps") : Loc.Get("Install_Installing");
-        Logs.Clear();
-        OnPropertyChanged(nameof(HasLogs));
-        BuildRowsFromState(state);
-        UpdateCounts();
-        LogPath = state.LogPath;
-
         try
         {
+            _state = state;
+            HasResume = false;
+            HasReboot = false;
+            Summary = null;
+            StatusMessage = retryFailed ? Loc.Get("Install_RetryingFailedApps") : Loc.Get("Install_Installing");
+            Logs.Clear();
+            OnPropertyChanged(nameof(HasLogs));
+            BuildRowsFromState(state);
+            UpdateCounts();
+            LogPath = state.LogPath;
+            onStarted?.Invoke();
+
             var sink = new UiInstallSink(this, Application.Current.Dispatcher);
             var finished = await _services.InstallEngine.RunAsync(state, sink, retryFailed, _cts.Token);
             _state = finished;
+            HasResume = false;
             BuildRowsFromState(finished);
             HasReboot = finished.RebootRequested && !finished.HasUnfinishedWork;
             Summary = finished.LastError;
@@ -441,6 +530,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
         }
         catch (OperationCanceledException)
         {
+            _state = state;
             StatusMessage = Loc.Get("Install_InstallPausedResumeWheneverYou");
             HasResume = true;
             ResumeMessage = Loc.Get("Install_TheQueueIsSavedResume");

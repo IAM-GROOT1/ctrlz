@@ -1317,7 +1317,7 @@
     <value>Mismo nombre.</value>
   </data>
   <data name="Source_NotMatched" xml:space="preserve">
-    <value>Sin coincidencia</value>
+    <value>Sin origen</value>
   </data>
   <data name="UpdateApply_DownloadMissing" xml:space="preserve">
     <value>Falta la actualización descargada. No se cambió nada.</value>
@@ -1444,5 +1444,173 @@
   </data>
   <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
     <value>Cópielo de nuevo en Conserve sus archivos, para que la copia tenga los archivos más recientes.</value>
+  </data>
+  <data name="WingetDirect_ReadingCatalog" xml:space="preserve">
+    <value>Leyendo el catálogo público de winget…</value>
+  </data>
+  <data name="WingetDirect_CatalogFailed" xml:space="preserve">
+    <value>No se pudo leer el catálogo público de winget: {0}</value>
+  </data>
+  <data name="WingetDirect_NotInCatalog" xml:space="preserve">
+    <value>{0} no está en el catálogo público de winget.</value>
+  </data>
+  <data name="WingetDirect_NoUsableInstaller" xml:space="preserve">
+    <value>El catálogo de winget no tiene un instalador que CTRL+Z pueda ejecutar en este equipo.</value>
+  </data>
+  <data name="WingetDirect_Using" xml:space="preserve">
+    <value>Instalando {0} {1} sin winget: instalador {2} ({3}) desde {4}</value>
+  </data>
+  <data name="WingetDirect_TryingGitHub" xml:space="preserve">
+    <value>Ese enlace de descarga ya no funciona. Probando la versión más reciente en GitHub ({0})…</value>
+  </data>
+  <data name="WingetDirect_NotSilent" xml:space="preserve">
+    <value>Este instalador no tiene modo silencioso. Si se abre su ventana, termine la instalación allí.</value>
+  </data>
+  <data name="WingetDirect_GetItFrom" xml:space="preserve">
+    <value>Puede descargarlo desde {0}</value>
+  </data>
+  <data name="WingetDirect_WingetMissing" xml:space="preserve">
+    <value>winget no está disponible, así que CTRL+Z descarga el instalador directamente del catálogo público de winget.</value>
+  </data>
+  <data name="WingetDirect_WingetFailedTrying" xml:space="preserve">
+    <value>winget no pudo instalarlo ({0}). Probando una descarga directa desde el catálogo público de winget…</value>
+  </data>
+  <data name="WingetDirect_BothFailed" xml:space="preserve">
+    <value>{0} La descarga directa tampoco funcionó: {1}</value>
+  </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>La versión más reciente en GitHub no publica un SHA-256 para este archivo, así que CTRL+Z no lo instaló. Puede descargarlo desde {0}</value>
+  </data>
+  <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
+    <value>Proyecto de GitHub del enlace propio de la aplicación: github.com/{0}</value>
+  </data>
+  <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
+    <value>winget no está disponible, así que CTRL+Z instala {0} (versión {1}) desde el catálogo público de winget.</value>
+  </data>
+  <data name="WingetBootstrapService_NotTriedAgain" xml:space="preserve">
+    <value>la configuración falló hace poco en este equipo, así que CTRL+Z sigue sin winget y lo intentará de nuevo después del {0:d}. Para probar ahora, usa Actualizar winget en Configuración.</value>
+  </data>
+  <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
+    <value>la descarga del Instalador de aplicación tardó demasiado, así que CTRL+Z sigue sin winget.</value>
+  </data>
+  <data name="Winget_BlockedByPolicy" xml:space="preserve">
+    <value>Un administrador ha desactivado winget en este PC, por lo que CTRL+Z no instala aquí aplicaciones de winget. Consulte a quien administra este PC.</value>
+  </data>
+  <data name="BrowserModels_Profiles_One" xml:space="preserve">
+    <value>{0} perfil</value>
+  </data>
+  <data name="BrowserModels_Profiles_Other" xml:space="preserve">
+    <value>{0} perfiles</value>
+  </data>
+  <data name="ReadinessScanner_Found" xml:space="preserve">
+    <value>Encontrado: {0}</value>
+  </data>
+  <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
+    <value>El instalador de esta aplicación no se puede ejecutar como administrador. Inicie CTRL+Z sin permisos de administrador y vuelva a instalarla.</value>
+  </data>
+  <data name="InstallLanguage_NoLanguagePackage" xml:space="preserve">
+    <value>{0} no está en el catálogo de winget; se instala {1} en su lugar.</value>
+  </data>
+  <data name="InstallLanguage_NoInstallerInLanguage" xml:space="preserve">
+    <value>Esta aplicación no tiene instalador en {0}; se instala su idioma predeterminado.</value>
+  </data>
+  <data name="Scoop_BadId" xml:space="preserve">
+    <value>«{0}» no es una aplicación de Scoop. Use main/nombre o extras/nombre.</value>
+  </data>
+  <data name="Scoop_ReadingManifest" xml:space="preserve">
+    <value>Leyendo el manifiesto de Scoop…</value>
+  </data>
+  <data name="Scoop_ManifestFailed" xml:space="preserve">
+    <value>No se pudo leer el manifiesto de Scoop de {0}: {1}</value>
+  </data>
+  <data name="Scoop_NeedsScoop" xml:space="preserve">
+    <value>{0} necesita Scoop para instalarse. Instale Scoop desde scoop.sh y vuelva a intentarlo.</value>
+  </data>
+  <data name="Scoop_InstallingWithoutScoop" xml:space="preserve">
+    <value>Scoop no está instalado, así que CTRL+Z instala {0} {1} desde {2}.</value>
+  </data>
+  <data name="Scoop_Downloading" xml:space="preserve">
+    <value>Descargando…</value>
+  </data>
+  <data name="Scoop_HashMismatch" xml:space="preserve">
+    <value>La descarga de {0} no coincide con el SHA-256 de su manifiesto de Scoop, así que no se instaló.</value>
+  </data>
+  <data name="Scoop_DownloadFailed" xml:space="preserve">
+    <value>La descarga falló: {0}</value>
+  </data>
+  <data name="Scoop_Installing" xml:space="preserve">
+    <value>Instalando con Scoop…</value>
+  </data>
+  <data name="Scoop_Installed" xml:space="preserve">
+    <value>Instalado con Scoop.</value>
+  </data>
+  <data name="Scoop_TimedOut" xml:space="preserve">
+    <value>Scoop tardó demasiado y se detuvo.</value>
+  </data>
+  <data name="Scoop_Failed" xml:space="preserve">
+    <value>Scoop no pudo instalarlo: {0}</value>
+  </data>
+  <data name="Chocolatey_BadId" xml:space="preserve">
+    <value>«{0}» no es un id de paquete de Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_NotInstalled" xml:space="preserve">
+    <value>{0} viene de Chocolatey, que no está instalado. Instale Chocolatey desde chocolatey.org y vuelva a intentarlo.</value>
+  </data>
+  <data name="Chocolatey_Installing" xml:space="preserve">
+    <value>Instalando con Chocolatey…</value>
+  </data>
+  <data name="Chocolatey_TimedOut" xml:space="preserve">
+    <value>Chocolatey tardó demasiado y se detuvo.</value>
+  </data>
+  <data name="Chocolatey_AsksPermission" xml:space="preserve">
+    <value>Chocolatey necesita derechos de administrador, así que Windows pide permiso. Su salida queda en el registro propio de Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_PermissionRefused" xml:space="preserve">
+    <value>Se rechazó el aviso de permisos de Windows, así que Chocolatey no se ejecutó.</value>
+  </data>
+  <data name="Chocolatey_Installed" xml:space="preserve">
+    <value>Instalado con Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_Restart" xml:space="preserve">
+    <value>Instalado con Chocolatey. Reinicie Windows para terminar.</value>
+  </data>
+  <data name="Chocolatey_Failed" xml:space="preserve">
+    <value>Chocolatey no pudo instalarlo (código de salida {0}).</value>
+  </data>
+  <data name="InstallPlanner_Scoop" xml:space="preserve">
+    <value>Scoop {0}</value>
+  </data>
+  <data name="InstallPlanner_ScoopNote" xml:space="preserve">
+    <value>Con Scoop instalado, Scoop lo instala para este usuario. Sin Scoop, CTRL+Z lo instala si es un solo archivo portátil con SHA-256.</value>
+  </data>
+  <data name="InstallPlanner_ScoopBadId" xml:space="preserve">
+    <value>No hay ninguna aplicación de Scoop registrada. Use main/nombre o extras/nombre.</value>
+  </data>
+  <data name="InstallPlanner_Chocolatey" xml:space="preserve">
+    <value>Chocolatey {0}</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyNote" xml:space="preserve">
+    <value>Necesita Chocolatey. Se ejecuta con derechos de administrador, así que Windows pide permiso.</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyBadId" xml:space="preserve">
+    <value>No hay un id de paquete de Chocolatey válido registrado.</value>
+  </data>
+  <data name="DryRunRunner_ScoopReady" xml:space="preserve">
+    <value>Scoop tiene la versión {0}.</value>
+  </data>
+  <data name="DryRunRunner_ScoopWithout" xml:space="preserve">
+    <value>Versión {0}. Scoop no está instalado; CTRL+Z lo instala y comprueba su SHA-256.</value>
+  </data>
+  <data name="DryRunRunner_ScoopNeeded" xml:space="preserve">
+    <value>Versión {0}. Esta aplicación necesita Scoop, que no está instalado.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyMissing" xml:space="preserve">
+    <value>El repositorio de Chocolatey no tiene el paquete {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyReady" xml:space="preserve">
+    <value>Chocolatey tiene la versión {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
+    <value>Versión {0}. Chocolatey no está instalado, así que esta aplicación aún no se puede instalar.</value>
   </data>
 </root>

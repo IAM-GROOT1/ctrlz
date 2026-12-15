@@ -4,8 +4,10 @@
 using CtrlZ.Core.Localization;
 using System.Security.Cryptography.X509Certificates;
 using CtrlZ.Core.Infrastructure;
+using CtrlZ.Core.Install;
 using CtrlZ.Core.Models;
 using CtrlZ.Core.Services;
+using CtrlZ.Core.WingetData;
 
 namespace CtrlZ.Core.Safety;
 
@@ -14,7 +16,8 @@ namespace CtrlZ.Core.Safety;
 /// <para>
 /// winget ids are resolved through a search, GitHub assets through the release API, direct
 /// URLs through a HEAD request and local files through an existence and signature check.
-/// Nothing is downloaded to disk, no installer is run, and the profile is never modified.
+/// Without winget, ids are looked up in winget's public catalog, as the install does.
+/// No installer is downloaded or run, and the profile is never modified.
 /// The network calls are read-only lookups, so a dry run can be slower but can never install.
 /// </para>
 /// </summary>
@@ -27,20 +30,45 @@ public sealed class DryRunRunner
     private readonly Func<string, CancellationToken, Task<long?>> _head;
     private readonly Func<string, bool> _fileExists;
     private readonly Func<string, bool?> _isSigned;
+    private readonly Func<CancellationToken, Task<bool>>? _wingetAvailable;
 
+    /// <summary>Says whether winget is missing only because an administrator turned it off.</summary>
+    public Func<bool> WingetBlocked { get; init; } = () => false;
+
+    /// <summary>Whether the install would run as administrator, which a few installers refuse.</summary>
+    public bool AsAdministrator { get; init; } = Environment.IsPrivilegedProcess;
+    private readonly Func<string, CancellationToken, Task<WingetManifest?>>? _findInCatalog;
+
+    /// <param name="wingetAvailable">Says whether winget works on this PC; null assumes it does.</param>
+    /// <param name="findInCatalog">Looks an id up in winget's public catalog, for PCs without winget.</param>
     public DryRunRunner(
         Func<string, CancellationToken, Task<IReadOnlyList<WingetPackage>>> searchWinget,
         Func<string, CancellationToken, Task<GitHubRelease>> latestRelease,
         Func<string, CancellationToken, Task<long?>> head,
         Func<string, bool>? fileExists = null,
-        Func<string, bool?>? isSigned = null)
+        Func<string, bool?>? isSigned = null,
+        Func<CancellationToken, Task<bool>>? wingetAvailable = null,
+        Func<string, CancellationToken, Task<WingetManifest?>>? findInCatalog = null)
     {
         _searchWinget = searchWinget;
         _latestRelease = latestRelease;
         _head = head;
         _fileExists = fileExists ?? SafeFileExists;
         _isSigned = isSigned ?? ProbeSignature;
+        _wingetAvailable = wingetAvailable;
+        _findInCatalog = findInCatalog;
     }
+
+    /// <summary>Reads a Scoop manifest; null leaves Scoop apps unchecked.</summary>
+    public Func<Scoop.ScoopApp, CancellationToken, Task<Scoop.ScoopManifest>>? FindScoop { get; init; }
+
+    /// <summary>Looks a package up in the Chocolatey repository; null leaves Chocolatey apps unchecked.</summary>
+    public Func<string, CancellationToken, Task<Scoop.ChocolateyPackage?>>? FindChocolatey { get; init; }
+
+    /// <summary>Whether Scoop and Chocolatey are installed; replaced in tests.</summary>
+    public Func<bool> ScoopInstalled { get; init; } = () => Scoop.ScoopLocation.Command() is not null;
+
+    public Func<bool> ChocolateyInstalled { get; init; } = () => Scoop.ChocolateySourceInstaller.Command() is not null;
 
     public async Task<DryRunReport> RunAsync(
         InstallPlan plan,
@@ -83,6 +111,8 @@ public sealed class DryRunRunner
                 AppSource.GitHub => await CheckGitHubAsync(item, app, cancellationToken).ConfigureAwait(false),
                 AppSource.DirectUrl => await CheckUrlAsync(item, app, cancellationToken).ConfigureAwait(false),
                 AppSource.LocalFile => CheckLocalFile(item, app),
+                AppSource.Scoop => await CheckScoopAsync(item, app, cancellationToken).ConfigureAwait(false),
+                AppSource.Chocolatey => await CheckChocolateyAsync(item, app, cancellationToken).ConfigureAwait(false),
                 _ => Result(item, PlanCheckStatus.Failed, CoreText.Get("DryRunRunner_UnsupportedSource"))
             };
         }
@@ -103,6 +133,19 @@ public sealed class DryRunRunner
             return Result(item, PlanCheckStatus.Failed, CoreText.Get("DryRunRunner_NoWingetPackageIdIs"));
         }
 
+        if (_wingetAvailable is not null && !await _wingetAvailable(cancellationToken).ConfigureAwait(false))
+        {
+            if (WingetBlocked())
+            {
+                return Result(item, PlanCheckStatus.Failed, CoreText.Get("Winget_BlockedByPolicy"));
+            }
+
+            // Store products are not in the public catalog: only winget can install them.
+            return _findInCatalog is null || WingetSourceInstaller.IsStoreProduct(app)
+                ? Result(item, PlanCheckStatus.Failed, CoreText.Get("WingetSourceInstaller_WingetIsNotAvailableInstall"))
+                : await CheckCatalogAsync(item, app.PackageId, cancellationToken).ConfigureAwait(false);
+        }
+
         var found = await _searchWinget(app.PackageId, cancellationToken).ConfigureAwait(false);
         var exact = found.FirstOrDefault(candidate =>
             string.Equals(candidate.Id, app.PackageId, StringComparison.OrdinalIgnoreCase));
@@ -121,6 +164,21 @@ public sealed class DryRunRunner
             : CoreText.Format("DryRunRunner_WingetResolvesVersion", exact.Id, version);
 
         return Result(item, PlanCheckStatus.Ready, message);
+    }
+
+    /// <summary>The same lookup the install does when winget is missing.</summary>
+    private async Task<DryRunItem> CheckCatalogAsync(InstallPlanItem item, string packageId, CancellationToken cancellationToken)
+    {
+        var manifest = await _findInCatalog!(packageId, cancellationToken).ConfigureAwait(false);
+        if (manifest is null)
+        {
+            return Result(item, PlanCheckStatus.Failed, CoreText.Format("WingetDirect_NotInCatalog", packageId));
+        }
+
+        return manifest.Choose(asAdministrator: AsAdministrator) is null
+            ? Result(item, PlanCheckStatus.Failed, WingetDirectInstaller.WhyNone(manifest))
+            : Result(item, PlanCheckStatus.Ready,
+                CoreText.Format("DryRunRunner_CatalogResolvesVersion", manifest.PackageId, manifest.Version));
     }
 
     private async Task<DryRunItem> CheckGitHubAsync(InstallPlanItem item, AppEntry app, CancellationToken cancellationToken)
@@ -182,6 +240,51 @@ public sealed class DryRunRunner
         {
             return Result(item, PlanCheckStatus.Failed, CoreText.Get("DryRunRunner_TheLinkDidNotRespond") + ex.Message);
         }
+    }
+
+    private async Task<DryRunItem> CheckScoopAsync(InstallPlanItem item, AppEntry app, CancellationToken cancellationToken)
+    {
+        if (Scoop.ScoopApp.FromId(app.PackageId) is not { } scoopApp)
+        {
+            return Result(item, PlanCheckStatus.Failed, CoreText.Get("InstallPlanner_ScoopBadId"));
+        }
+
+        if (FindScoop is null)
+        {
+            return Result(item, PlanCheckStatus.Warning, CoreText.Get("DryRunRunner_UnsupportedSource"));
+        }
+
+        var manifest = await FindScoop(scoopApp, cancellationToken).ConfigureAwait(false);
+        if (ScoopInstalled())
+        {
+            return Result(item, PlanCheckStatus.Ready, CoreText.Format("DryRunRunner_ScoopReady", manifest.Version));
+        }
+
+        return manifest.ChooseForDirectInstall() is not null
+            ? Result(item, PlanCheckStatus.Ready, CoreText.Format("DryRunRunner_ScoopWithout", manifest.Version))
+            : Result(item, PlanCheckStatus.Warning, CoreText.Format("DryRunRunner_ScoopNeeded", manifest.Version));
+    }
+
+    private async Task<DryRunItem> CheckChocolateyAsync(InstallPlanItem item, AppEntry app, CancellationToken cancellationToken)
+    {
+        if (!Scoop.ChocolateyFeed.IsId(app.PackageId))
+        {
+            return Result(item, PlanCheckStatus.Failed, CoreText.Get("InstallPlanner_ChocolateyBadId"));
+        }
+
+        if (FindChocolatey is null)
+        {
+            return Result(item, PlanCheckStatus.Warning, CoreText.Get("DryRunRunner_UnsupportedSource"));
+        }
+
+        if (await FindChocolatey(app.PackageId!, cancellationToken).ConfigureAwait(false) is not { } package)
+        {
+            return Result(item, PlanCheckStatus.Failed, CoreText.Format("DryRunRunner_ChocolateyMissing", app.PackageId!));
+        }
+
+        return ChocolateyInstalled()
+            ? Result(item, PlanCheckStatus.Ready, CoreText.Format("DryRunRunner_ChocolateyReady", package.Version ?? "?"))
+            : Result(item, PlanCheckStatus.Warning, CoreText.Format("DryRunRunner_ChocolateyNeeded", package.Version ?? "?"));
     }
 
     private DryRunItem CheckLocalFile(InstallPlanItem item, AppEntry app)
@@ -266,7 +369,11 @@ public sealed class DryRunRunner
     {
         try
         {
+            // Obsolete since .NET 9 (SYSLIB0057) but still the only API that reads a file's
+            // Authenticode signer; X509CertificateLoader cannot. Behaviour is unchanged.
+#pragma warning disable SYSLIB0057
             using var certificate = X509Certificate.CreateFromSignedFile(path);
+#pragma warning restore SYSLIB0057
             return certificate is not null;
         }
         catch (System.Security.Cryptography.CryptographicException)

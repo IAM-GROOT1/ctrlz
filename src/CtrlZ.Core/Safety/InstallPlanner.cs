@@ -185,6 +185,29 @@ public sealed class InstallPlanner
 
                 break;
 
+            case AppSource.Scoop:
+                description = CoreText.Format("InstallPlanner_Scoop", app.PackageId ?? string.Empty);
+                silentArgs = string.Empty;
+                notes.Add(CoreText.Get("InstallPlanner_ScoopNote"));
+                if (Scoop.ScoopApp.FromId(app.PackageId) is null)
+                {
+                    warnings.Add(CoreText.Get("InstallPlanner_ScoopBadId"));
+                }
+
+                break;
+
+            case AppSource.Chocolatey:
+                description = CoreText.Format("InstallPlanner_Chocolatey", app.PackageId ?? string.Empty);
+                requiresAdmin = true;
+                silentArgs = "--yes --no-progress";
+                notes.Add(CoreText.Get("InstallPlanner_ChocolateyNote"));
+                if (!Scoop.ChocolateyFeed.IsId(app.PackageId))
+                {
+                    warnings.Add(CoreText.Get("InstallPlanner_ChocolateyBadId"));
+                }
+
+                break;
+
             default:
                 description = CoreText.Get("InstallPlanner_UnknownSource");
                 warnings.Add(CoreText.Get("InstallPlanner_ThisAppHasAnUnsupported"));
@@ -247,7 +270,11 @@ public sealed class InstallPlanner
     {
         try
         {
+            // Obsolete since .NET 9 (SYSLIB0057) but still the only API that reads a file's
+            // Authenticode signer; X509CertificateLoader cannot. Behaviour is unchanged.
+#pragma warning disable SYSLIB0057
             using var certificate = X509Certificate.CreateFromSignedFile(path);
+#pragma warning restore SYSLIB0057
             return certificate is not null;
         }
         catch (System.Security.Cryptography.CryptographicException)

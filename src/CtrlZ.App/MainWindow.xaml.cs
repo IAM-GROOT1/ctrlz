@@ -7,7 +7,6 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
-using System.Windows.Media.Animation;
 using CtrlZ.App.ViewModels;
 
 namespace CtrlZ.App;
@@ -45,25 +44,26 @@ public partial class MainWindow : Window
         };
         StateChanged += (_, _) => UpdateMaximizeGlyph();
         Closing += OnClosing;
+        Activated += (_, _) => Dispatcher.BeginInvoke(KeepKeyboardWorking, System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>
+    /// After a dialog, focus returns to the button that opened it. When that button is disabled by
+    /// then (its work is done), nothing holds focus and the page shortcuts stop working.
+    /// </summary>
+    private void KeepKeyboardWorking()
+    {
+        if (IsActive && Keyboard.FocusedElement is not UIElement { IsEnabled: true, IsVisible: true })
+        {
+            Focus();
+        }
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.CurrentPage))
         {
-            // Respect "Animation effects" being off in Windows settings: switch pages without a fade.
-            if (!SystemParameters.ClientAreaAnimation)
-            {
-                PageHost.BeginAnimation(OpacityProperty, null);
-                PageHost.Opacity = 1;
-                return;
-            }
-
-            var animation = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
-            {
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-            };
-            PageHost.BeginAnimation(OpacityProperty, animation);
+            Controls.Motion.PlayEnter(PageArea);
         }
     }
 
@@ -131,6 +131,12 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        if (_viewModel is not null && !_viewModel.MayClose())
+        {
+            e.Cancel = true;
+            return;
+        }
+
         if (_viewModel is not null)
         {
             _viewModel.State.Settings.WindowWidth = ActualWidth;

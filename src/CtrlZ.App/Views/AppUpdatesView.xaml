@@ -74,11 +74,11 @@
                 </Grid>
             </Border>
 
-            <StackPanel Orientation="Horizontal" Margin="2,12,0,4">
+            <DockPanel Margin="2,12,0,4">
                 <CheckBox Content="{l:Tr AppUpdates_ShowIgnoredVersions}" IsChecked="{Binding ShowIgnored, Mode=TwoWay}" />
-                <TextBlock Text="{l:Tr AppUpdates_UpdatesComeFromWingetPinned}"
+                <TextBlock Text="{l:Tr AppUpdates_UpdatesComeFromWingetPinned}" TextWrapping="Wrap"
                            Style="{StaticResource Text.Caption}" Margin="16,0,0,0" VerticalAlignment="Center" />
-            </StackPanel>
+            </DockPanel>
 
             <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource AppUpdateRowTemplate}" />
 

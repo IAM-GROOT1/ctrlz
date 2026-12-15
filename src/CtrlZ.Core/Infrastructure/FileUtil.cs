@@ -47,7 +47,10 @@ public static class FileUtil
 
         if (cleaned.Length > maxLength)
         {
-            cleaned = cleaned[..maxLength].TrimEnd(' ', '.', '-');
+            // The extension decides how a download is installed, so the name gives way, not the extension.
+            var extension = Path.GetExtension(cleaned);
+            extension = extension.Length <= 12 && !extension.Contains(' ') ? extension : string.Empty;
+            cleaned = cleaned[..(maxLength - extension.Length)].TrimEnd(' ', '.', '-') + extension;
         }
 
         return cleaned;

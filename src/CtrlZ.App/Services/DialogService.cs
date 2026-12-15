@@ -59,7 +59,9 @@ public sealed class DialogService
         string? inputLabel = null,
         string? initialInput = null,
         string? checkText = null,
-        bool danger = false)
+        bool danger = false,
+        bool isChecked = false,
+        IReadOnlyList<(string Text, bool Ticked)>? choices = null)
     {
         var window = new DialogWindow();
         window.Configure(
@@ -70,7 +72,9 @@ public sealed class DialogService
             inputLabel,
             initialInput,
             checkText,
-            danger);
+            danger,
+            isChecked,
+            choices);
         if (Application.Current.MainWindow is { IsVisible: true } owner && owner != window)
         {
             window.Owner = owner;
@@ -80,6 +84,10 @@ public sealed class DialogService
         window.ShowDialog();
         return window.Result;
     }
+
+    /// <summary>The handle of the main window, for Windows' own dialogs such as the Recycle Bin's.</summary>
+    public IntPtr OwnerHandle =>
+        Application.Current.MainWindow is { } owner ? new System.Windows.Interop.WindowInteropHelper(owner).Handle : IntPtr.Zero;
 
     public string? Prompt(string title, string message, string label, string? initial = null)
     {

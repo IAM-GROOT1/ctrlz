@@ -123,7 +123,8 @@ public partial class UpdatePromptWindow : Window
 
         if (CancelButton.Visibility == Visibility.Visible)
         {
-            CancelRequested?.Invoke(this, EventArgs.Empty);
+            // Same as the button: after a failure it closes the window, and there is no download to cancel.
+            Cancel_Click(sender, e);
         }
         else
         {

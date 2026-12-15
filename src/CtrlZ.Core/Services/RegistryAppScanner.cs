@@ -19,7 +19,11 @@ public sealed class RegistryAppScanner
         _log = log;
     }
 
-    public IReadOnlyList<ScannedApp> Scan()
+    /// <param name="includeHidden">
+    /// Also the entries Windows does not show: parts of other programs, updates and hidden components.
+    /// Used to know which folders are still in use, never to list apps.
+    /// </param>
+    public IReadOnlyList<ScannedApp> Scan(bool includeHidden = false)
     {
         var results = new List<ScannedApp>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -40,13 +44,15 @@ public sealed class RegistryAppScanner
                     try
                     {
                         using var subKey = uninstall.OpenSubKey(subKeyName);
-                        var app = ReadEntry(subKey, hive, view, subKeyName);
+                        var app = ReadEntry(subKey, hive, view, subKeyName, includeHidden);
                         if (app is null)
                         {
                             continue;
                         }
 
-                        var key = $"{app.Name.ToLowerInvariant()}|{app.Version?.ToLowerInvariant()}|{app.Publisher?.ToLowerInvariant()}";
+                        var key = includeHidden
+                            ? app.RegistryKey!
+                            : $"{app.Name.ToLowerInvariant()}|{app.Version?.ToLowerInvariant()}|{app.Publisher?.ToLowerInvariant()}";
                         if (seen.Add(key))
                         {
                             results.Add(app);
@@ -68,7 +74,7 @@ public sealed class RegistryAppScanner
         return results;
     }
 
-    private static ScannedApp? ReadEntry(RegistryKey? key, RegistryHive hive, RegistryView view, string subKeyName)
+    private static ScannedApp? ReadEntry(RegistryKey? key, RegistryHive hive, RegistryView view, string subKeyName, bool includeHidden = false)
     {
         if (key is null)
         {
@@ -76,6 +82,18 @@ public sealed class RegistryAppScanner
         }
 
         var name = GetString(key, "DisplayName");
+        if (includeHidden)
+        {
+            return new ScannedApp
+            {
+                Name = string.IsNullOrWhiteSpace(name) ? subKeyName : name.Trim(),
+                InstallLocation = NormalizeDirectory(GetString(key, "InstallLocation")),
+                UninstallString = GetString(key, "UninstallString"),
+                IconPath = NormalizeIcon(GetString(key, "DisplayIcon")),
+                RegistryKey = $"{hive}\\{view}\\{UninstallKey}\\{subKeyName}"
+            };
+        }
+
         if (string.IsNullOrWhiteSpace(name) || name.StartsWith('@'))
         {
             return null;
@@ -124,9 +142,41 @@ public sealed class RegistryAppScanner
             Category = AppClassifier.Classify(name, publisher),
             InstallLocation = installLocation,
             UninstallString = GetString(key, "UninstallString"),
+            NoRemove = GetInt(key, "NoRemove") == 1,
             IconPath = icon,
-            RegistryKey = $"{hive}\\{view}\\{UninstallKey}\\{subKeyName}"
+            RegistryKey = $"{hive}\\{view}\\{UninstallKey}\\{subKeyName}",
+            Links = WebLinks(GetString(key, "URLInfoAbout"), GetString(key, "HelpLink"), GetString(key, "URLUpdateInfo"))
         };
+    }
+
+    /// <summary>The http(s) links among the values, without duplicates, in the order given.</summary>
+    internal static List<string> WebLinks(params string?[] values)
+    {
+        var links = new List<string>();
+        foreach (var value in values)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                continue;
+            }
+
+            var text = value.Trim();
+            if (!text.Contains("://", StringComparison.Ordinal) &&
+                (text.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ||
+                 text.StartsWith("github.com/", StringComparison.OrdinalIgnoreCase)))
+            {
+                text = "https://" + text;
+            }
+
+            if (Uri.TryCreate(text, UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) &&
+                !links.Contains(uri.AbsoluteUri, StringComparer.OrdinalIgnoreCase))
+            {
+                links.Add(uri.AbsoluteUri);
+            }
+        }
+
+        return links;
     }
 
     private static IEnumerable<(RegistryHive Hive, RegistryView View)> Locations()
@@ -148,7 +198,7 @@ public sealed class RegistryAppScanner
 
     private static string? GetString(RegistryKey key, string name)
     {
-        try { return key.GetValue(name) as string; }
+        try { return RegistryText.Clean(key.GetValue(name) as string); }
         catch { return null; }
     }
 

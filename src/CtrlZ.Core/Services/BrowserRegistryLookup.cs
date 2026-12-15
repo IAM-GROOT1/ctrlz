@@ -34,14 +34,14 @@ public static class BrowserRegistryLookup
                     try
                     {
                         using var key = uninstall.OpenSubKey(subKeyName);
-                        var name = key?.GetValue("DisplayName") as string;
+                        var name = RegistryText.Clean(key?.GetValue("DisplayName") as string);
                         if (string.IsNullOrWhiteSpace(name) || !seen.Add(name))
                         {
                             continue;
                         }
 
-                        var version = key?.GetValue("DisplayVersion") as string;
-                        var icon = key?.GetValue("DisplayIcon") as string;
+                        var version = RegistryText.Clean(key?.GetValue("DisplayVersion") as string);
+                        var icon = RegistryText.Clean(key?.GetValue("DisplayIcon") as string);
                         var exe = NormalizeExecutable(icon);
                         results.Add(new RegistryBrowserInfo(name.Trim(), version?.Trim(), exe));
                     }
@@ -63,8 +63,18 @@ public static class BrowserRegistryLookup
     public static RegistryBrowserInfo? Match(IReadOnlyList<RegistryBrowserInfo> entries, BrowserAppDefinition definition)
     {
         return entries.FirstOrDefault(entry =>
-            definition.RegistryNamePatterns.Any(pattern =>
-                entry.DisplayName.Contains(pattern, StringComparison.OrdinalIgnoreCase)));
+            definition.RegistryNamePatterns.Any(pattern => Names(entry.DisplayName, pattern)));
+    }
+
+    /// <summary>
+    /// Whole words only: "Arc" is not in "Firefox (AArch64)" or "Search", nor "Zen" in "Ryzen". The very
+    /// short names must also come first, so "Intel Arc Control" is not a browser.
+    /// </summary>
+    private static bool Names(string displayName, string pattern)
+    {
+        const int VeryShort = 3;
+        var before = pattern.Length <= VeryShort ? @"^" : @"(?<![\p{L}\p{Nd}])";
+        return Regex.IsMatch(displayName, before + Regex.Escape(pattern) + @"(?![\p{L}\p{Nd}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
     private static string? NormalizeExecutable(string? value)

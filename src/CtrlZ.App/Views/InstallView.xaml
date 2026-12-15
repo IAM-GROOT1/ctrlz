@@ -153,7 +153,7 @@
                                            Foreground="{DynamicResource Brush.TextSecondary}" />
                             </Border>
                         </StackPanel>
-                        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Text.Secondary}" Margin="0,3,0,0" />
+                        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="{Binding StartLabel}" Style="{StaticResource Button.Primary}" MinWidth="132"
@@ -171,7 +171,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ProgressBar Value="{Binding OverallProgress}" Maximum="100" VerticalAlignment="Center" />
+                    <ProgressBar controls:Motion.Value="{Binding OverallProgress}" Maximum="100" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{Binding CountsText}" Style="{StaticResource Text.Caption}"
                                Margin="12,0,0,0" VerticalAlignment="Center" />
                 </Grid>
@@ -209,7 +209,7 @@
                           VirtualizingPanel.VirtualizationMode="Recycling"
                           Visibility="{Binding HasItems, Converter={StaticResource BoolToVisibility}}" />
 
-                <StackPanel Grid.RowSpan="2" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420"
+                <StackPanel Grid.RowSpan="2" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560"
                             Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                     <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource Brush.AccentSoft}"
                             HorizontalAlignment="Center">
@@ -220,14 +220,14 @@
                     <TextBlock Text="{l:Tr Install_NothingQueuedYet}" Style="{StaticResource Text.SectionTitle}"
                                HorizontalAlignment="Center" Margin="0,16,0,4" />
                     <TextBlock Text="{l:Tr Install_AddAppsToAProfile}"
-                               Style="{StaticResource Text.Secondary}" TextAlignment="Center" TextWrapping="Wrap" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                               Style="{StaticResource Text.Secondary}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420" />
+                    <WrapPanel HorizontalAlignment="Center" Margin="0,16,0,0">
                         <Button Content="{l:Tr Install_OpenMyApps}" Style="{StaticResource Button.Ghost}"
                                 Click="OpenMyApps_Click" Margin="0,0,4,0" />
-                        <Button Content="{l:Tr Install_ScanThisPC}" Style="{StaticResource Button.Primary}" Click="OpenScan_Click" />
-                        <Button Content="{l:Tr Install_BrowseCatalog}" Style="{StaticResource Button.Secondary}" Margin="8,0,0,0"
+                        <Button Content="{l:Tr Install_ScanThisPC}" Style="{StaticResource Button.Secondary}" Click="OpenScan_Click" />
+                        <Button Content="{l:Tr Install_BrowseCatalog}" Style="{StaticResource Button.Primary}" Margin="8,0,0,0"
                                 Click="OpenCatalog_Click" />
-                    </StackPanel>
+                    </WrapPanel>
                 </StackPanel>
             </Grid>
         </Border>

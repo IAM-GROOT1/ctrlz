@@ -1330,7 +1330,7 @@
     <value>Same name.</value>
   </data>
   <data name="Source_NotMatched" xml:space="preserve">
-    <value>Not matched</value>
+    <value>No source</value>
   </data>
   <data name="UpdateApply_DownloadMissing" xml:space="preserve">
     <value>The downloaded update is missing. Nothing was changed.</value>
@@ -1457,5 +1457,173 @@
   </data>
   <data name="ReadinessScanner_CopyItAgain" xml:space="preserve">
     <value>Copy it again under Keep your files, so the newest files are in the copy.</value>
+  </data>
+  <data name="WingetDirect_ReadingCatalog" xml:space="preserve">
+    <value>Reading winget’s public catalog…</value>
+  </data>
+  <data name="WingetDirect_CatalogFailed" xml:space="preserve">
+    <value>Could not read winget’s public catalog: {0}</value>
+  </data>
+  <data name="WingetDirect_NotInCatalog" xml:space="preserve">
+    <value>{0} is not in winget’s public catalog.</value>
+  </data>
+  <data name="WingetDirect_NoUsableInstaller" xml:space="preserve">
+    <value>winget’s catalog has no installer CTRL+Z can run on this PC.</value>
+  </data>
+  <data name="WingetDirect_Using" xml:space="preserve">
+    <value>Installing {0} {1} without winget: {2} installer ({3}) from {4}</value>
+  </data>
+  <data name="WingetDirect_TryingGitHub" xml:space="preserve">
+    <value>That download link no longer works. Trying the newest release on GitHub ({0})…</value>
+  </data>
+  <data name="WingetDirect_NotSilent" xml:space="preserve">
+    <value>This installer has no silent mode. If its window opens, finish it there.</value>
+  </data>
+  <data name="WingetDirect_GetItFrom" xml:space="preserve">
+    <value>You can download it from {0}</value>
+  </data>
+  <data name="WingetDirect_WingetMissing" xml:space="preserve">
+    <value>winget is not available, so CTRL+Z downloads the installer itself from winget’s public catalog.</value>
+  </data>
+  <data name="WingetDirect_WingetFailedTrying" xml:space="preserve">
+    <value>winget could not install it ({0}). Trying a direct download from winget’s public catalog…</value>
+  </data>
+  <data name="WingetDirect_BothFailed" xml:space="preserve">
+    <value>{0} The direct download did not work either: {1}</value>
+  </data>
+  <data name="GitHubSourceInstaller_NoSHA256Refused" xml:space="preserve">
+    <value>The newest GitHub release publishes no SHA-256 for this file, so CTRL+Z did not install it. You can download it from {0}</value>
+  </data>
+  <data name="AppScanner_GitHubFromOwnLink" xml:space="preserve">
+    <value>GitHub project from the app's own link: github.com/{0}</value>
+  </data>
+  <data name="DryRunRunner_CatalogResolvesVersion" xml:space="preserve">
+    <value>winget is not available, so CTRL+Z installs {0} (version {1}) from winget’s public catalog.</value>
+  </data>
+  <data name="WingetBootstrapService_NotTriedAgain" xml:space="preserve">
+    <value>setting it up failed on this PC recently, so CTRL+Z goes on without it and tries again after {0:d}. To try now, use Update winget in Settings.</value>
+  </data>
+  <data name="WingetBootstrapService_TookTooLong" xml:space="preserve">
+    <value>downloading App Installer took too long, so CTRL+Z goes on without winget.</value>
+  </data>
+  <data name="Winget_BlockedByPolicy" xml:space="preserve">
+    <value>An administrator turned winget off on this PC, so CTRL+Z does not install winget apps here. Ask the person who manages this PC.</value>
+  </data>
+  <data name="BrowserModels_Profiles_One" xml:space="preserve">
+    <value>{0} profile</value>
+  </data>
+  <data name="BrowserModels_Profiles_Other" xml:space="preserve">
+    <value>{0} profiles</value>
+  </data>
+  <data name="ReadinessScanner_Found" xml:space="preserve">
+    <value>Found: {0}</value>
+  </data>
+  <data name="WingetDirect_NotAsAdministrator" xml:space="preserve">
+    <value>This app’s installer refuses to run as administrator. Start CTRL+Z without administrator rights and install it again.</value>
+  </data>
+  <data name="InstallLanguage_NoLanguagePackage" xml:space="preserve">
+    <value>{0} is not in winget's catalog; installing {1} instead.</value>
+  </data>
+  <data name="InstallLanguage_NoInstallerInLanguage" xml:space="preserve">
+    <value>This app has no installer in {0}; installing its default language.</value>
+  </data>
+  <data name="Scoop_BadId" xml:space="preserve">
+    <value>"{0}" is not a Scoop app. Use main/name or extras/name.</value>
+  </data>
+  <data name="Scoop_ReadingManifest" xml:space="preserve">
+    <value>Reading the Scoop manifest…</value>
+  </data>
+  <data name="Scoop_ManifestFailed" xml:space="preserve">
+    <value>The Scoop manifest for {0} could not be read: {1}</value>
+  </data>
+  <data name="Scoop_NeedsScoop" xml:space="preserve">
+    <value>{0} needs Scoop to install. Install Scoop from scoop.sh, then try again.</value>
+  </data>
+  <data name="Scoop_InstallingWithoutScoop" xml:space="preserve">
+    <value>Scoop is not installed, so CTRL+Z installs {0} {1} itself from {2}.</value>
+  </data>
+  <data name="Scoop_Downloading" xml:space="preserve">
+    <value>Downloading…</value>
+  </data>
+  <data name="Scoop_HashMismatch" xml:space="preserve">
+    <value>The download for {0} does not match the SHA-256 in its Scoop manifest, so it was not installed.</value>
+  </data>
+  <data name="Scoop_DownloadFailed" xml:space="preserve">
+    <value>The download failed: {0}</value>
+  </data>
+  <data name="Scoop_Installing" xml:space="preserve">
+    <value>Installing with Scoop…</value>
+  </data>
+  <data name="Scoop_Installed" xml:space="preserve">
+    <value>Installed with Scoop.</value>
+  </data>
+  <data name="Scoop_TimedOut" xml:space="preserve">
+    <value>Scoop took too long and was stopped.</value>
+  </data>
+  <data name="Scoop_Failed" xml:space="preserve">
+    <value>Scoop could not install it: {0}</value>
+  </data>
+  <data name="Chocolatey_BadId" xml:space="preserve">
+    <value>"{0}" is not a Chocolatey package id.</value>
+  </data>
+  <data name="Chocolatey_NotInstalled" xml:space="preserve">
+    <value>{0} comes from Chocolatey, which is not installed. Install Chocolatey from chocolatey.org, then try again.</value>
+  </data>
+  <data name="Chocolatey_Installing" xml:space="preserve">
+    <value>Installing with Chocolatey…</value>
+  </data>
+  <data name="Chocolatey_TimedOut" xml:space="preserve">
+    <value>Chocolatey took too long and was stopped.</value>
+  </data>
+  <data name="Chocolatey_AsksPermission" xml:space="preserve">
+    <value>Chocolatey needs administrator rights, so Windows asks for permission. Its output goes to Chocolatey's own log.</value>
+  </data>
+  <data name="Chocolatey_PermissionRefused" xml:space="preserve">
+    <value>Windows' permission prompt was declined, so Chocolatey did not run.</value>
+  </data>
+  <data name="Chocolatey_Installed" xml:space="preserve">
+    <value>Installed with Chocolatey.</value>
+  </data>
+  <data name="Chocolatey_Restart" xml:space="preserve">
+    <value>Installed with Chocolatey. Restart Windows to finish.</value>
+  </data>
+  <data name="Chocolatey_Failed" xml:space="preserve">
+    <value>Chocolatey could not install it (exit code {0}).</value>
+  </data>
+  <data name="InstallPlanner_Scoop" xml:space="preserve">
+    <value>Scoop {0}</value>
+  </data>
+  <data name="InstallPlanner_ScoopNote" xml:space="preserve">
+    <value>With Scoop installed, Scoop installs it for this user. Without Scoop, CTRL+Z installs it itself when it is one portable file with a SHA-256.</value>
+  </data>
+  <data name="InstallPlanner_ScoopBadId" xml:space="preserve">
+    <value>No Scoop app is recorded. Use main/name or extras/name.</value>
+  </data>
+  <data name="InstallPlanner_Chocolatey" xml:space="preserve">
+    <value>Chocolatey {0}</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyNote" xml:space="preserve">
+    <value>Needs Chocolatey. It runs with administrator rights, so Windows asks for permission.</value>
+  </data>
+  <data name="InstallPlanner_ChocolateyBadId" xml:space="preserve">
+    <value>No valid Chocolatey package id is recorded.</value>
+  </data>
+  <data name="DryRunRunner_ScoopReady" xml:space="preserve">
+    <value>Scoop has version {0}.</value>
+  </data>
+  <data name="DryRunRunner_ScoopWithout" xml:space="preserve">
+    <value>Version {0}. Scoop is not installed; CTRL+Z installs it itself and checks its SHA-256.</value>
+  </data>
+  <data name="DryRunRunner_ScoopNeeded" xml:space="preserve">
+    <value>Version {0}. This app needs Scoop, which is not installed.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyMissing" xml:space="preserve">
+    <value>The Chocolatey repository has no package {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyReady" xml:space="preserve">
+    <value>Chocolatey has version {0}.</value>
+  </data>
+  <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
+    <value>Version {0}. Chocolatey is not installed, so this app cannot be installed yet.</value>
   </data>
 </root>

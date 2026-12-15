@@ -24,13 +24,14 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="98" />
                         <ColumnDefinition Width="172" />
-                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="Auto" MinWidth="56" />
+                        <ColumnDefinition Width="104" />
                     </Grid.ColumnDefinitions>
 
                     <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"
                               AutomationProperties.Name="{l:Tr Scan_IncludeApp}" />
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <DockPanel Grid.Column="1" VerticalAlignment="Center">
                         <controls:AppIcon IconPath="{Binding IconPath}" PackageId="{Binding PackageId}" FallbackText="{Binding Name, Converter={StaticResource UserText}}" Size="30"
                                           VerticalAlignment="Center" />
                         <StackPanel Margin="10,0,8,0" VerticalAlignment="Center">
@@ -39,7 +40,7 @@
                             <TextBlock Text="{Binding Meta, Converter={StaticResource UserText}}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0"
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                    </StackPanel>
+                    </DockPanel>
 
                     <Border Grid.Column="2" Style="{StaticResource Border.Pill}" HorizontalAlignment="Left"
                             Padding="8,2" ToolTip="{Binding PackageLabel}">
@@ -88,6 +89,15 @@
                             CommandParameter="{Binding}"
                             Visibility="{Binding NeedsReview, Converter={StaticResource BoolToVisibility}}"
                             ToolTip="{l:Tr Scan_AssignAWingetPackageId}" />
+
+                    <Button Grid.Column="5" Content="{l:Tr Scan_Uninstall}" Style="{StaticResource Button.Link}" HorizontalAlignment="Right"
+                            Command="{Binding DataContext.UninstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}"
+                            IsEnabled="{Binding DataContext.CanUninstall, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            AutomationProperties.Name="{Binding UninstallName}"
+                            Visibility="{Binding ShowUninstall, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Grid.Column="5" Text="…" Style="{StaticResource Text.Secondary}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Margin="0,0,8,0" Visibility="{Binding IsUninstalling, Converter={StaticResource BoolToVisibility}}" />
                 </Grid>
             </Border>
         </DataTemplate>
@@ -133,7 +143,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <Button Command="{Binding ScanCommand}" Style="{StaticResource Button.Primary}" MinWidth="116"
+            <Button Command="{Binding ScanCommand}" Style="{StaticResource Button.Primary}" MinWidth="116" VerticalAlignment="Top"
                     Visibility="{Binding IsScanning, Converter={StaticResource InverseBoolToVisibility}}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{StaticResource Icon.Refresh}" FontFamily="{StaticResource Font.Icons}"
@@ -141,7 +151,7 @@
                     <TextBlock Text="{l:Tr Scan_ScanThisPC}" Style="{StaticResource Text.Button}" Foreground="{DynamicResource Brush.AccentText}" />
                 </StackPanel>
             </Button>
-            <Button Command="{Binding CancelScanCommand}" Style="{StaticResource Button.Secondary}" MinWidth="116"
+            <Button Command="{Binding CancelScanCommand}" Style="{StaticResource Button.Secondary}" MinWidth="116" VerticalAlignment="Top"
                     Content="{l:Tr Scan_CancelScan}" Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
 
             <!-- Wraps onto a second line when the labels do not fit (longer languages, narrow windows). -->
@@ -193,6 +203,36 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- an uninstall that is running, or how it ended -->
+            <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource Border.Inset}" Background="{DynamicResource Brush.AccentSoft}"
+                    BorderBrush="{DynamicResource Brush.Accent}" Padding="11,5" Margin="0,10,0,0" controls:Motion.FadeOnShow="True"
+                    Visibility="{Binding UninstallText, Converter={StaticResource StringToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{Binding StopText}" Style="{StaticResource Button.Link}" Margin="12,0,0,0"
+                            Command="{Binding StopWaitingCommand}"
+                            Visibility="{Binding IsUninstalling, Converter={StaticResource BoolToVisibility}}" />
+                    <Button DockPanel.Dock="Right" Content="{l:Tr Scan_UninstallDismiss}" Style="{StaticResource Button.Link}" Margin="12,0,0,0"
+                            Command="{Binding CloseUninstallTextCommand}"
+                            Visibility="{Binding IsUninstalling, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <TextBlock Text="{Binding UninstallText}" Style="{StaticResource Text.Body}" FontSize="12"
+                               TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                </DockPanel>
+            </Border>
+            <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Border.Inset}" Background="{DynamicResource Brush.WarningSoft}"
+                    BorderBrush="{DynamicResource Brush.Warning}" Padding="11,7" Margin="0,10,0,0"
+                    Visibility="{Binding HasNoSourceHint, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <TextBlock Text="{StaticResource Icon.Info}" FontFamily="{StaticResource Font.Icons}" FontSize="13"
+                               Foreground="{DynamicResource Brush.Warning}" Margin="0,0,8,0" VerticalAlignment="Top" />
+                    <TextBlock Text="{Binding NoSourceHint}" FontSize="11.5" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{Binding ScanStatus}" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding LastScanText}" Style="{StaticResource Text.Caption}" Margin="10,0,0,0"
@@ -233,7 +273,7 @@
                                HorizontalAlignment="Center" Margin="0,18,0,6" />
                     <TextBlock Text="{Binding ScanStatus}" Style="{StaticResource Text.Secondary}"
                                HorizontalAlignment="Center" TextAlignment="Center" />
-                    <ProgressBar Value="{Binding ScanProgress}" Maximum="1" Margin="0,22,0,0" Width="340" />
+                    <ProgressBar controls:Motion.Value="{Binding ScanProgress}" Maximum="1" Margin="0,22,0,0" Width="340" />
                     <Button Content="{l:Tr Scan_Cancel}" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Center"
                             Margin="0,14,0,0" Command="{Binding CancelScanCommand}" />
                 </StackPanel>
@@ -279,6 +319,7 @@
                                 <ColumnDefinition Width="98" />
                                 <ColumnDefinition Width="172" />
                                 <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="104" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="1" Text="{l:Tr Scan_PROGRAM}" Style="{StaticResource Text.NavSection}" Margin="16,0,0,0" />
                             <TextBlock Grid.Column="2" Text="{l:Tr Scan_SourceHeading}" Style="{StaticResource Text.NavSection}" Margin="0" />
@@ -327,20 +368,32 @@
         <Border Grid.Row="3" Style="{StaticResource Border.Inset}" Padding="12,9" Margin="0,12,0,0"
                 Visibility="{Binding HasScanned, Converter={StaticResource BoolToVisibility}}">
             <Grid>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Secondary}" />
-                    <Button Content="{l:Tr Scan_SelectAll}" Style="{StaticResource Button.Link}" Margin="14,0,0,0"
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <WrapPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Secondary}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <Button Content="{l:Tr Scan_SelectAll}" Style="{StaticResource Button.Link}" Margin="0,0,10,0"
                             Command="{Binding SelectAllVisibleCommand}"
                             ToolTip="{l:Tr Scan_SelectEveryAppVisibleUnder}" />
-                    <Button Content="{l:Tr Scan_SelectMatched}" Style="{StaticResource Button.Link}" Margin="10,0,0,0"
+                    <Button Content="{l:Tr Scan_SelectMatched}" Style="{StaticResource Button.Link}" Margin="0,0,10,0"
                             Command="{Binding SelectMatchedCommand}"
                             ToolTip="{l:Tr Scan_SelectMatchedAppsVisibleUnder}" />
-                    <Button Content="{l:Tr Scan_Clear}" Style="{StaticResource Button.Link}" Margin="10,0,0,0"
+                    <Button Content="{l:Tr Scan_Clear}" Style="{StaticResource Button.Link}" Margin="0,0,10,0"
                             Command="{Binding ClearSelectionCommand}" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{l:Tr Scan_BulkButton}" Style="{StaticResource Button.Link}" Margin="0,0,10,0"
+                            Command="{Binding UninstallSelectedCommand}" IsEnabled="{Binding CanUninstall}"
+                            Visibility="{Binding CanAddSelection, Converter={StaticResource BoolToVisibility}}" />
+                </WrapPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button Content="{l:Tr Scan_SaveAsProfile}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0"
-                            Command="{Binding SaveAsProfileCommand}" />
+                            Command="{Binding SaveAsProfileCommand}"
+                            Visibility="{Binding CanAddSelection, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="{l:Tr Scan_SaveAllAsProfile}" Style="{StaticResource Button.Primary}" Margin="0,0,8,0"
+                            Command="{Binding SaveAllAsProfileCommand}" IsEnabled="{Binding HasApps}"
+                            ToolTip="{l:Tr Scan_SaveAllTip}"
+                            Visibility="{Binding CanAddSelection, Converter={StaticResource InverseBoolToVisibility}}" />
                     <Button Content="{l:Tr Scan_AddToMyApps}" Style="{StaticResource Button.Primary}" MinWidth="122"
                             Command="{Binding AddSelectedCommand}" IsEnabled="{Binding CanAddSelection}" />
                 </StackPanel>

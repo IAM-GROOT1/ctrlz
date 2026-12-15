@@ -304,11 +304,22 @@ public sealed partial class AddAppViewModel : PageViewModelBase
         };
         if (dialog.ShowDialog() == true)
         {
-            var candidates = Directory.EnumerateFiles(dialog.FolderName, "*.*", SearchOption.TopDirectoryOnly)
-                .Where(f => new[] { ".exe", ".msi", ".msix", ".appx", ".zip" }
-                    .Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
-                .Take(2)
-                .ToArray();
+            string[] candidates;
+            try
+            {
+                candidates = Directory.EnumerateFiles(dialog.FolderName, "*.*", SearchOption.TopDirectoryOnly)
+                    .Where(f => new[] { ".exe", ".msi", ".msix", ".appx", ".zip" }
+                        .Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+                    .Take(2)
+                    .ToArray();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A protected folder, or a drive that went away.
+                ShowError(ex.Message);
+                return;
+            }
+
             if (candidates.Length == 1)
             {
                 LocalPath = candidates[0];
@@ -443,38 +454,56 @@ public sealed partial class AddAppViewModel : PageViewModelBase
         }
     }
 
-    [RelayCommand]
-    private async Task AddAsync()
+    /// <summary>Checks the form and builds the app from it; null (with the reason shown) when something is wrong.</summary>
+    private AppEntry? TryBuildEntry()
     {
         ClearError();
         if (string.IsNullOrWhiteSpace(Name))
         {
             ShowError(Loc.Get("AddApp_GiveTheAppAName"));
-            return;
+            return null;
         }
 
         var argsError = SilentInstallerCatalog.ValidateCustomArguments(SilentArgs);
         if (argsError is not null)
         {
             ShowError(argsError);
-            return;
+            return null;
         }
 
         if (!string.IsNullOrWhiteSpace(Hash) &&
             (Hash.Trim().Length != 64 || !Hash.Trim().All(Uri.IsHexDigit)))
         {
             ShowError(Loc.Get("AddApp_SHA256MustBe64"));
-            return;
+            return null;
         }
 
-        AppEntry entry;
         try
         {
-            entry = BuildEntry();
+            return BuildEntry();
         }
         catch (Exception ex)
         {
             ShowError(ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>Installs the app right away, without adding it to a profile. The form stays until it starts.</summary>
+    [RelayCommand]
+    private async Task InstallNowAsync()
+    {
+        if (TryBuildEntry() is { } entry)
+        {
+            await _main.InstallNowAsync("add", [entry], entry.Name, ClearForm);
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddAsync()
+    {
+        if (TryBuildEntry() is not { } entry)
+        {
             return;
         }
 
@@ -491,6 +520,24 @@ public sealed partial class AddAppViewModel : PageViewModelBase
             Loc.Get("AddApp_AppAdded"));
         ClearForm();
         await _main.NavigateToAsync("apps");
+    }
+
+    /// <summary>
+    /// Fills the form from a scanned app that has no install source, so the user only has to add
+    /// where to download it from. A GitHub link the app left selects the GitHub tab.
+    /// </summary>
+    public void Prefill(CtrlZ.Core.Models.ScannedApp app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        ClearForm();
+        Name = app.Name;
+        Publisher = app.Publisher ?? string.Empty;
+        SelectedCategory = Categories.FirstOrDefault(c => c.Category == app.Category) ?? SelectedCategory;
+        var repository = GitHubSourceFinder.RepoFromLinks(app.Links);
+        Mode = repository is null ? AddAppMode.Direct : AddAppMode.GitHub;
+        Repo = repository is null ? string.Empty : "github.com/" + repository;
+        Notes = app.Website is { } website ? Loc.Format("AddApp_WebsiteNote", website) : string.Empty;
+        StatusMessage = Loc.Format("AddApp_PrefilledFromScan", app.Name);
     }
 
     [RelayCommand]

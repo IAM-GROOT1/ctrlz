@@ -26,7 +26,7 @@ public class ScanLabelTests
         var matched = new ScannedApp { Name = "7-Zip", Source = AppSource.Winget, MatchedWingetId = "7zip.7zip" };
         var store = new ScannedApp { Name = "Calculator", Source = AppSource.MicrosoftStore, IsStoreApp = true };
 
-        Assert.Equal("Not matched", unmatched.SourceLabel);
+        Assert.Equal("No source", unmatched.SourceLabel);
         Assert.Equal("winget", matched.SourceLabel);
         Assert.Equal("Store", store.SourceLabel);
     }

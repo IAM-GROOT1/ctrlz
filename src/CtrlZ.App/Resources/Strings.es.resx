@@ -145,7 +145,7 @@
     <value>Las contraseñas y las cookies se excluyen de las copias de seguridad de los navegadores. Las descargas de instaladores se verifican cuando hay un hash disponible.</value>
   </data>
   <data name="AddApp_TheAppIsSavedIn" xml:space="preserve">
-    <value>La aplicación solo se guarda en el perfil. Los instaladores no se descargan hasta el momento de instalar.</value>
+    <value>Instálela ahora o añádala a Mis aplicaciones para instalarla más tarde.</value>
   </data>
   <data name="AddApp_Clear" xml:space="preserve">
     <value>Borrar</value>
@@ -468,9 +468,6 @@
   <data name="Catalog_Clear" xml:space="preserve">
     <value>Borrar</value>
   </data>
-  <data name="Catalog_AddSelected" xml:space="preserve">
-    <value>Añadir selección</value>
-  </data>
   <data name="CommandReview_ReviewCommands" xml:space="preserve">
     <value>Revisar comandos</value>
   </data>
@@ -565,7 +562,7 @@
     <value>Todavía no hay nada en cola</value>
   </data>
   <data name="Install_AddAppsToAProfile" xml:space="preserve">
-    <value>Primero añada aplicaciones a un perfil. La cola de instalación se crea a partir de las aplicaciones activadas de ese perfil.</value>
+    <value>Marque aplicaciones en el catálogo y pulse Instalar ahora. No hace falta un perfil. Las aplicaciones guardadas en Mis aplicaciones también aparecen aquí.</value>
   </data>
   <data name="Install_OpenMyApps" xml:space="preserve">
     <value>Abrir Mis aplicaciones</value>
@@ -717,15 +714,6 @@
   <data name="Preview_InstallNow" xml:space="preserve">
     <value>Instalar ahora</value>
   </data>
-  <data name="Readiness_Handled" xml:space="preserve">
-    <value>Resuelto</value>
-  </data>
-  <data name="Readiness_Ignore" xml:space="preserve">
-    <value>Omitir</value>
-  </data>
-  <data name="Readiness_UnIgnore" xml:space="preserve">
-    <value>Dejar de omitir</value>
-  </data>
   <data name="Readiness_ReviewDriftInMyApps" xml:space="preserve">
     <value>Revisar diferencias en Mis aplicaciones</value>
   </data>
@@ -735,26 +723,17 @@
   <data name="Readiness_Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="Readiness_ShowHandledAndIgnored" xml:space="preserve">
-    <value>Mostrar resueltos y omitidos</value>
-  </data>
-  <data name="Readiness_NothingHereIsUploadedAnd" xml:space="preserve">
-    <value>Aquí no se sube nada y no se cambia ningún archivo.</value>
-  </data>
-  <data name="Readiness_NothingToShowRunA" xml:space="preserve">
-    <value>No hay nada que mostrar. Ejecute una comprobación o active «Mostrar resueltos y omitidos» para ver los elementos que ya trató.</value>
-  </data>
   <data name="Readiness_WhatThisDoesNotCover" xml:space="preserve">
-    <value>Lo que esto no cubre: CTRL+Z no puede ver archivos dentro de aplicaciones de copia de seguridad protegidas con contraseña, archivos solo en la nube que no están descargados ni datos guardados solo en una cuenta en línea. Además, esta página no hace ninguna copia de seguridad por sí misma: use la página Navegadores y sus propias copias externas para ello.</value>
+    <value>No incluye: archivos dentro de aplicaciones de copia protegidas con contraseña, archivos en la nube sin descargar, datos guardados solo en una cuenta en línea ni carpetas que haya creado fuera de las indicadas.</value>
   </data>
   <data name="Scan_IncludeApp" xml:space="preserve">
     <value>Incluir aplicación</value>
   </data>
   <data name="Scan_Fix" xml:space="preserve">
-    <value>Corregir</value>
+    <value>Buscar origen</value>
   </data>
   <data name="Scan_AssignAWingetPackageId" xml:space="preserve">
-    <value>Asignar manualmente un id. de paquete de winget</value>
+    <value>Elija desde dónde instalarla: winget, GitHub, su sitio web o a mano</value>
   </data>
   <data name="Scan_ScanThisPC" xml:space="preserve">
     <value>Analizar este equipo</value>
@@ -778,16 +757,16 @@
     <value>Filtrar por estado de coincidencia</value>
   </data>
   <data name="Scan_ShowAllAppsOnlyMatched" xml:space="preserve">
-    <value>Mostrar todas las aplicaciones, solo las que coinciden o solo las que no</value>
+    <value>Mostrar todas las aplicaciones, solo las que tienen origen de instalación o solo las que no</value>
   </data>
   <data name="Scan_Total" xml:space="preserve">
     <value> en total</value>
   </data>
   <data name="Scan_Matched" xml:space="preserve">
-    <value> con coincidencia</value>
+    <value> con origen</value>
   </data>
   <data name="Scan_Unmatched" xml:space="preserve">
-    <value> sin coincidencia</value>
+    <value> sin origen</value>
   </data>
   <data name="Scan_ReadingInstalledPrograms" xml:space="preserve">
     <value>Leyendo los programas instalados</value>
@@ -811,7 +790,7 @@
     <value>ORIGEN</value>
   </data>
   <data name="Scan_WINGETMATCH" xml:space="preserve">
-    <value>COINCIDENCIA EN WINGET</value>
+    <value>ORIGEN DE INSTALACIÓN</value>
   </data>
   <data name="Scan_NoProgramsMatchTheseFilters" xml:space="preserve">
     <value>Ningún programa coincide con estos filtros.</value>
@@ -823,10 +802,10 @@
     <value>Seleccionar todas las aplicaciones visibles con el filtro de coincidencia actual</value>
   </data>
   <data name="Scan_SelectMatched" xml:space="preserve">
-    <value>Seleccionar las que coinciden</value>
+    <value>Seleccionar con origen</value>
   </data>
   <data name="Scan_SelectMatchedAppsVisibleUnder" xml:space="preserve">
-    <value>Seleccionar las aplicaciones con coincidencia visibles con los filtros actuales</value>
+    <value>Seleccionar las aplicaciones con origen de instalación visibles con los filtros actuales</value>
   </data>
   <data name="Scan_Clear" xml:space="preserve">
     <value>Borrar</value>
@@ -1041,14 +1020,8 @@
   <data name="Welcome_StartWithAScan" xml:space="preserve">
     <value>Empezar con un análisis</value>
   </data>
-  <data name="WingetMatch_MatchToWinget" xml:space="preserve">
-    <value>Asociar con winget</value>
-  </data>
   <data name="WingetMatch_Close" xml:space="preserve">
     <value>Cerrar</value>
-  </data>
-  <data name="WingetMatch_FindTheWingetPackageFor" xml:space="preserve">
-    <value>Busque el paquete de winget de esta aplicación instalada.</value>
   </data>
   <data name="WingetMatch_SearchWinget" xml:space="preserve">
     <value>Buscar en winget</value>
@@ -1064,9 +1037,6 @@
   </data>
   <data name="WingetMatch_Cancel" xml:space="preserve">
     <value>Cancelar</value>
-  </data>
-  <data name="WingetMatch_UseThisId" xml:space="preserve">
-    <value>Usar este id.</value>
   </data>
   <data name="Browsers_BackUpName" xml:space="preserve">
     <value>Hacer copia de seguridad de {0}</value>
@@ -1765,7 +1735,7 @@ Se guardó una copia de seguridad previa en:
     <value>No cargado</value>
   </data>
   <data name="Catalog_PickAppsFromTheCatalog" xml:space="preserve">
-    <value>Elija aplicaciones del catálogo y añádalas a su perfil.</value>
+    <value>Marque las aplicaciones que quiera y pulse Instalar ahora.</value>
   </data>
   <data name="Catalog_NothingSelected" xml:space="preserve">
     <value>Nada seleccionado</value>
@@ -2359,32 +2329,17 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
   <data name="ReadinessRow_LooksFine" xml:space="preserve">
     <value>Parece correcto</value>
   </data>
-  <data name="Readiness_ReadyToWipe" xml:space="preserve">
-    <value>¿Listo para borrar?</value>
-  </data>
   <data name="Readiness_WhatACleanInstallWould" xml:space="preserve">
-    <value>Lo que eliminaría una instalación limpia. Se ejecuta en local: sin red y sin telemetría.</value>
+    <value>Conserve sus archivos antes de reinstalar Windows y recupérelos después. Todo se queda en sus propias unidades.</value>
   </data>
   <data name="Readiness_RunACheckToSee" xml:space="preserve">
     <value>Ejecute una comprobación para ver qué se perdería.</value>
-  </data>
-  <data name="Readiness_NotCheckedYet" xml:space="preserve">
-    <value>Todavía sin comprobar</value>
-  </data>
-  <data name="Readiness_FineToCheckNeedingAction" xml:space="preserve">
-    <value>{0} correctos · {1} por comprobar · {2} requieren acción</value>
-  </data>
-  <data name="Readiness_HandledOrIgnored" xml:space="preserve">
-    <value> · {0} resueltos u omitidos</value>
   </data>
   <data name="Readiness_Scanning" xml:space="preserve">
     <value>Analizando…</value>
   </data>
   <data name="Readiness_Scanning2" xml:space="preserve">
     <value>Analizando {0} ({1}/{2})…</value>
-  </data>
-  <data name="Readiness_CheckComplete" xml:space="preserve">
-    <value>Comprobación completada.</value>
   </data>
   <data name="Readiness_CheckCancelled" xml:space="preserve">
     <value>Comprobación cancelada.</value>
@@ -2396,18 +2351,6 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>No se pudo terminar la comprobación.
 
 </value>
-  </data>
-  <data name="Readiness_ReadyToWipe2" xml:space="preserve">
-    <value>Listo para borrar</value>
-  </data>
-  <data name="Readiness_EverythingOnTheListIs" xml:space="preserve">
-    <value>Todo lo de la lista está resuelto u omitido. Antes, copie a un medio externo lo que todavía necesite.</value>
-  </data>
-  <data name="Readiness_ReadyToWipeAllItems" xml:space="preserve">
-    <value>Listo para borrar: los {0} elementos parecen correctos</value>
-  </data>
-  <data name="Readiness_ItemsYouMarkHandledOr" xml:space="preserve">
-    <value>Los elementos que marque como resueltos u omita desaparecen de esta lista y se recuerdan en este equipo.</value>
   </data>
   <data name="Readiness_Desktop" xml:space="preserve">
     <value>Escritorio</value>
@@ -2424,9 +2367,6 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
   <data name="Readiness_Music" xml:space="preserve">
     <value>Música</value>
   </data>
-  <data name="Readiness_Drive" xml:space="preserve">
-    <value>Unidad {0}</value>
-  </data>
   <data name="ScanItem_WingetExact" xml:space="preserve">
     <value>winget · exacta</value>
   </data>
@@ -2440,7 +2380,7 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>winget · manual</value>
   </data>
   <data name="ScanItem_Unmatched" xml:space="preserve">
-    <value>Sin coincidencia</value>
+    <value>Sin origen</value>
   </data>
   <data name="ScanItem_Other" xml:space="preserve">
     <value>Otros</value>
@@ -2452,7 +2392,7 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>Analizar este equipo</value>
   </data>
   <data name="Scan_FindInstalledProgramsAndMatch" xml:space="preserve">
-    <value>Encuentre los programas instalados y asócielos con winget para poder reconstruir esta configuración más adelante.</value>
+    <value>Encuentre los programas instalados, asócielos con winget para reconstruir esta configuración más adelante o desinstale lo que no necesite.</value>
   </data>
   <data name="Scan_AllCategories" xml:space="preserve">
     <value>Todas las categorías</value>
@@ -2461,10 +2401,10 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>Todas las aplicaciones</value>
   </data>
   <data name="Scan_Matched2" xml:space="preserve">
-    <value>Con coincidencia</value>
+    <value>Con origen</value>
   </data>
   <data name="Scan_Unmatched2" xml:space="preserve">
-    <value>Sin coincidencia</value>
+    <value>Sin origen</value>
   </data>
   <data name="Scan_ReadyScanToFindInstalled" xml:space="preserve">
     <value>Listo. Analice para encontrar los programas instalados.</value>
@@ -2479,7 +2419,7 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>Analizado a las {0:HH:mm}</value>
   </data>
   <data name="Scan_FoundProgramsMatchedUnmatched" xml:space="preserve">
-    <value>Se encontraron {0} programas · {1} con coincidencia · {2} sin coincidencia</value>
+    <value>Se encontraron {0} programas · {1} con origen · {2} sin origen</value>
   </data>
   <data name="Scan_ScanCancelled" xml:space="preserve">
     <value>Análisis cancelado.</value>
@@ -2496,10 +2436,10 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value>Primero marque las aplicaciones que quiere añadir.</value>
   </data>
   <data name="Scan_UseFixOnThoseRows" xml:space="preserve">
-    <value>Use Corregir en esas filas, o desmárquelas, y después añada el resto.</value>
+    <value>Use Buscar origen en esas filas, o desmárquelas, y después añada el resto.</value>
   </data>
   <data name="Scan_UnmatchedApps" xml:space="preserve">
-    <value>Aplicaciones sin coincidencia</value>
+    <value>Aplicaciones sin origen</value>
   </data>
   <data name="Scan_NoNewAppsAddedAlready" xml:space="preserve">
     <value>No se añadieron aplicaciones nuevas ({0} ya estaban en el perfil).</value>
@@ -2508,7 +2448,7 @@ Sin coincidencia ({0}); añádalas a mano si las necesita:
     <value> · {0} ya estaban.</value>
   </data>
   <data name="Scan_TickAtLeastOneMatched" xml:space="preserve">
-    <value>Marque al menos una aplicación con coincidencia antes de guardar un perfil.</value>
+    <value>Marque al menos una aplicación con origen antes de guardar un perfil.</value>
   </data>
   <data name="Scan_SaveProfile" xml:space="preserve">
     <value>Guardar perfil</value>
@@ -2938,20 +2878,14 @@ Guárdelo solo si lo escribió usted y entiende exactamente lo que hace.</value>
   <data name="Preview_AppsInRun_Other" xml:space="preserve">
     <value>{0} aplicaciones en esta ejecución · </value>
   </data>
-  <data name="Readiness_NeedAttention_One" xml:space="preserve">
-    <value>{0} elemento requiere su atención</value>
-  </data>
-  <data name="Readiness_NeedAttention_Other" xml:space="preserve">
-    <value>{0} elementos requieren su atención</value>
-  </data>
   <data name="Readiness_Downloads" xml:space="preserve">
     <value>Descargas</value>
   </data>
   <data name="Scan_SelectedNoMatch_One" xml:space="preserve">
-    <value>{0} aplicación seleccionada no tiene coincidencia en winget. </value>
+    <value>{0} aplicación seleccionada no tiene origen de instalación. </value>
   </data>
   <data name="Scan_SelectedNoMatch_Other" xml:space="preserve">
-    <value>{0} aplicaciones seleccionadas no tienen coincidencia en winget. </value>
+    <value>{0} aplicaciones seleccionadas no tienen origen de instalación. </value>
   </data>
   <data name="Scan_AddedApps_One" xml:space="preserve">
     <value>Se añadió {0} aplicación a {1}</value>
@@ -2979,9 +2913,6 @@ Guárdelo solo si lo escribió usted y entiende exactamente lo que hace.</value>
   </data>
   <data name="App_UpdateRolledBack" xml:space="preserve">
     <value>La versión nueva no terminó de iniciarse la última vez, así que CTRL+Z volvió a la versión anterior.</value>
-  </data>
-  <data name="Readiness_NoScanSummary" xml:space="preserve">
-    <value>Una comprobación mide sus carpetas y busca material del que CTRL+Z no puede hacer copia de seguridad. Nunca cambia un archivo.</value>
   </data>
   <data name="MyApps_ImportListHint" xml:space="preserve">
     <value>
@@ -3108,7 +3039,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Conserve sus archivos</value>
   </data>
   <data name="Readiness_KeepIntro" xml:space="preserve">
-    <value>Copie estas carpetas a una unidad USB u otro disco antes de reinstalar Windows. No se cambia ni se elimina nada en este equipo. Después de reinstalar, use Restaurar.</value>
+    <value>Al reinstalar Windows se borran estas carpetas. Copiar no cambia ni elimina nada en este equipo.</value>
   </data>
   <data name="Readiness_KeepNothingTicked" xml:space="preserve">
     <value>Marque al menos una carpeta para copiar.</value>
@@ -3128,20 +3059,14 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Readiness_KeepNotEnoughSpace" xml:space="preserve">
     <value>La copia necesita {0}, pero esa unidad solo tiene {1} libres. Libere espacio o elija otra unidad.</value>
   </data>
-  <data name="Readiness_KeepConfirm" xml:space="preserve">
-    <value>¿Copiar {0} ({1}) en una carpeta nueva en {2}? No se cambia ni se elimina nada en este equipo. Los archivos que solo están en OneDrive u otra nube se omiten, porque ya están a salvo allí.</value>
-  </data>
   <data name="Readiness_KeepCopy" xml:space="preserve">
     <value>Copiar</value>
   </data>
   <data name="Readiness_KeepCopying" xml:space="preserve">
-    <value>Copiando {0}: {1} archivos, {2}</value>
-  </data>
-  <data name="Readiness_KeepCancelled" xml:space="preserve">
-    <value>Copia cancelada.</value>
+    <value>Copiando {0}…</value>
   </data>
   <data name="Readiness_KeepFailed" xml:space="preserve">
-    <value>No se pudo terminar la copia: </value>
+    <value>La copia se interrumpió. No todo está copiado.</value>
   </data>
   <data name="Readiness_KeepPickCopy" xml:space="preserve">
     <value>Elija la copia de carpetas de CTRL+Z que desea restaurar</value>
@@ -3159,7 +3084,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Restaurar</value>
   </data>
   <data name="Readiness_KeepPuttingBack" xml:space="preserve">
-    <value>Restaurando {0}: {1} archivos, {2}</value>
+    <value>Restaurando {0}…</value>
   </data>
   <data name="Readiness_KeepStopped" xml:space="preserve">
     <value>Detenido. Se conservan los archivos copiados hasta ahora.</value>
@@ -3168,10 +3093,10 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Se copiaron {0} archivos ({1}) en {2}.</value>
   </data>
   <data name="Readiness_KeepPutBackDone" xml:space="preserve">
-    <value>Se restauraron {0} archivos ({1}) desde {2}.</value>
+    <value>Se devolvieron {0} archivos ({1}).</value>
   </data>
   <data name="Readiness_KeepSkipped" xml:space="preserve">
-    <value>Se omitieron {0} archivos que no se pudieron leer.</value>
+    <value>Archivos que no se pudieron copiar: {0}. Cierre los programas que los usan y vuelva a copiar.</value>
   </data>
   <data name="Readiness_KeepAlreadyThere" xml:space="preserve">
     <value>{0} archivos ya estaban en este equipo y se conservaron tal cual.</value>
@@ -3179,16 +3104,558 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Readiness_KeepOnlineOnly" xml:space="preserve">
     <value>Se omitieron {0} archivos que solo están en la nube; siguen en la nube.</value>
   </data>
-  <data name="Readiness_KeepCopyTo" xml:space="preserve">
-    <value>Copiar en…</value>
-  </data>
-  <data name="Readiness_KeepCopyToTip" xml:space="preserve">
-    <value>Copie las carpetas marcadas a una unidad USB u otro disco</value>
-  </data>
   <data name="Readiness_KeepPutBackFrom" xml:space="preserve">
-    <value>Restaurar…</value>
+    <value>¿Ya reinstaló Windows? Recupere sus archivos…</value>
   </data>
   <data name="Readiness_KeepPutBackTip" xml:space="preserve">
     <value>Después de reinstalar Windows: copie una copia de carpetas de CTRL+Z de vuelta a este equipo</value>
+  </data>
+  <data name="Catalog_Install" xml:space="preserve">
+    <value>Instalar</value>
+  </data>
+  <data name="Catalog_InstallNameNow" xml:space="preserve">
+    <value>Instalar {0} ahora</value>
+  </data>
+  <data name="Catalog_InstallNowTooltip" xml:space="preserve">
+    <value>Instalarlo ahora, sin añadirlo a un perfil</value>
+  </data>
+  <data name="Catalog_InstallSelectedNow" xml:space="preserve">
+    <value>Instalar ahora</value>
+  </data>
+  <data name="Catalog_InstallNowSessionName" xml:space="preserve">
+    <value>Instalado desde el catálogo</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedTitle" xml:space="preserve">
+    <value>¿Reemplazar la instalación sin terminar?</value>
+  </data>
+  <data name="Install_ReplaceUnfinishedMessage" xml:space="preserve">
+    <value>Una instalación anterior no ha terminado. ¿Instalar estas aplicaciones ahora en su lugar? La lista sin terminar se reemplaza, y las aplicaciones que no estén guardadas en un perfil se olvidan.</value>
+  </data>
+  <data name="Install_InstallNow" xml:space="preserve">
+    <value>Instalar ahora</value>
+  </data>
+  <data name="ScanItem_GitHubProject" xml:space="preserve">
+    <value>Proyecto de GitHub</value>
+  </data>
+  <data name="ScanItem_GitHubChosen" xml:space="preserve">
+    <value>Elegido por usted: github.com/{0}</value>
+  </data>
+  <data name="Scan_NoSourceHint" xml:space="preserve">
+    <value>Aplicaciones sin origen de instalación: {0}. Use Buscar origen en cada fila para buscar en winget o GitHub, abrir el sitio web de la aplicación o añadirla a mano.</value>
+  </data>
+  <data name="SourceFinder_Title" xml:space="preserve">
+    <value>Buscar origen</value>
+  </data>
+  <data name="SourceFinder_WhereFrom" xml:space="preserve">
+    <value>¿Desde dónde debe CTRL+Z instalar esta aplicación?</value>
+  </data>
+  <data name="SourceFinder_SearchingGitHub" xml:space="preserve">
+    <value>Buscando en GitHub…</value>
+  </data>
+  <data name="SourceFinder_GitHubResults" xml:space="preserve">
+    <value>Proyectos de GitHub encontrados: {0}. Elija el que corresponde a esta aplicación.</value>
+  </data>
+  <data name="SourceFinder_NoGitHubResults" xml:space="preserve">
+    <value>No hay proyectos de GitHub con ese nombre. Pruebe un nombre más corto o pegue github.com/owner/project abajo.</value>
+  </data>
+  <data name="SourceFinder_GitHubLimit" xml:space="preserve">
+    <value>Se alcanzó el límite de búsqueda de GitHub. Espere un minuto e inténtelo de nuevo.</value>
+  </data>
+  <data name="SourceFinder_WingetMissing" xml:space="preserve">
+    <value>winget no está disponible en este PC. Busque en GitHub o añada la aplicación a mano.</value>
+  </data>
+  <data name="SourceFinder_GitHubProject" xml:space="preserve">
+    <value>Proyecto de GitHub</value>
+  </data>
+  <data name="SourceFinder_EnterGitHubProject" xml:space="preserve">
+    <value>Elija un resultado o pegue github.com/owner/project.</value>
+  </data>
+  <data name="SourceFinder_CheckingRelease" xml:space="preserve">
+    <value>Comprobando la última versión del proyecto…</value>
+  </data>
+  <data name="SourceFinder_NoWindowsDownload" xml:space="preserve">
+    <value>La última versión de este proyecto no tiene descarga para Windows, así que CTRL+Z no puede instalarla desde ahí.</value>
+  </data>
+  <data name="SourceFinder_NoReleases" xml:space="preserve">
+    <value>No se pudieron leer las versiones de este proyecto: {0}</value>
+  </data>
+  <data name="SourceFinder_UseThis" xml:space="preserve">
+    <value>Usar este origen</value>
+  </data>
+  <data name="SourceFinder_OpenWebsite" xml:space="preserve">
+    <value>Abrir sitio web</value>
+  </data>
+  <data name="SourceFinder_OpenWebsiteTip" xml:space="preserve">
+    <value>Abrir la página de la aplicación para encontrar su descarga</value>
+  </data>
+  <data name="SourceFinder_AddByHand" xml:space="preserve">
+    <value>Añadir a mano…</value>
+  </data>
+  <data name="SourceFinder_AddByHandTip" xml:space="preserve">
+    <value>Abrir Añadir aplicación con los datos de esta aplicación: un enlace de descarga, un proyecto de GitHub o un archivo de este PC</value>
+  </data>
+  <data name="AddApp_PrefilledFromScan" xml:space="preserve">
+    <value>Indique desde dónde descargar {0} y después añádala.</value>
+  </data>
+  <data name="AddApp_WebsiteNote" xml:space="preserve">
+    <value>Sitio web: {0}</value>
+  </data>
+  <data name="SourceFinder_TabWinget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="SourceFinder_TabGitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="Catalog_AddToMyAppsTooltip" xml:space="preserve">
+    <value>Guardarlas en su perfil para instalarlas más tarde o en otro equipo</value>
+  </data>
+  <data name="Welcome_JUSTWANTSOMEAPPS" xml:space="preserve">
+    <value>¿SOLO QUIERE ALGUNAS APLICACIONES?</value>
+  </data>
+  <data name="Welcome_TickAppsInTheCatalog" xml:space="preserve">
+    <value>Márquelas en el catálogo y pulse Instalar ahora. No hace falta un perfil.</value>
+  </data>
+  <data name="Welcome_PickApps" xml:space="preserve">
+    <value>Solo instalar aplicaciones</value>
+  </data>
+  <data name="Main_CloseWhileBusyTitle" xml:space="preserve">
+    <value>¿Cerrar CTRL+Z?</value>
+  </data>
+  <data name="Main_CloseWhileBusyMessage" xml:space="preserve">
+    <value>CTRL+Z sigue trabajando: {0}. Si lo cierra ahora, el trabajo se detiene a medias.</value>
+  </data>
+  <data name="Main_CloseAnyway" xml:space="preserve">
+    <value>Cerrar de todos modos</value>
+  </data>
+  <data name="Main_KeepOpen" xml:space="preserve">
+    <value>Mantener abierto</value>
+  </data>
+  <data name="Main_ChangesNotSaved" xml:space="preserve">
+    <value>No se pudo guardar el último cambio en el disco. La lista sigue abierta aquí: inténtelo de nuevo o expórtela. Motivo: {0}</value>
+  </data>
+  <data name="Browsers_Measuring" xml:space="preserve">
+    <value>Calculando el tamaño…</value>
+  </data>
+  <data name="Scan_SaveAllAsProfile" xml:space="preserve">
+    <value>Guardar todo como perfil…</value>
+  </data>
+  <data name="Scan_SaveAllTip" xml:space="preserve">
+    <value>Guarda todas las aplicaciones con origen de instalación, sin marcar nada</value>
+  </data>
+  <data name="Scan_NothingToSaveYet" xml:space="preserve">
+    <value>Ninguna aplicación de este análisis tiene todavía un origen de instalación. Usa Buscar origen en las que quieras conservar.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_One" xml:space="preserve">
+    <value>Guarda la {0} aplicación con origen de instalación.</value>
+  </data>
+  <data name="Scan_SaveAllKeeps_Other" xml:space="preserve">
+    <value>Guarda las {0} aplicaciones con origen de instalación.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_One" xml:space="preserve">
+    <value>Se omite {0} aplicación sin origen.</value>
+  </data>
+  <data name="Scan_SaveAllLeavesOut_Other" xml:space="preserve">
+    <value>Se omiten {0} aplicaciones sin origen.</value>
+  </data>
+  <data name="Main_SupportCtrlZ" xml:space="preserve">
+    <value>Apoyar CTRL+Z</value>
+  </data>
+  <data name="Main_SupportOpensKofi" xml:space="preserve">
+    <value>Abre ko-fi.com en el navegador</value>
+  </data>
+  <data name="Settings_FreeBuyMeACoffee" xml:space="preserve">
+    <value>CTRL+Z es gratuito y de código abierto. Si le ha ahorrado tiempo, puede invitarme a un café.</value>
+  </data>
+  <data name="Settings_CouldNotOpenTheSupport" xml:space="preserve">
+    <value>No se pudo abrir la página de apoyo.
+
+</value>
+  </data>
+  <data name="Settings_SUPPORT" xml:space="preserve">
+    <value>APOYAR CTRL+Z</value>
+  </data>
+  <data name="Settings_SupportOnKofi" xml:space="preserve">
+    <value>Apoyar en Ko-fi</value>
+  </data>
+  <data name="Readiness_LoadingTitle" xml:space="preserve">
+    <value>Revisando sus carpetas</value>
+  </data>
+  <data name="Readiness_KeepUnderAMinute" xml:space="preserve">
+    <value>queda menos de un minuto</value>
+  </data>
+  <data name="Readiness_KeepMinutesLeft" xml:space="preserve">
+    <value>quedan unos {0} min</value>
+  </data>
+  <data name="Readiness_KeepHoursLeft" xml:space="preserve">
+    <value>quedan unas {0} h</value>
+  </data>
+  <data name="Readiness_StepChoose" xml:space="preserve">
+    <value>Elegir</value>
+  </data>
+  <data name="Readiness_StepWhere" xml:space="preserve">
+    <value>Destino</value>
+  </data>
+  <data name="Readiness_StepCopy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="Readiness_KeepWhat" xml:space="preserve">
+    <value>¿Qué desea conservar?</value>
+  </data>
+  <data name="Readiness_KeepNext" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="Readiness_KeepGoBack" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="Readiness_KeepFolders_One" xml:space="preserve">
+    <value>{0} carpeta marcada</value>
+  </data>
+  <data name="Readiness_KeepFolders_Other" xml:space="preserve">
+    <value>{0} carpetas marcadas</value>
+  </data>
+  <data name="Readiness_KeepCopied" xml:space="preserve">
+    <value>Copiada, sin cambios desde entonces</value>
+  </data>
+  <data name="Readiness_KeepChanged" xml:space="preserve">
+    <value>Cambió desde su copia</value>
+  </data>
+  <data name="Readiness_KeepNotErased" xml:space="preserve">
+    <value>En {0}, no se borra con Windows</value>
+  </data>
+  <data name="Readiness_KeepWhere" xml:space="preserve">
+    <value>¿Dónde quiere guardar la copia?</value>
+  </data>
+  <data name="Readiness_KeepWhereHint" xml:space="preserve">
+    <value>La unidad de Windows no aparece porque se borra. Los archivos que solo están en OneDrive u otra nube no se copian; allí están a salvo.</value>
+  </data>
+  <data name="Readiness_KeepPlugIn" xml:space="preserve">
+    <value>No se encontró otra unidad. Conecte una unidad USB; aparecerá aquí sola.</value>
+  </data>
+  <data name="Readiness_KeepUsbDrive" xml:space="preserve">
+    <value>Unidad USB</value>
+  </data>
+  <data name="Readiness_KeepOtherDrive" xml:space="preserve">
+    <value>Disco</value>
+  </data>
+  <data name="Readiness_KeepFree" xml:space="preserve">
+    <value>{0} libres de {1}</value>
+  </data>
+  <data name="Readiness_KeepOtherPlace" xml:space="preserve">
+    <value>Elegir otra carpeta o una unidad de red…</value>
+  </data>
+  <data name="Readiness_KeepNoPlace" xml:space="preserve">
+    <value>Elija primero dónde guardar la copia.</value>
+  </data>
+  <data name="Readiness_KeepPlaceGone" xml:space="preserve">
+    <value>Esa unidad o carpeta ya no está disponible. Vuelva a conectarla o elija otra.</value>
+  </data>
+  <data name="Readiness_KeepCopySize" xml:space="preserve">
+    <value>Copiar {0}</value>
+  </data>
+  <data name="Readiness_KeepPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Readiness_KeepAmount" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Readiness_KeepFilesDone" xml:space="preserve">
+    <value>Archivos: {0}</value>
+  </data>
+  <data name="Readiness_KeepStop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="Readiness_KeepOpenCopy" xml:space="preserve">
+    <value>Abrir la copia</value>
+  </data>
+  <data name="Readiness_KeepStartOver" xml:space="preserve">
+    <value>Volver a sus carpetas</value>
+  </data>
+  <data name="Readiness_KeepSafeTitle" xml:space="preserve">
+    <value>Sus carpetas están copiadas</value>
+  </data>
+  <data name="Readiness_KeepBackTitle" xml:space="preserve">
+    <value>Sus archivos están de vuelta</value>
+  </data>
+  <data name="Readiness_KeepSomeLeft" xml:space="preserve">
+    <value>Algunos archivos no se copiaron</value>
+  </data>
+  <data name="Readiness_KeepCopyingActivity" xml:space="preserve">
+    <value>Copiando carpetas</value>
+  </data>
+  <data name="Readiness_KeepPuttingBackActivity" xml:space="preserve">
+    <value>Recuperando archivos</value>
+  </data>
+  <data name="Readiness_OthersTitle" xml:space="preserve">
+    <value>También se borra, pero no es una carpeta</value>
+  </data>
+  <data name="Readiness_OthersHint" xml:space="preserve">
+    <value>Haga clic en una línea para ver qué hacer. Las demás unidades no se borran a menos que las formatee.</value>
+  </data>
+  <data name="Readiness_OpenBrowsers" xml:space="preserve">
+    <value>Hacer copia en la página Navegadores</value>
+  </data>
+  <data name="Scan_Uninstall" xml:space="preserve">
+    <value>Desinstalar</value>
+  </data>
+  <data name="Scan_UninstallName" xml:space="preserve">
+    <value>Desinstalar {0}</value>
+  </data>
+  <data name="Scan_UninstallTitle" xml:space="preserve">
+    <value>¿Desinstalar {0}?</value>
+  </data>
+  <data name="Scan_UninstallConfirm" xml:space="preserve">
+    <value>Esto abre el desinstalador propio de {0} en su propia ventana. Puede hacerle preguntas. CTRL+Z no puede deshacerlo, pero sus perfiles guardados no cambian, así que puede volver a instalar la aplicación desde allí.</value>
+  </data>
+  <data name="Scan_UninstallConfirmStore" xml:space="preserve">
+    <value>Windows quita {0} y elimina todo lo que la aplicación ha guardado en este PC: configuración, inicios de sesión y los archivos que conserve dentro. CTRL+Z no puede deshacerlo. Puede volver a instalar la aplicación desde Microsoft Store, pero no recuperar esos datos.</value>
+  </data>
+  <data name="Scan_UninstallStarts" xml:space="preserve">
+    <value>Inicia: {0}</value>
+  </data>
+  <data name="Scan_UninstallNoProgram" xml:space="preserve">
+    <value>Falta el desinstalador de esta aplicación, por lo que CTRL+Z no puede quitarla. Quizás la Configuración de Windows sí pueda.</value>
+  </data>
+  <data name="Scan_UninstallOpenSettings" xml:space="preserve">
+    <value>Abrir Configuración de Windows</value>
+  </data>
+  <data name="Scan_UninstallBusy" xml:space="preserve">
+    <value>CTRL+Z está instalando aplicaciones en este momento. Vuelva a intentarlo cuando termine.</value>
+  </data>
+  <data name="Scan_UninstallActivity" xml:space="preserve">
+    <value>Desinstalando {0}</value>
+  </data>
+  <data name="Scan_UninstallWaiting" xml:space="preserve">
+    <value>Esperando al desinstalador de {0}. Complételo en su propia ventana.</value>
+  </data>
+  <data name="Scan_UninstallStopWaiting" xml:space="preserve">
+    <value>Dejar de esperar</value>
+  </data>
+  <data name="Scan_UninstallDismiss" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="Scan_UninstallDone" xml:space="preserve">
+    <value>{0} se desinstaló.</value>
+  </data>
+  <data name="Scan_UninstallRestart" xml:space="preserve">
+    <value>{0} se desinstaló. Reinicie Windows para terminar.</value>
+  </data>
+  <data name="Scan_UninstallAlreadyGone" xml:space="preserve">
+    <value>{0} ya estaba desinstalada, así que ya no está en la lista.</value>
+  </data>
+  <data name="Scan_UninstallRefused" xml:space="preserve">
+    <value>{0} no se desinstaló porque Windows no recibió su permiso.</value>
+  </data>
+  <data name="Scan_UninstallStopped" xml:space="preserve">
+    <value>CTRL+Z dejó de esperar a {0}. Su desinstalador no se tocó; vuelva a analizar cuando termine.</value>
+  </data>
+  <data name="Scan_UninstallStillThere" xml:space="preserve">
+    <value>{0} sigue instalada. Su desinstalador se canceló o no pudo terminar. Si aún está trabajando, vuelva a analizar más tarde.</value>
+  </data>
+  <data name="Scan_UninstallFailed" xml:space="preserve">
+    <value>No se pudo desinstalar {0}.</value>
+  </data>
+  <data name="Scan_BulkButton" xml:space="preserve">
+    <value>Desinstalar selección…</value>
+  </data>
+  <data name="Scan_BulkTitle_One" xml:space="preserve">
+    <value>¿Desinstalar {0} aplicación?</value>
+  </data>
+  <data name="Scan_BulkTitle_Other" xml:space="preserve">
+    <value>¿Desinstalar {0} aplicaciones?</value>
+  </data>
+  <data name="Scan_BulkConfirm" xml:space="preserve">
+    <value>CTRL+Z abre el desinstalador propio de cada aplicación, uno tras otro. Al terminar uno, se abre el siguiente. Es posible que Windows le pida permiso cada vez. CTRL+Z no puede deshacerlo, pero sus perfiles guardados no cambian.</value>
+  </data>
+  <data name="Scan_BulkStore" xml:space="preserve">
+    <value>Las aplicaciones de Microsoft Store se quitan de inmediato y todo lo que han guardado en este PC se elimina definitivamente.</value>
+  </data>
+  <data name="Scan_BulkWillGo" xml:space="preserve">
+    <value>Se desinstalará:</value>
+  </data>
+  <data name="Scan_BulkLeftOut" xml:space="preserve">
+    <value>Se omiten porque CTRL+Z no puede desinstalarlas:</value>
+  </data>
+  <data name="Scan_BulkNothing" xml:space="preserve">
+    <value>CTRL+Z no puede desinstalar ninguna de las aplicaciones seleccionadas. Quizá la Configuración de Windows sí pueda.</value>
+  </data>
+  <data name="Scan_BulkActivity" xml:space="preserve">
+    <value>Desinstalando las aplicaciones seleccionadas</value>
+  </data>
+  <data name="Scan_BulkStep" xml:space="preserve">
+    <value>{0} de {1} · {2}</value>
+  </data>
+  <data name="Scan_BulkStop" xml:space="preserve">
+    <value>Parar aquí</value>
+  </data>
+  <data name="Scan_BulkDone" xml:space="preserve">
+    <value>Desinstaladas: {0} de {1}.</value>
+  </data>
+  <data name="Scan_BulkStopped" xml:space="preserve">
+    <value>Ha detenido el resto. El desinstalador que estaba abierto no se ha tocado.</value>
+  </data>
+  <data name="Scan_BulkLeft" xml:space="preserve">
+    <value>Siguen instaladas: {0}. Si algún desinstalador sigue trabajando, vuelva a analizar más tarde.</value>
+  </data>
+  <data name="Scan_BulkRestart" xml:space="preserve">
+    <value>Reinicie Windows para terminar.</value>
+  </data>
+  <data name="Readiness_KeepMissingFolders" xml:space="preserve">
+    <value>No se encuentran ahora, por eso no aparecen: {0}. Si alguna de esas carpetas está en otra unidad, conéctela y vuelva a comprobar.</value>
+  </data>
+  <data name="Readiness_KeepOnSameDisk" xml:space="preserve">
+    <value>En {0}, el mismo disco que Windows</value>
+  </data>
+  <data name="Readiness_KeepMayBeErased" xml:space="preserve">
+    <value>En {0}, puede borrarse junto con Windows</value>
+  </data>
+  <data name="Readiness_KeepDriveAway" xml:space="preserve">
+    <value>Copiada antes; esa unidad no está conectada</value>
+  </data>
+  <data name="Readiness_KeepCopyGone" xml:space="preserve">
+    <value>La copia anterior ya no está</value>
+  </data>
+  <data name="Readiness_KeepNotSure" xml:space="preserve">
+    <value>Copiada antes; no se pudo comprobar si hay cambios</value>
+  </data>
+  <data name="Readiness_KeepSameDisk" xml:space="preserve">
+    <value>Mismo disco que Windows: también se borra si elimina todas las particiones durante la reinstalación.</value>
+  </data>
+  <data name="Readiness_KeepUnknownDisk" xml:space="preserve">
+    <value>Unidad virtual o en la nube: sus archivos pueden estar en realidad en la unidad de Windows.</value>
+  </data>
+  <data name="Readiness_KeepRiskAdvice" xml:space="preserve">
+    <value>Una unidad USB o un segundo disco es más seguro. ¿Copiar aquí de todos modos?</value>
+  </data>
+  <data name="Readiness_KeepCopyAnyway" xml:space="preserve">
+    <value>Copiar de todos modos</value>
+  </data>
+  <data name="Readiness_KeepNoRoomToPutBack" xml:space="preserve">
+    <value>Para devolver los archivos se necesitan {0}, pero {1} solo tiene {2} libres. Libere espacio e inténtelo de nuevo.</value>
+  </data>
+  <data name="Readiness_KeepDifferent" xml:space="preserve">
+    <value>De ellos, {0} tienen un tamaño distinto al de la copia. Compárelos antes de eliminar la copia.</value>
+  </data>
+  <data name="Readiness_KeepTooLarge" xml:space="preserve">
+    <value>Archivos de más de 4 GB, que el formato FAT32 de esta unidad no admite: {0}. Use para ellos una unidad con formato exFAT o NTFS.</value>
+  </data>
+  <data name="Readiness_KeepLinks" xml:space="preserve">
+    <value>Enlaces a otros lugares, no copiados: {0}. Si necesita su contenido, cópielo usted mismo.</value>
+  </data>
+  <data name="Readiness_KeepEncrypted" xml:space="preserve">
+    <value>Archivos cifrados por Windows: {0}. Tras reinstalar no se podrán abrir sin su certificado de cifrado: guárdelo antes o descifre los archivos.</value>
+  </data>
+  <data name="Readiness_KeepNoPlaceHere" xml:space="preserve">
+    <value>No se han devuelto porque este PC no tiene esas carpetas: {0}. Siguen en la copia.</value>
+  </data>
+  <data name="Readiness_KeepCopyWasIncomplete" xml:space="preserve">
+    <value>Esta copia no estaba completa cuando se hizo, así que pueden faltar archivos.</value>
+  </data>
+  <data name="Readiness_KeepLook" xml:space="preserve">
+    <value>Terminado, pero lea esto</value>
+  </data>
+  <data name="SourceFinder_SearchGitHub" xml:space="preserve">
+    <value>Buscar en GitHub</value>
+  </data>
+  <data name="Readiness_KeepReadable" xml:space="preserve">
+    <value>Archivos cifrados por Windows que cualquiera puede leer en esta copia: {0}. Guarde la unidad en un lugar seguro; seguirán sin cifrar cuando los devuelva a su sitio.</value>
+  </data>
+  <data name="Scan_UninstallQuiet" xml:space="preserve">
+    <value>Desinstalar en silencio, sin las ventanas propias de la aplicación</value>
+  </data>
+  <data name="Scan_BulkQuiet" xml:space="preserve">
+    <value>Desinstalar en silencio cuando la aplicación lo permita, sin sus propias ventanas</value>
+  </data>
+  <data name="Scan_UninstallQuietWaiting" xml:space="preserve">
+    <value>Desinstalando {0} en silencio. Es posible que Windows pida permiso antes.</value>
+  </data>
+  <data name="Scan_LeftoversTitle" xml:space="preserve">
+    <value>Carpetas que quedaron</value>
+  </data>
+  <data name="Scan_LeftoversMessage" xml:space="preserve">
+    <value>El desinstalador dejó estas carpetas. Las carpetas marcadas van a la Papelera de reciclaje, desde donde aún puede restaurarlas. Las carpetas de configuración no están marcadas: una reinstalación las volvería a usar.</value>
+  </data>
+  <data name="Scan_LeftoversRecycle" xml:space="preserve">
+    <value>Mover a la Papelera</value>
+  </data>
+  <data name="Scan_LeftoversKeep" xml:space="preserve">
+    <value>Conservarlas</value>
+  </data>
+  <data name="Scan_LeftoverFolder" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverSettings" xml:space="preserve">
+    <value>Configuración: {0} ({1})</value>
+  </data>
+  <data name="Scan_LeftoverOf" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Scan_LeftoversMoved" xml:space="preserve">
+    <value>Carpetas movidas a la Papelera: {0} de {1}.</value>
+  </data>
+  <data name="Settings_InstallLanguage" xml:space="preserve">
+    <value>Instalar aplicaciones en</value>
+  </data>
+  <data name="Settings_InstallLanguageWindows" xml:space="preserve">
+    <value>Igual que Windows ({0})</value>
+  </data>
+  <data name="Settings_InstallLanguageNote" xml:space="preserve">
+    <value>Las aplicaciones que ofrecen un instalador en este idioma lo reciben; las demás se instalan en su idioma predeterminado, normalmente inglés. Firefox y Thunderbird reciben su paquete para este idioma. Las aplicaciones ya instaladas no cambian.</value>
+  </data>
+  <data name="ScanItem_ManagerChosen" xml:space="preserve">
+    <value>Elegido por usted: {0} {1}</value>
+  </data>
+  <data name="SourceFinder_ScoopApp" xml:space="preserve">
+    <value>Aplicación de Scoop (main/nombre o extras/nombre)</value>
+  </data>
+  <data name="SourceFinder_ChocolateyPackage" xml:space="preserve">
+    <value>Id del paquete de Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchScoop" xml:space="preserve">
+    <value>Buscar en Scoop</value>
+  </data>
+  <data name="SourceFinder_SearchChocolatey" xml:space="preserve">
+    <value>Buscar en Chocolatey</value>
+  </data>
+  <data name="SourceFinder_SearchingScoop" xml:space="preserve">
+    <value>Buscando en Scoop…</value>
+  </data>
+  <data name="SourceFinder_SearchingChocolatey" xml:space="preserve">
+    <value>Buscando en Chocolatey…</value>
+  </data>
+  <data name="SourceFinder_NoScoopResults" xml:space="preserve">
+    <value>No hay aplicaciones de Scoop con ese nombre. Pruebe un nombre más corto o escriba main/nombre o extras/nombre abajo.</value>
+  </data>
+  <data name="SourceFinder_NoChocolateyResults" xml:space="preserve">
+    <value>No hay paquetes de Chocolatey con ese nombre. Pruebe un nombre más corto o escriba el id del paquete abajo.</value>
+  </data>
+  <data name="SourceFinder_ManagerResults" xml:space="preserve">
+    <value>Encontrados: {0}. Elija el que corresponde a esta aplicación.</value>
+  </data>
+  <data name="SourceFinder_BadScoopId" xml:space="preserve">
+    <value>Escriba main/nombre o extras/nombre, por ejemplo extras/obs-studio.</value>
+  </data>
+  <data name="SourceFinder_BadChocolateyId" xml:space="preserve">
+    <value>Escriba un id de paquete de Chocolatey, por ejemplo vlc.</value>
+  </data>
+  <data name="SourceFinder_ScoopNote" xml:space="preserve">
+    <value>Scoop está instalado, así que Scoop lo instalará.</value>
+  </data>
+  <data name="SourceFinder_ScoopNoteMissing" xml:space="preserve">
+    <value>Scoop no está instalado. CTRL+Z puede instalar igualmente las aplicaciones que son un solo archivo portátil con SHA-256; las demás necesitan Scoop desde scoop.sh.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNote" xml:space="preserve">
+    <value>Chocolatey está instalado. Necesita derechos de administrador, así que Windows pedirá permiso.</value>
+  </data>
+  <data name="SourceFinder_ChocolateyNoteMissing" xml:space="preserve">
+    <value>Chocolatey no está instalado. Sus aplicaciones se instalarán cuando instale Chocolatey desde chocolatey.org.</value>
+  </data>
+  <data name="SourceFinder_TabScoop" xml:space="preserve">
+    <value>Scoop</value>
+  </data>
+  <data name="SourceFinder_TabChocolatey" xml:space="preserve">
+    <value>Chocolatey</value>
+  </data>
+  <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
+    <value>Sin ventanas: {0}</value>
   </data>
 </root>

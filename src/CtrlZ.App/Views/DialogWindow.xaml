@@ -5,6 +5,7 @@
         FlowDirection="{x:Static l:AppLanguage.FlowDirection}"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CtrlZ.App.Controls"
         xmlns:l="clr-namespace:CtrlZ.App.Localization"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="CTRL+Z"
@@ -24,7 +25,7 @@
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
-    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" controls:Motion.EnterOnLoad="True">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="42" />
@@ -60,6 +61,7 @@
                         <TextBlock x:Name="InputLabel" Style="{StaticResource Text.Label}" />
                         <TextBox AutomationProperties.Name="{Binding Text, ElementName=InputLabel}" x:Name="InputBox" />
                     </StackPanel>
+                    <StackPanel x:Name="ChoicePanel" Margin="0,12,0,0" Visibility="Collapsed" />
                     <CheckBox AutomationProperties.Name="{Binding Content, RelativeSource={RelativeSource Self}}" x:Name="ExtraCheckBox" Margin="0,16,0,0" Visibility="Collapsed" />
                 </StackPanel>
             </ScrollViewer>

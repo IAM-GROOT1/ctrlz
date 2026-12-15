@@ -25,8 +25,41 @@ public sealed class WingetCli
     public string Executable => _executable ?? "winget";
     public string? Version => _version;
 
+    /// <summary>
+    /// True when an administrator turned winget off by policy. It then looks missing, but must not be
+    /// replaced or worked around. Known after the first search for winget.
+    /// </summary>
+    public bool IsBlockedByPolicy =>
+        _refusedByPolicy || IsTurnedOff("EnableAppInstaller") || IsTurnedOff("EnableWindowsPackageManagerCommandLineInterfaces");
+
+    /// <summary>
+    /// True when an administrator turned off winget or only its public app list. CTRL+Z then does not
+    /// read that list itself either. Known at once, also where App Installer was removed.
+    /// </summary>
+    public bool IsCatalogBlockedByPolicy => IsBlockedByPolicy || IsTurnedOff("EnableDefaultSource");
+
+    /// <summary>Reads one of App Installer's policies; tests replace it.</summary>
+    internal Func<string, int?> ReadPolicy { get; init; } = name =>
+    {
+        try
+        {
+            return Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppInstaller", name, null) as int?;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            return null;
+        }
+    };
+
+    private bool _refusedByPolicy;
+
+    private bool IsTurnedOff(string policy) => ReadPolicy(policy) == 0;
+
+    private const int BlockedByPolicy = unchecked((int)0x8A15003A);
+
     public void ResetDiscovery()
     {
+        _refusedByPolicy = false;
         _executable = null;
         _version = null;
     }
@@ -38,6 +71,12 @@ public sealed class WingetCli
 
     public async Task<string?> EnsureDiscoveredAsync(CancellationToken cancellationToken = default)
     {
+        // Under this policy winget still answers "--version" and refuses everything else.
+        if (IsBlockedByPolicy)
+        {
+            return null;
+        }
+
         if (_executable is not null)
         {
             return _executable;
@@ -66,8 +105,16 @@ public sealed class WingetCli
                     _log.Write(LogLevel.Info, $"winget {_version} found at {_executable}.");
                     return _executable;
                 }
+
+                if (result.ExitCode == BlockedByPolicy)
+                {
+                    _refusedByPolicy = true;
+                    _log.Write(LogLevel.Warning, "winget is turned off by policy on this PC.");
+                    return null;
+                }
             }
 
+            _refusedByPolicy = false;
             _log.Write(LogLevel.Warning, "winget was not found on PATH or in the WindowsApps alias folder.");
             return null;
         }
@@ -134,7 +181,8 @@ public sealed class WingetCli
         string packageId,
         string? source,
         Action<ProcessLine>? onLine,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? locale = null)
     {
         var args = new List<string>
         {
@@ -146,6 +194,12 @@ public sealed class WingetCli
             "--accept-source-agreements",
             "--disable-interactivity"
         };
+        if (!string.IsNullOrWhiteSpace(locale))
+        {
+            args.Add("--locale");
+            args.Add(locale);
+        }
+
         if (!string.IsNullOrWhiteSpace(source))
         {
             args.Add("--source");
