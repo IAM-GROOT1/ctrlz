@@ -28,10 +28,12 @@ public class InstallLanguageTests
     [InlineData("Mozilla.Firefox", "sv-SE", "Mozilla.Firefox.sv-SE")]
     [InlineData("Mozilla.Firefox", "ar-EG", "Mozilla.Firefox.ar")]
     [InlineData("Mozilla.Firefox", "es-US", "Mozilla.Firefox.es-AR")]
-    [InlineData("mozilla.thunderbird", "ru-RU", "mozilla.thunderbird.ru")]
+    [InlineData("mozilla.thunderbird", "ru-RU", "Mozilla.Thunderbird.ru")]
+    [InlineData("Mozilla.Firefox", "zh-HK", "Mozilla.Firefox.zh-TW")]
+    [InlineData("Mozilla.Firefox", "en-AU", "Mozilla.Firefox.en-GB")]
     [InlineData("Mozilla.Firefox", "en-GB", "Mozilla.Firefox.en-GB")]
     public void Apps_with_a_package_per_language_get_the_right_one(string id, string culture, string expected) =>
-        Assert.Equal(expected, InstallLanguage.LanguagePackage(id, CultureInfo.GetCultureInfo(culture)));
+        Assert.Equal(expected, InstallLanguage.LanguagePackage(id, CultureInfo.GetCultureInfo(culture), _ => false));
 
     [Theory]
     [InlineData("Mozilla.Firefox", "en-US")]
@@ -39,7 +41,15 @@ public class InstallLanguageTests
     [InlineData("Notepad++.Notepad++", "de-DE")]
     [InlineData(null, "de-DE")]
     public void Other_apps_and_languages_keep_their_package(string? id, string culture) =>
-        Assert.Null(InstallLanguage.LanguagePackage(id, CultureInfo.GetCultureInfo(culture)));
+        Assert.Null(InstallLanguage.LanguagePackage(id, CultureInfo.GetCultureInfo(culture), _ => false));
+
+    [Fact]
+    public void An_installed_copy_keeps_its_language()
+    {
+        var asked = new List<string>();
+        Assert.Null(InstallLanguage.LanguagePackage("Mozilla.Firefox", German, name => { asked.Add(name); return true; }));
+        Assert.Equal(["Mozilla Firefox"], asked);
+    }
 
     [Fact]
     public void Every_offered_language_is_a_real_one()

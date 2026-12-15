@@ -151,7 +151,7 @@ public sealed class AppUninstaller
         {
             result = plan.PackageFamily is not null
                 ? await RemoveStoreAppAsync(plan.PackageFamily, stopWaiting).ConfigureAwait(false)
-                : await RunUninstallerAsync(plan, command!, stopWaiting, goodbye).ConfigureAwait(false);
+                : await RunUninstallerAsync(plan, command!, stopWaiting, goodbye, quietly: command != plan.Command).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -173,8 +173,12 @@ public sealed class AppUninstaller
         return removed ? new UninstallResult(UninstallOutcome.Removed) : new UninstallResult(UninstallOutcome.Failed, error);
     }
 
-    private async Task<UninstallResult> RunUninstallerAsync(UninstallPlan plan, UninstallCommand command, CancellationToken stopWaiting, TimeSpan goodbye)
+    private async Task<UninstallResult> RunUninstallerAsync(
+        UninstallPlan plan, UninstallCommand command, CancellationToken stopWaiting, TimeSpan goodbye, bool quietly = false)
     {
+        // A quiet uninstaller has no goodbye page: while it runs, it is still deleting, and its folder
+        // must not be offered as left behind yet.
+        var waitForTheEnd = command.IsWindowsInstaller || quietly;
         // Windows uses process numbers again. A program that was already running is never part of the
         // uninstaller, even when the number of what started it is now the uninstaller's.
         var before = _system.Processes().ToHashSet();
@@ -192,7 +196,7 @@ public sealed class AppUninstaller
 
         // Windows Installer drops the entry before it is finished, and can still undo everything.
         // Other uninstallers may stay open on a "goodbye" page that nobody has to wait for.
-        var patience = Steps(command.IsWindowsInstaller ? TimeSpan.FromMinutes(10) : goodbye);
+        var patience = Steps(waitForTheEnd ? TimeSpan.FromMinutes(10) : goodbye);
         var grace = Steps(TimeSpan.FromSeconds(3));
         while (true)
         {
@@ -200,7 +204,7 @@ public sealed class AppUninstaller
             {
                 await Task.Delay(_poll, stopWaiting).ConfigureAwait(false);
             }
-            catch (OperationCanceledException) when (goneFor > 0 && !command.IsWindowsInstaller)
+            catch (OperationCanceledException) when (goneFor > 0 && !waitForTheEnd)
             {
                 // Only its "goodbye" page was still open.
                 return new UninstallResult(UninstallOutcome.Removed);
