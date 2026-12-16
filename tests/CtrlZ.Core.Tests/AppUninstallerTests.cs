@@ -132,9 +132,11 @@ public class AppUninstallerTests
     [Fact]
     public async Task Stopping_at_the_goodbye_page_still_counts_as_removed()
     {
+        // Checks every 100 ms and stops after a second: well before the 8-second goodbye patience,
+        // and late enough that a slow machine has seen the entry gone at least once.
         using var stop = new CancellationTokenSource(1000);
         var windows = new FakeWindows { Ticks = [new([(100, 1)], Listed: false)] };
-        var uninstaller = new AppUninstaller(windows, NullAppLog.Instance, TimeSpan.FromMilliseconds(400));
+        var uninstaller = new AppUninstaller(windows, NullAppLog.Instance, TimeSpan.FromMilliseconds(100));
         var plan = new UninstallPlan("App", false, new UninstallCommand(@"C:\App\remove.exe", "", false), null, Key);
         Assert.Equal(UninstallOutcome.Removed, (await uninstaller.RunAsync(plan, stop.Token)).Outcome);
     }
