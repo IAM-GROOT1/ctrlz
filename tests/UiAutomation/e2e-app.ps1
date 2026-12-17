@@ -166,6 +166,11 @@ try {
         Check (-not $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) 'a place with a warning is not chosen by itself'
         $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1
         $null = Press $win 'Copy *'; $dialog = Wait-For { Dialog } 20; Note "  asks: $(Texts $dialog)"; Shot 'copy-asks'; $null = Press $dialog 'Copy anyway'
+        # Issue #94: before copying, FAT32's 4 GB limit is named with the file that is too big.
+        $big = Wait-For { $d = Dialog; if ($d -and (Texts $d) -match 'FAT32') { $d } } 60
+        Note "  before: $(if ($big) { Texts $big })"; Shot 'copy-fat32'
+        Check ($big -and (Texts $big) -match 'e2e film\.bin') 'the file over 4 GB is named before copying'
+        if ($big) { $null = Press $big 'Copy the rest' }
         $null = Wait-For { (Texts $win) -match 'Some files were not copied|Finished, but|Your folders are copied|broke off' } 120; $texts = Texts $win; Shot 'copy-done'
         Note "  result: $($texts.Substring([Math]::Max(0, $texts.IndexOf('Copied '))))".Substring(0, 400)
         Check ($texts -match 'over 4 GB[^|]*: 1') 'the file that is too large is named'
