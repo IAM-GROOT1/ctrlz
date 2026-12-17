@@ -35,8 +35,11 @@ public sealed record WingetInstaller(
     /// <summary>Exit codes that mean the app is already there (ExpectedReturnCodes: alreadyInstalled, downgrade).</summary>
     public IReadOnlyList<int> AlreadyInstalledCodes { get; init; } = [];
 
-    /// <summary>Exit codes that mean installed, but Windows needs a restart (ExpectedReturnCodes: rebootRequired*).</summary>
+    /// <summary>Exit codes that mean installed, but Windows needs a restart (rebootRequiredToFinish, rebootInitiated).</summary>
     public IReadOnlyList<int> RestartCodes { get; init; } = [];
+
+    /// <summary>Exit codes that mean nothing was installed until Windows restarts (rebootRequiredForInstall).</summary>
+    public IReadOnlyList<int> RestartFirstCodes { get; init; } = [];
 
     /// <summary>Other winget packages to install first (Dependencies: PackageDependencies).</summary>
     public IReadOnlyList<string> PackageDependencies { get; init; } = [];
@@ -154,7 +157,8 @@ public sealed partial record WingetManifest(
             MinimumWindows = System.Version.TryParse(Get("MinimumOSVersion"), out var minimum) && minimum > new System.Version(10, 0) ? minimum : null,
             SuccessCodes = Codes(List(item, "InstallerSuccessCodes") ?? List(root, "InstallerSuccessCodes")),
             AlreadyInstalledCodes = ReturnCodes(item, root, response => response is "alreadyinstalled" or "downgrade"),
-            RestartCodes = ReturnCodes(item, root, response => response.StartsWith("rebootrequired", StringComparison.Ordinal)),
+            RestartCodes = ReturnCodes(item, root, response => response is "rebootrequiredtofinish" or "rebootinitiated"),
+            RestartFirstCodes = ReturnCodes(item, root, response => response == "rebootrequiredforinstall"),
             PackageDependencies = DependencyIds(Map(item, "Dependencies") ?? Map(root, "Dependencies"))
         };
     }

@@ -1625,4 +1625,10 @@
   <data name="WingetDirect_NeedsNewerWindows" xml:space="preserve">
     <value>Esta versión necesita un Windows más reciente (versión {0} o posterior).</value>
   </data>
+  <data name="WingetDirect_RestartFirst" xml:space="preserve">
+    <value>El instalador necesita que Windows se reinicie antes de instalar. Reinicie y vuelva a intentarlo.</value>
+  </data>
+  <data name="WingetDirect_DependencyMissing" xml:space="preserve">
+    <value>Necesita {0}, que no se pudo instalar, así que puede que no se inicie.</value>
+  </data>
 </root>

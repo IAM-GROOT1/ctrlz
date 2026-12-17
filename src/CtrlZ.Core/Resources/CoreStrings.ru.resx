@@ -1649,4 +1649,10 @@
   <data name="WingetDirect_NeedsNewerWindows" xml:space="preserve">
     <value>Этой версии нужна более новая Windows (версия {0} или новее).</value>
   </data>
+  <data name="WingetDirect_RestartFirst" xml:space="preserve">
+    <value>Установщику нужен перезапуск Windows перед установкой. Перезапустите компьютер и попробуйте снова.</value>
+  </data>
+  <data name="WingetDirect_DependencyMissing" xml:space="preserve">
+    <value>Ему нужен {0}, который не удалось установить, поэтому оно может не запуститься.</value>
+  </data>
 </root>

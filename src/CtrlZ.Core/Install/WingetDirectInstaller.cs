@@ -46,13 +46,13 @@ public sealed partial class WingetDirectInstaller
     }
 
     public Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken) =>
-        InstallAsync(app, context, cancellationToken, new HashSet<string>(StringComparer.OrdinalIgnoreCase), dependencyOf: null);
+        InstallAsync(app, context, cancellationToken, new HashSet<string>(StringComparer.OrdinalIgnoreCase), level: 0);
 
     // winget's own limit on how deep dependencies go is small too; real manifests rarely go past one.
     private const int MostDependencyLevels = 2;
 
     private async Task<InstallResult> InstallAsync(
-        AppEntry app, InstallContext context, CancellationToken cancellationToken, HashSet<string> started, AppEntry? dependencyOf)
+        AppEntry app, InstallContext context, CancellationToken cancellationToken, HashSet<string> started, int level)
     {
         if (string.IsNullOrWhiteSpace(app.PackageId))
         {
@@ -92,7 +92,9 @@ public sealed partial class WingetDirectInstaller
         }
 
         started.Add(app.PackageId);
-        if (started.Count <= MostDependencyLevels + 1)
+        var missing = new List<string>();
+        var restartFromDependency = false;
+        if (level < MostDependencyLevels)
         {
             foreach (var dependency in installer.PackageDependencies.Where(id => !started.Contains(id)))
             {
@@ -102,9 +104,11 @@ public sealed partial class WingetDirectInstaller
                 needed.Name = dependency;
                 needed.PackageId = dependency;
                 needed.InstallLanguage = null;
-                var result = await InstallAsync(needed, context, cancellationToken, started, app).ConfigureAwait(false);
+                var result = await InstallAsync(needed, context, cancellationToken, started, level + 1).ConfigureAwait(false);
+                restartFromDependency |= result.Status == InstallStatus.RebootRequired;
                 if (!result.Success)
                 {
+                    missing.Add(dependency);
                     context.Line(CoreText.Format("WingetDirect_DependencyFailed", dependency, result.Error ?? result.Detail ?? string.Empty, app.Name));
                 }
             }
@@ -160,7 +164,18 @@ public sealed partial class WingetDirectInstaller
         var installed = installer.Type == "zip" && installer.NestedType != "portable" && installer.NestedFile is not null
             ? await _files.InstallFromArchiveAsync(plan.App, download.Path, installer.NestedFile, context, cancellationToken).ConfigureAwait(false)
             : await _files.InstallAsync(plan.App, download.Path, plan.Kind, context, cancellationToken).ConfigureAwait(false);
-        var outcome = WithManifestCodes(installed, installer, isDependency: dependencyOf is not null);
+        var outcome = WithManifestCodes(installed, installer, isDependency: level > 0);
+        if (outcome.Status == InstallStatus.Success && restartFromDependency)
+        {
+            outcome = InstallResult.Reboot(CoreText.Get("FileInstallService_InstalledButWindowsNeedsA"));
+        }
+
+        if (outcome.Success && missing.Count > 0)
+        {
+            // Installed, but something it needs is not: say so on the row instead of a plain success.
+            outcome = outcome with { Detail = $"{outcome.Detail} {CoreText.Format("WingetDirect_DependencyMissing", string.Join(", ", missing))}".Trim() };
+        }
+
         if (outcome != installed)
         {
             context.Report(plan.App, outcome.Status, outcome.Detail, 1);
@@ -175,9 +190,15 @@ public sealed partial class WingetDirectInstaller
     /// </summary>
     internal static InstallResult WithManifestCodes(InstallResult result, WingetInstaller installer, bool isDependency)
     {
-        if (result.Success || result.ExitCode is not { } code)
+        // For MSIX the exit code is PowerShell's, not the installer's.
+        if (result.Success || result.ExitCode is not { } code || installer.Type is "msix" or "appx")
         {
             return result;
+        }
+
+        if (installer.RestartFirstCodes.Contains(code))
+        {
+            return InstallResult.Fail(CoreText.Get("WingetDirect_RestartFirst"), code);
         }
 
         if (installer.RestartCodes.Contains(code))

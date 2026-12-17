@@ -1663,4 +1663,10 @@
   <data name="WingetDirect_NeedsNewerWindows" xml:space="preserve">
     <value>يحتاج هذا الإصدار إلى ويندوز أحدث (الإصدار {0} أو أحدث).</value>
   </data>
+  <data name="WingetDirect_RestartFirst" xml:space="preserve">
+    <value>يحتاج المثبت إلى إعادة تشغيل ويندوز قبل التثبيت. أعد التشغيل ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="WingetDirect_DependencyMissing" xml:space="preserve">
+    <value>يحتاج إلى {0} الذي تعذر تثبيته، لذا قد لا يعمل.</value>
+  </data>
 </root>

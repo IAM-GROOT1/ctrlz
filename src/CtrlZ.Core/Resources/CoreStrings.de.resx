@@ -1627,4 +1627,10 @@
   <data name="WingetDirect_NeedsNewerWindows" xml:space="preserve">
     <value>Diese Version benötigt ein neueres Windows (Version {0} oder höher).</value>
   </data>
+  <data name="WingetDirect_RestartFirst" xml:space="preserve">
+    <value>Das Installationsprogramm benötigt einen Neustart von Windows, bevor es installieren kann. Starten Sie neu und versuchen Sie es erneut.</value>
+  </data>
+  <data name="WingetDirect_DependencyMissing" xml:space="preserve">
+    <value>Es benötigt {0}, das nicht installiert werden konnte, und startet daher vielleicht nicht.</value>
+  </data>
 </root>

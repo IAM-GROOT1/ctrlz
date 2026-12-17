@@ -588,6 +588,8 @@ public class WingetCatalogTests
           ReturnResponse: alreadyInstalled
         - InstallerReturnCode: 1641
           ReturnResponse: rebootRequiredToFinish
+        - InstallerReturnCode: 5000
+          ReturnResponse: rebootRequiredForInstall
         Dependencies:
           PackageDependencies:
           - PackageIdentifier: Microsoft.VCRedist.2015+.x64
@@ -608,6 +610,7 @@ public class WingetCatalogTests
         Assert.Equal([3011], installer.SuccessCodes);
         Assert.Equal([1638], installer.AlreadyInstalledCodes);
         Assert.Equal([1641], installer.RestartCodes);
+        Assert.Equal([5000], installer.RestartFirstCodes);
         Assert.Equal(["Microsoft.VCRedist.2015+.x64"], installer.PackageDependencies);
     }
 
@@ -625,11 +628,19 @@ public class WingetCatalogTests
     [InlineData(1638, false, InstallStatus.Success)]
     [InlineData(1641, false, InstallStatus.RebootRequired)]
     [InlineData(1603, false, InstallStatus.Failed)]
+    [InlineData(5000, false, InstallStatus.Failed)]
     [InlineData(1638, true, InstallStatus.Success)]
     public void The_manifests_exit_codes_decide_the_result(int code, bool dependency, InstallStatus expected)
     {
         var installer = WingetManifest.Parse(VcRuntimeApp).Installers[0];
         Assert.Equal(expected, WingetDirectInstaller.WithManifestCodes(InstallResult.Fail("x", code), installer, dependency).Status);
+    }
+
+    [Fact]
+    public void An_MSIX_exit_code_is_PowerShells_and_is_never_mapped()
+    {
+        var msix = WingetManifest.Parse(VcRuntimeApp).Installers[0] with { Type = "msix" };
+        Assert.Equal(InstallStatus.Failed, WingetDirectInstaller.WithManifestCodes(InstallResult.Fail("x", 3011), msix, false).Status);
     }
 
     [Fact]
