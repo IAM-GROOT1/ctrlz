@@ -45,7 +45,14 @@ public sealed partial class WingetDirectInstaller
         _websiteFor = websiteFor ?? (_ => null);
     }
 
-    public async Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken)
+    public Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken) =>
+        InstallAsync(app, context, cancellationToken, new HashSet<string>(StringComparer.OrdinalIgnoreCase), level: 0);
+
+    // winget's own limit on how deep dependencies go is small too; real manifests rarely go past one.
+    private const int MostDependencyLevels = 2;
+
+    private async Task<InstallResult> InstallAsync(
+        AppEntry app, InstallContext context, CancellationToken cancellationToken, HashSet<string> started, int level)
     {
         if (string.IsNullOrWhiteSpace(app.PackageId))
         {
@@ -82,6 +89,29 @@ public sealed partial class WingetDirectInstaller
         if (installer is null)
         {
             return InstallResult.NeedsAction(WebsiteHint(app, manifest, WhyNone(manifest)));
+        }
+
+        started.Add(app.PackageId);
+        var missing = new List<string>();
+        var restartFromDependency = false;
+        if (level < MostDependencyLevels)
+        {
+            foreach (var dependency in installer.PackageDependencies.Where(id => !started.Contains(id)))
+            {
+                // Reported on the app's own row: the dependency has none.
+                context.Line(CoreText.Format("WingetDirect_InstallingDependency", dependency, app.Name));
+                var needed = Copy(app);
+                needed.Name = dependency;
+                needed.PackageId = dependency;
+                needed.InstallLanguage = null;
+                var result = await InstallAsync(needed, context, cancellationToken, started, level + 1).ConfigureAwait(false);
+                restartFromDependency |= result.Status == InstallStatus.RebootRequired;
+                if (!result.Success)
+                {
+                    missing.Add(dependency);
+                    context.Line(CoreText.Format("WingetDirect_DependencyFailed", dependency, result.Error ?? result.Detail ?? string.Empty, app.Name));
+                }
+            }
         }
 
         context.Line(CoreText.Format("WingetDirect_Using", manifest.PackageId, manifest.Version, installer.Type, installer.Architecture ?? "neutral", installer.Url));
@@ -131,9 +161,59 @@ public sealed partial class WingetDirectInstaller
             context.Line(CoreText.Get("WingetDirect_NotSilent"));
         }
 
-        return installer.Type == "zip" && installer.NestedType != "portable" && installer.NestedFile is not null
+        var installed = installer.Type == "zip" && installer.NestedType != "portable" && installer.NestedFile is not null
             ? await _files.InstallFromArchiveAsync(plan.App, download.Path, installer.NestedFile, context, cancellationToken).ConfigureAwait(false)
             : await _files.InstallAsync(plan.App, download.Path, plan.Kind, context, cancellationToken).ConfigureAwait(false);
+        var outcome = WithManifestCodes(installed, installer, isDependency: level > 0);
+        if (outcome.Status == InstallStatus.Success && restartFromDependency)
+        {
+            outcome = InstallResult.Reboot(CoreText.Get("FileInstallService_InstalledButWindowsNeedsA"));
+        }
+
+        if (outcome.Success && missing.Count > 0)
+        {
+            // Installed, but something it needs is not: say so on the row instead of a plain success.
+            outcome = outcome with { Detail = $"{outcome.Detail} {CoreText.Format("WingetDirect_DependencyMissing", string.Join(", ", missing))}".Trim() };
+        }
+
+        if (outcome != installed)
+        {
+            context.Report(plan.App, outcome.Status, outcome.Detail, 1);
+        }
+
+        return outcome;
+    }
+
+    /// <summary>
+    /// Exit codes the manifest says are not failures: its own success codes, "already installed" and
+    /// "restart needed". For a dependency, 1638 (a newer version is already installed) is fine as well.
+    /// </summary>
+    internal static InstallResult WithManifestCodes(InstallResult result, WingetInstaller installer, bool isDependency)
+    {
+        // For MSIX the exit code is PowerShell's, not the installer's.
+        if (result.Success || result.ExitCode is not { } code || installer.Type is "msix" or "appx")
+        {
+            return result;
+        }
+
+        if (installer.RestartFirstCodes.Contains(code))
+        {
+            return InstallResult.Fail(CoreText.Get("WingetDirect_RestartFirst"), code);
+        }
+
+        if (installer.RestartCodes.Contains(code))
+        {
+            return InstallResult.Reboot(CoreText.Get("FileInstallService_InstalledButWindowsNeedsA"));
+        }
+
+        if (installer.SuccessCodes.Contains(code))
+        {
+            return InstallResult.Ok(CoreText.Get("FileInstallService_InstalledSilently"));
+        }
+
+        return installer.AlreadyInstalledCodes.Contains(code) || (isDependency && code == 1638)
+            ? InstallResult.Ok(CoreText.Get("WingetDirect_AlreadyInstalled"))
+            : result;
     }
 
     /// <summary>
@@ -144,8 +224,19 @@ public sealed partial class WingetDirectInstaller
         packageId.Split('.').Any(part => part.Length > 0 && part.All(char.IsAsciiDigit));
 
     /// <summary>The message for a manifest without an installer to use: "not as administrator", or none at all.</summary>
-    internal static string WhyNone(WingetManifest manifest) =>
-        manifest.Choose() is null ? CoreText.Get("WingetDirect_NoUsableInstaller") : CoreText.Get("WingetDirect_NotAsAdministrator");
+    internal static string WhyNone(WingetManifest manifest, Version? windows = null)
+    {
+        if (manifest.Choose(windows: windows) is not null)
+        {
+            return CoreText.Get("WingetDirect_NotAsAdministrator");
+        }
+
+        // Only a newer Windows is missing: say which.
+        var needed = manifest.Installers.Where(i => i.MinimumWindows is not null).Select(i => i.MinimumWindows!).OrderBy(v => v).FirstOrDefault();
+        return needed is not null && manifest.Choose(windows: needed) is not null
+            ? CoreText.Format("WingetDirect_NeedsNewerWindows", needed.ToString())
+            : CoreText.Get("WingetDirect_NoUsableInstaller");
+    }
 
     /// <summary>The app as FileInstallService should run it: the manifest's switches, or the usual ones for its type.</summary>
     internal static (AppEntry App, GitHubAssetKind Kind) Plan(AppEntry app, WingetInstaller installer)

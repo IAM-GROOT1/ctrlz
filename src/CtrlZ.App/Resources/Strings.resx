@@ -3660,4 +3660,16 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
     <value>Quietly: {0}</value>
   </data>
+  <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
+    <value>This drive is formatted as FAT32, which cannot hold files over 4 GB. Files you ticked that are bigger and will not be copied: {0}.</value>
+  </data>
+  <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
+    <value>and {0} more</value>
+  </data>
+  <data name="Readiness_KeepTooLargeAdvice" xml:space="preserve">
+    <value>To keep them too, cancel and choose a drive formatted as exFAT or NTFS.</value>
+  </data>
+  <data name="Readiness_KeepCopyTheRest" xml:space="preserve">
+    <value>Copy the rest</value>
+  </data>
 </root>

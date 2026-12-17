@@ -79,6 +79,28 @@ public class QuietUninstallAndLeftoverTests
     }
 
     [Fact]
+    public void A_folder_named_like_the_app_that_holds_another_program_is_not_ticked()
+    {
+        var finder = new LeftoverFinder(Programs, Settings, [], path => path.Equals(@"C:\Program Files\Razer", StringComparison.OrdinalIgnoreCase),
+            _ => 42, holdsAnotherProgram: _ => true);
+        var folder = Assert.Single(finder.Find(finder.Places(App("Razer", @"C:\Program Files\Razer"), null), []));
+        Assert.True(folder.NamedAfterApp is false);
+        Assert.False(folder.TickedByDefault);
+    }
+
+    [Fact]
+    public void Another_programs_uninstaller_is_found_one_folder_down()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("Razer/Synapse/uninstall.exe", "x");
+        temp.Write("Razer/Data/settings.json", "{}");
+        temp.Write("Solo/Data/settings.json", "{}");
+        var finder = new LeftoverFinder([temp.PathOf()], [], [], _ => true, _ => 1);
+        Assert.False(Assert.Single(finder.Find(new LeftoverPlaces("Razer", [temp.PathOf("Razer")]), [])).TickedByDefault);
+        Assert.True(Assert.Single(finder.Find(new LeftoverPlaces("Solo", [temp.PathOf("Solo")]), [])).TickedByDefault);
+    }
+
+    [Fact]
     public void A_vendor_layout_finds_the_settings_under_the_vendor()
     {
         var finder = Finder(@"C:\Program Files\CPUID\CPU-Z", @"C:\Users\u\AppData\Roaming\CPUID\CPU-Z");

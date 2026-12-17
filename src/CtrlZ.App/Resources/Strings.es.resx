@@ -3658,4 +3658,16 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
     <value>Sin ventanas: {0}</value>
   </data>
+  <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
+    <value>Esta unidad tiene formato FAT32, que no admite archivos de más de 4 GB. Archivos marcados que son más grandes y no se copiarán: {0}.</value>
+  </data>
+  <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
+    <value>y {0} más</value>
+  </data>
+  <data name="Readiness_KeepTooLargeAdvice" xml:space="preserve">
+    <value>Para conservarlos también, cancele y elija una unidad con formato exFAT o NTFS.</value>
+  </data>
+  <data name="Readiness_KeepCopyTheRest" xml:space="preserve">
+    <value>Copiar el resto</value>
+  </data>
 </root>

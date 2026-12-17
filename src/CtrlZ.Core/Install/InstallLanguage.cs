@@ -103,7 +103,7 @@ public static class InstallLanguage
     {
         if (packageId is null || IsEnglishUs(culture) ||
             !LanguagePackages.TryGetValue(packageId, out var languages) ||
-            (isInstalled ?? IsInstalled)(InstalledNames[packageId]))
+            (InstalledNames.TryGetValue(packageId, out var installedName) && (isInstalled ?? IsInstalled)(installedName)))
         {
             return null;
         }
@@ -122,7 +122,21 @@ public static class InstallLanguage
         return match is null ? null : $"{catalogId}.{match}";
     }
 
-    /// <summary>Whether Windows' list of installed programs has a program whose name starts with this one.</summary>
+    /// <summary>
+    /// Whether a name in Windows' list of installed programs is this program: the name alone or followed by
+    /// its details, as in "Mozilla Firefox (x64 de)". "Mozilla Firefox ESR" and "Firefox Nightly" are other programs.
+    /// </summary>
+    public static bool IsSameProgram(string shown, string displayName)
+    {
+        var name = shown.Trim();
+        return name.Equals(displayName, StringComparison.OrdinalIgnoreCase) ||
+               (name.StartsWith(displayName, StringComparison.OrdinalIgnoreCase) &&
+                name.Length > displayName.Length + 1 &&
+                name[displayName.Length] == ' ' &&
+                (name[displayName.Length + 1] == '(' || char.IsDigit(name[displayName.Length + 1])));
+    }
+
+    /// <summary>Whether Windows' list of installed programs has this program (see <see cref="IsSameProgram"/>).</summary>
     public static bool IsInstalled(string displayName)
     {
         foreach (var (hive, view) in new[]
@@ -139,7 +153,7 @@ public static class InstallLanguage
                 foreach (var name in uninstall?.GetSubKeyNames() ?? [])
                 {
                     using var entry = uninstall!.OpenSubKey(name);
-                    if (entry?.GetValue("DisplayName") is string shown && shown.StartsWith(displayName, StringComparison.OrdinalIgnoreCase))
+                    if (entry?.GetValue("DisplayName") is string shown && IsSameProgram(shown, displayName))
                     {
                         return true;
                     }

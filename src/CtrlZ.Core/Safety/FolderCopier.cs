@@ -167,6 +167,50 @@ public sealed class FolderCopier
         return total;
     }
 
+    /// <summary>
+    /// The files in <paramref name="folder"/> bigger than <paramref name="limit"/> bytes, biggest first,
+    /// counting only the files <see cref="Copy"/> would copy. Used to warn before copying to a FAT32 drive.
+    /// </summary>
+    public static IReadOnlyList<(string Path, long Bytes)> FilesLargerThan(
+        string folder, long limit, CancellationToken cancellationToken = default)
+    {
+        var found = new List<(string Path, long Bytes)>();
+        var pending = new Stack<string>();
+        pending.Push(folder);
+        while (pending.Count > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            List<FileSystemInfo> entries;
+            try
+            {
+                entries = new DirectoryInfo(pending.Pop()).EnumerateFileSystemInfos().ToList();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                continue;
+            }
+
+            foreach (var entry in entries)
+            {
+                if ((entry.Attributes & OnlineOnlyMask) != 0 || IsLink(entry))
+                {
+                    continue;
+                }
+
+                if (entry is DirectoryInfo)
+                {
+                    pending.Push(entry.FullName);
+                }
+                else if (LengthOf((FileInfo)entry) is var length && length > limit)
+                {
+                    found.Add((entry.FullName, length));
+                }
+            }
+        }
+
+        return found.OrderByDescending(file => file.Bytes).ToList();
+    }
+
     /// <summary>The name of the new folder a copy goes into, e.g. "CTRL+Z folders HOME-PC 2026-11-29 1530".</summary>
     public string NewCopyFolderName(string computerName) =>
         $"CTRL+Z folders {Clean(computerName)} {_now():yyyy-MM-dd HHmm}";

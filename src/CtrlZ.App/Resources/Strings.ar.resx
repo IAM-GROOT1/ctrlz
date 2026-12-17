@@ -3775,4 +3775,16 @@
   <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
     <value>بلا نوافذ: {0}</value>
   </data>
+  <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
+    <value>هذا القرص مهيأ بنظام FAT32 الذي لا يمكنه حفظ ملفات أكبر من 4 غيغابايت. الملفات المحددة الأكبر من ذلك والتي لن يتم نسخها: {0}.</value>
+  </data>
+  <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
+    <value>و{0} أخرى</value>
+  </data>
+  <data name="Readiness_KeepTooLargeAdvice" xml:space="preserve">
+    <value>للاحتفاظ بها أيضًا، ألغِ واختر قرصًا مهيأ بنظام exFAT أو NTFS.</value>
+  </data>
+  <data name="Readiness_KeepCopyTheRest" xml:space="preserve">
+    <value>نسخ الباقي</value>
+  </data>
 </root>

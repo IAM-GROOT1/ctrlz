@@ -3658,4 +3658,16 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
     <value>Ohne Fenster: {0}</value>
   </data>
+  <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
+    <value>Dieses Laufwerk ist mit FAT32 formatiert und kann keine Dateien über 4 GB speichern. Ausgewählte Dateien, die größer sind und nicht kopiert werden: {0}.</value>
+  </data>
+  <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
+    <value>und {0} weitere</value>
+  </data>
+  <data name="Readiness_KeepTooLargeAdvice" xml:space="preserve">
+    <value>Um auch diese zu sichern, brechen Sie ab und wählen Sie ein Laufwerk mit exFAT oder NTFS.</value>
+  </data>
+  <data name="Readiness_KeepCopyTheRest" xml:space="preserve">
+    <value>Den Rest kopieren</value>
+  </data>
 </root>
