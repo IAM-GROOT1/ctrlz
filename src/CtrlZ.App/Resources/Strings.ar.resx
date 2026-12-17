@@ -3776,7 +3776,7 @@
     <value>بلا نوافذ: {0}</value>
   </data>
   <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
-    <value>هذا القرص مهيأ بنظام FAT32 الذي لا يمكنه حفظ ملفات أكبر من 4 غيغابايت. {0} من الملفات المحددة أكبر من ذلك، لذا لن يتم نسخها:</value>
+    <value>هذا القرص مهيأ بنظام FAT32 الذي لا يمكنه حفظ ملفات أكبر من 4 غيغابايت. الملفات المحددة الأكبر من ذلك والتي لن يتم نسخها: {0}.</value>
   </data>
   <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
     <value>و{0} أخرى</value>

@@ -3659,7 +3659,7 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
     <value>Ohne Fenster: {0}</value>
   </data>
   <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
-    <value>Dieses Laufwerk ist mit FAT32 formatiert und kann keine Dateien über 4 GB speichern. {0} der ausgewählten Dateien sind größer und werden nicht kopiert:</value>
+    <value>Dieses Laufwerk ist mit FAT32 formatiert und kann keine Dateien über 4 GB speichern. Ausgewählte Dateien, die größer sind und nicht kopiert werden: {0}.</value>
   </data>
   <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
     <value>und {0} weitere</value>

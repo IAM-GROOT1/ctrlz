@@ -3661,7 +3661,7 @@ Version {0} will not be offered again; a newer release will be offered as usual.
     <value>Quietly: {0}</value>
   </data>
   <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
-    <value>This drive is formatted as FAT32, which cannot hold files over 4 GB. {0} of the files you ticked are bigger, so they will not be copied:</value>
+    <value>This drive is formatted as FAT32, which cannot hold files over 4 GB. Files you ticked that are bigger and will not be copied: {0}.</value>
   </data>
   <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
     <value>and {0} more</value>

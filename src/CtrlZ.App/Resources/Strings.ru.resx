@@ -3737,7 +3737,7 @@
     <value>Без окон: {0}</value>
   </data>
   <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
-    <value>Этот диск отформатирован в FAT32, а он не может хранить файлы больше 4 ГБ. {0} из отмеченных файлов больше, поэтому они не будут скопированы:</value>
+    <value>Этот диск отформатирован в FAT32, а он не может хранить файлы больше 4 ГБ. Отмеченные файлы, которые больше и не будут скопированы: {0}.</value>
   </data>
   <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
     <value>и ещё {0}</value>

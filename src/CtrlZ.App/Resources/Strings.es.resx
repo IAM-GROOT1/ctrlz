@@ -3659,7 +3659,7 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
     <value>Sin ventanas: {0}</value>
   </data>
   <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
-    <value>Esta unidad tiene formato FAT32, que no admite archivos de más de 4 GB. {0} de los archivos marcados son más grandes, así que no se copiarán:</value>
+    <value>Esta unidad tiene formato FAT32, que no admite archivos de más de 4 GB. Archivos marcados que son más grandes y no se copiarán: {0}.</value>
   </data>
   <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
     <value>y {0} más</value>
