@@ -1651,4 +1651,16 @@
   <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
     <value>الإصدار {0}. Chocolatey غير مثبّت، لذا لا يمكن تثبيت هذا التطبيق بعد.</value>
   </data>
+  <data name="WingetDirect_InstallingDependency" xml:space="preserve">
+    <value>يتم أولاً تثبيت {0} الذي يحتاجه {1}.</value>
+  </data>
+  <data name="WingetDirect_DependencyFailed" xml:space="preserve">
+    <value>تعذر تثبيت {0} أولاً ({1}). سيتم تثبيت {2} على أي حال.</value>
+  </data>
+  <data name="WingetDirect_AlreadyInstalled" xml:space="preserve">
+    <value>مثبت بالفعل.</value>
+  </data>
+  <data name="WingetDirect_NeedsNewerWindows" xml:space="preserve">
+    <value>يحتاج هذا الإصدار إلى ويندوز أحدث (الإصدار {0} أو أحدث).</value>
+  </data>
 </root>

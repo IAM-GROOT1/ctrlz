@@ -1637,4 +1637,16 @@
   <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
     <value>Версия {0}. Chocolatey не установлен, поэтому приложение пока нельзя установить.</value>
   </data>
+  <data name="WingetDirect_InstallingDependency" xml:space="preserve">
+    <value>Сначала устанавливается {0}, который нужен для {1}.</value>
+  </data>
+  <data name="WingetDirect_DependencyFailed" xml:space="preserve">
+    <value>Не удалось сначала установить {0} ({1}). {2} всё равно устанавливается.</value>
+  </data>
+  <data name="WingetDirect_AlreadyInstalled" xml:space="preserve">
+    <value>Уже установлено.</value>
+  </data>
+  <data name="WingetDirect_NeedsNewerWindows" xml:space="preserve">
+    <value>Этой версии нужна более новая Windows (версия {0} или новее).</value>
+  </data>
 </root>

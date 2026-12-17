@@ -25,10 +25,25 @@ public sealed record WingetInstaller(
 
     /// <summary>The installer refuses to run as administrator.</summary>
     public bool NotAsAdministrator { get; init; }
+
+    /// <summary>The oldest Windows the installer runs on (MinimumOSVersion), or null for any.</summary>
+    public Version? MinimumWindows { get; init; }
+
+    /// <summary>Exit codes that mean success besides 0 (InstallerSuccessCodes).</summary>
+    public IReadOnlyList<int> SuccessCodes { get; init; } = [];
+
+    /// <summary>Exit codes that mean the app is already there (ExpectedReturnCodes: alreadyInstalled, downgrade).</summary>
+    public IReadOnlyList<int> AlreadyInstalledCodes { get; init; } = [];
+
+    /// <summary>Exit codes that mean installed, but Windows needs a restart (ExpectedReturnCodes: rebootRequired*).</summary>
+    public IReadOnlyList<int> RestartCodes { get; init; } = [];
+
+    /// <summary>Other winget packages to install first (Dependencies: PackageDependencies).</summary>
+    public IReadOnlyList<string> PackageDependencies { get; init; } = [];
 }
 
 /// <summary>The parts of a merged winget manifest that CTRL+Z needs to install an app without winget.</summary>
-public sealed record WingetManifest(
+public sealed partial record WingetManifest(
     string PackageId,
     string Version,
     string? PackageUrl,
@@ -85,8 +100,10 @@ public sealed record WingetManifest(
     /// neutral, then one it emulates; within that, the user's language, then English, then any.
     /// </summary>
     /// <param name="asAdministrator">True when the installer would run as administrator.</param>
-    public WingetInstaller? Choose(Architecture? osArchitecture = null, CultureInfo? culture = null, bool asAdministrator = false)
+    /// <param name="windows">This PC's Windows version; installers that need a newer one are left out.</param>
+    public WingetInstaller? Choose(Architecture? osArchitecture = null, CultureInfo? culture = null, bool asAdministrator = false, Version? windows = null)
     {
+        var thisWindows = windows ?? Environment.OSVersion.Version;
         var thisPc = osArchitecture ?? RuntimeInformation.OSArchitecture;
         var architectures = ArchitectureOrder(thisPc);
         var languages = LanguageOrder(culture ?? CultureInfo.CurrentUICulture);
@@ -94,6 +111,7 @@ public sealed record WingetManifest(
             .Where(i => SupportedTypes.Contains(i.Type) && Rank(architectures, i.Architecture) >= 0)
             .Where(i => !i.NotFor.Contains(thisPc.ToString(), StringComparer.OrdinalIgnoreCase))
             .Where(i => !asAdministrator || !i.NotAsAdministrator)
+            .Where(i => i.MinimumWindows is null || thisWindows >= i.MinimumWindows)
             .Where(i => !i.Type.Equals("zip", StringComparison.OrdinalIgnoreCase) || i.NestedType is not null)
             .OrderBy(i => Rank(architectures, i.Architecture))
             .ThenBy(i => LanguageRank(languages, i.Locale))
@@ -132,9 +150,37 @@ public sealed record WingetManifest(
             nestedFile)
         {
             NotFor = List(item, "UnsupportedOSArchitectures") ?? List(root, "UnsupportedOSArchitectures") ?? [],
-            NotAsAdministrator = string.Equals(Get("ElevationRequirement"), "elevationProhibited", StringComparison.OrdinalIgnoreCase)
+            NotAsAdministrator = string.Equals(Get("ElevationRequirement"), "elevationProhibited", StringComparison.OrdinalIgnoreCase),
+            MinimumWindows = System.Version.TryParse(Get("MinimumOSVersion"), out var minimum) && minimum > new System.Version(10, 0) ? minimum : null,
+            SuccessCodes = Codes(List(item, "InstallerSuccessCodes") ?? List(root, "InstallerSuccessCodes")),
+            AlreadyInstalledCodes = ReturnCodes(item, root, response => response is "alreadyinstalled" or "downgrade"),
+            RestartCodes = ReturnCodes(item, root, response => response.StartsWith("rebootrequired", StringComparison.Ordinal)),
+            PackageDependencies = DependencyIds(Map(item, "Dependencies") ?? Map(root, "Dependencies"))
         };
     }
+
+    private static int[] Codes(IEnumerable<string>? values) =>
+        values?.Select(value => int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var code) ? (int?)code : null)
+            .OfType<int>().Where(code => code != 0).ToArray() ?? [];
+
+    private static int[] ReturnCodes(IDictionary<object, object> item, IDictionary<object, object> root, Func<string, bool> wanted)
+    {
+        var entries = (item.TryGetValue("ExpectedReturnCodes", out var own) ? own
+            : root.TryGetValue("ExpectedReturnCodes", out var shared) ? shared : null) as IList<object>;
+        return Codes(entries?.OfType<IDictionary<object, object>>()
+            .Where(entry => Text(entry, "ReturnResponse") is { } response && wanted(response.ToLowerInvariant()))
+            .Select(entry => Text(entry, "InstallerReturnCode"))
+            .OfType<string>());
+    }
+
+    private static string[] DependencyIds(IDictionary<object, object>? dependencies) =>
+        dependencies is not null && dependencies.TryGetValue("PackageDependencies", out var list) && list is IList<object> items
+            ? items.OfType<IDictionary<object, object>>().Select(entry => Text(entry, "PackageIdentifier")?.Trim())
+                .OfType<string>().Where(id => WingetIdPattern().IsMatch(id)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
+            : [];
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\A[A-Za-z0-9][A-Za-z0-9._+-]{0,127}\z")]
+    private static partial System.Text.RegularExpressions.Regex WingetIdPattern();
 
     private static List<string>? List(IDictionary<object, object> map, string key) =>
         map.TryGetValue(key, out var value) && value is IList<object> items ? items.OfType<string>().ToList() : null;

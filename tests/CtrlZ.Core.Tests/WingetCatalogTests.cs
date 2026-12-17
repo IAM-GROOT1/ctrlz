@@ -575,4 +575,68 @@ public class WingetCatalogTests
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool CloseCompressor(IntPtr handle);
     }
+
+    private const string VcRuntimeApp = """
+        PackageIdentifier: Example.NeedsRuntime
+        PackageVersion: 1.0.0
+        InstallerType: exe
+        MinimumOSVersion: 10.0.19041.0
+        InstallerSuccessCodes:
+        - 3011
+        ExpectedReturnCodes:
+        - InstallerReturnCode: 1638
+          ReturnResponse: alreadyInstalled
+        - InstallerReturnCode: 1641
+          ReturnResponse: rebootRequiredToFinish
+        Dependencies:
+          PackageDependencies:
+          - PackageIdentifier: Microsoft.VCRedist.2015+.x64
+          - PackageIdentifier: "bad id; rm"
+        Installers:
+        - Architecture: x64
+          InstallerUrl: https://example.org/app.exe
+          InstallerSha256: 4444444444444444444444444444444444444444444444444444444444444444
+        ManifestType: merged
+        ManifestVersion: 1.10.0
+        """;
+
+    [Fact]
+    public void Minimum_Windows_return_codes_and_dependencies_are_read()
+    {
+        var installer = Assert.Single(WingetManifest.Parse(VcRuntimeApp).Installers);
+        Assert.Equal(new Version(10, 0, 19041, 0), installer.MinimumWindows);
+        Assert.Equal([3011], installer.SuccessCodes);
+        Assert.Equal([1638], installer.AlreadyInstalledCodes);
+        Assert.Equal([1641], installer.RestartCodes);
+        Assert.Equal(["Microsoft.VCRedist.2015+.x64"], installer.PackageDependencies);
+    }
+
+    [Fact]
+    public void An_installer_for_a_newer_Windows_is_not_chosen_and_the_reason_says_so()
+    {
+        var manifest = WingetManifest.Parse(VcRuntimeApp);
+        Assert.Null(manifest.Choose(Architecture.X64, CultureInfo.InvariantCulture, windows: new Version(10, 0, 17763, 0)));
+        Assert.NotNull(manifest.Choose(Architecture.X64, CultureInfo.InvariantCulture, windows: new Version(10, 0, 26100, 0)));
+        Assert.Contains("10.0.19041.0", WingetDirectInstaller.WhyNone(manifest, new Version(10, 0, 17763, 0)));
+    }
+
+    [Theory]
+    [InlineData(3011, false, InstallStatus.Success)]
+    [InlineData(1638, false, InstallStatus.Success)]
+    [InlineData(1641, false, InstallStatus.RebootRequired)]
+    [InlineData(1603, false, InstallStatus.Failed)]
+    [InlineData(1638, true, InstallStatus.Success)]
+    public void The_manifests_exit_codes_decide_the_result(int code, bool dependency, InstallStatus expected)
+    {
+        var installer = WingetManifest.Parse(VcRuntimeApp).Installers[0];
+        Assert.Equal(expected, WingetDirectInstaller.WithManifestCodes(InstallResult.Fail("x", code), installer, dependency).Status);
+    }
+
+    [Fact]
+    public void A_dependency_may_be_newer_already_but_the_app_itself_may_not()
+    {
+        var plain = WingetManifest.Parse(Manifest).Installers[0];
+        Assert.Equal(InstallStatus.Failed, WingetDirectInstaller.WithManifestCodes(InstallResult.Fail("x", 1638), plain, isDependency: false).Status);
+        Assert.Equal(InstallStatus.Success, WingetDirectInstaller.WithManifestCodes(InstallResult.Fail("x", 1638), plain, isDependency: true).Status);
+    }
 }

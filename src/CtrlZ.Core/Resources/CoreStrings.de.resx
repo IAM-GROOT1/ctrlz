@@ -1615,4 +1615,16 @@
   <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
     <value>Version {0}. Chocolatey ist nicht installiert, daher kann diese App noch nicht installiert werden.</value>
   </data>
+  <data name="WingetDirect_InstallingDependency" xml:space="preserve">
+    <value>Zuerst wird {0} installiert, das {1} benötigt.</value>
+  </data>
+  <data name="WingetDirect_DependencyFailed" xml:space="preserve">
+    <value>{0} konnte nicht vorher installiert werden ({1}). {2} wird trotzdem installiert.</value>
+  </data>
+  <data name="WingetDirect_AlreadyInstalled" xml:space="preserve">
+    <value>Bereits installiert.</value>
+  </data>
+  <data name="WingetDirect_NeedsNewerWindows" xml:space="preserve">
+    <value>Diese Version benötigt ein neueres Windows (Version {0} oder höher).</value>
+  </data>
 </root>
