@@ -263,6 +263,7 @@ public class DownloadAheadTests
         File.WriteAllText(crashed, "from a run that was cut off");
         var run = Ahead(paths, OpenServer()).Start([Link("a"), Link("b")], false, default)!;
         await Until(() => Ready(paths) == 2);
+        run.Finished = true;
         await run.DisposeAsync();
 
         Assert.Equal([mine], Directory.GetFiles(paths.Downloads));
@@ -307,12 +308,172 @@ public class DownloadAheadTests
         var server = OpenServer();
         await using var run = Ahead(paths, server, parallel: 1, most: 1).Start([Winget("A.A"), Winget("B.B")], false, default)!;
         await Until(() => Ready(paths) == 1);
-        (await run.TakeAsync(Winget("A.A"), Context(paths), default))!.Ignored();
+        var ignored = (await run.TakeAsync(Winget("A.A"), Context(paths), default))!;
+        ignored.Ignored();
+        ignored.Ignored();
         var asked = server.Asked.Count;
         await Task.Delay(80);
 
         Assert.InRange(server.Asked.Count, asked, asked + 1); // one may have started in between
         Assert.True(asked <= 2);
+    }
+
+    [Fact]
+    public async Task A_stalled_download_is_left_to_the_installer()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var server = new FileServer(); // accepts the request and never answers
+        var ahead = new DownloadAhead(paths, new DownloadService(paths, TestFactory.Log, new HttpClient(server)),
+            (id, _) => Task.FromResult<WingetManifest?>(Manifest(id)), TestFactory.Log) { GiveUpAfter = TimeSpan.FromMilliseconds(300) };
+        await using var run = ahead.Start([Link("a")], false, default)!;
+        await Until(() => server.Asked.Count == 1);
+
+        Assert.Null(await run.TakeAsync(Link("a"), Context(paths), default).WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
+    [Fact]
+    public async Task A_lookup_still_running_is_not_waited_for()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var asked = new TaskCompletionSource();
+        var never = new TaskCompletionSource<WingetManifest?>();
+        var ahead = new DownloadAhead(paths, new DownloadService(paths, TestFactory.Log, new HttpClient(OpenServer())),
+            async (_, token) => { asked.TrySetResult(); return await never.Task.WaitAsync(token); }, TestFactory.Log);
+        await using var run = ahead.Start([Winget("A.A")], false, default)!;
+        await asked.Task;
+
+        Assert.Null(await run.TakeAsync(Winget("A.A"), Context(paths), default).WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
+    [Fact]
+    public async Task An_unreachable_catalog_is_not_asked_for_every_app()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var asked = 0;
+        var ahead = Ahead(paths, OpenServer(), parallel: 1, find: _ => { asked++; throw new WingetCatalogException("offline"); });
+        await using var run = ahead.Start(Enumerable.Range(0, 10).Select(i => Winget("App." + i)).ToList(), false, default)!;
+        await Until(() => asked == 2);
+        await Task.Delay(80);
+
+        Assert.Equal(2, asked);
+    }
+
+    [Fact]
+    public async Task A_pc_with_its_own_sources_downloads_nothing_ahead_from_the_public_list()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var server = OpenServer();
+        var ahead = new DownloadAhead(paths, new DownloadService(paths, TestFactory.Log, new HttpClient(server)),
+            (id, _) => Task.FromResult<WingetManifest?>(Manifest(id)), TestFactory.Log) { UsesPublicCatalog = _ => Task.FromResult(false), FreeSpace = _ => null };
+        await using var run = ahead.Start([Winget("A.A"), Link("b")], false, default)!;
+        await Until(() => Ready(paths) == 1);
+        await Task.Delay(50);
+
+        Assert.Equal(["/b.exe"], server.Asked);
+    }
+
+    [Fact]
+    public async Task Downloads_that_only_fit_one_by_one_do_not_fill_the_drive_together()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var files = new[] { Link("a"), Link("b"), Link("c") };
+        using var server = new StreamServer(400_000);
+        var ahead = new DownloadAhead(paths, new DownloadService(paths, TestFactory.Log, new HttpClient(server)) { RetryDelay = _ => TimeSpan.Zero },
+            (id, _) => Task.FromResult<WingetManifest?>(Manifest(id)), TestFactory.Log)
+        { FreeSpace = _ => 1_000_000, KeepFreeBytes = 500_000 };
+        await using var run = ahead.Start(files, false, default)!;
+
+        // 1,000,000 free with 500,000 kept leaves room for one file of 400,000, not for three.
+        await Until(() => server.Cut >= 2);
+        await Task.Delay(100);
+        Assert.Equal(2, server.Cut);
+    }
+
+    [Fact]
+    public async Task A_dropped_app_frees_its_room_and_its_file()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var server = OpenServer();
+        await using var run = Ahead(paths, server, parallel: 1, most: 1).Start([Link("a"), Link("b")], false, default)!;
+        await Until(() => Ready(paths) == 1);
+        await Task.Delay(50);
+        run.Drop(Link("a"));
+        await Until(() => server.Asked.Count == 2);
+        await Until(() => File.Exists(Path.Combine(paths.Downloads, Sha("/b.exe") + ".ahead")));
+
+        Assert.Equal(1, Ready(paths));
+    }
+
+    [Fact]
+    public async Task Resuming_a_paused_run_uses_what_was_already_downloaded()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var first = Ahead(paths, OpenServer()).Start([Link("a")], false, default)!;
+        await Until(() => Ready(paths) == 1);
+        await first.DisposeAsync();
+        Assert.Equal(1, Ready(paths));
+
+        var server = OpenServer();
+        await using var second = Ahead(paths, server).Start([Link("a"), Link("b")], false, default)!;
+        await Until(() => Ready(paths) == 2);
+        Assert.NotNull(await second.TakeAsync(Link("a"), Context(paths), default));
+        Assert.Equal(["/b.exe"], server.Asked);
+    }
+
+    private const string Public = """{"Arg":"https://cdn.winget.microsoft.com/cache","Data":"x","Identifier":"x","Name":"winget","Type":"Microsoft.PreIndexed.Package"}""";
+    private const string Store = """{"Arg":"https://storeedgefd.dsx.mp.microsoft.com/v9.0","Data":"","Identifier":"StoreEdgeFD","Name":"msstore","Type":"Microsoft.Rest"}""";
+    private const string Company = """{"Arg":"https://apps.contoso.test/api","Data":"","Identifier":"c","Name":"contoso","Type":"Microsoft.Rest"}""";
+    private const string Renamed = """{"Arg":"https://apps.contoso.test/cache","Data":"","Identifier":"c","Name":"winget","Type":"Microsoft.PreIndexed.Package"}""";
+
+    [Theory]
+    [InlineData(Public + "\r\n" + Store + "\r\n", true)]
+    [InlineData(Public, true)]
+    [InlineData(Public + "\n" + Company, false)]
+    [InlineData(Renamed, false)]
+    [InlineData(Store, false)]
+    [InlineData("", false)]
+    [InlineData("{broken", false)]
+    public void Only_microsofts_own_sources_count_as_built_in(string export, bool expected) =>
+        Assert.Equal(expected, WingetCli.AreBuiltInSources(export));
+
+    /// <summary>Sends files slowly, and counts the ones the app stopped.</summary>
+    private sealed class StreamServer(int length) : HttpMessageHandler
+    {
+        private int _cut;
+        public int Cut => Volatile.Read(ref _cut);
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var content = new StreamContent(new SlowStream(this, length), 4096);
+            content.Headers.ContentLength = length;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+        }
+
+        private sealed class SlowStream(StreamServer server, int length) : MemoryStream(new byte[length])
+        {
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                try
+                {
+                    // The first bytes come after the app's first progress report is due.
+                    await Task.Delay(Position == 0 ? 200 : 2000, cancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    Interlocked.Increment(ref server._cut);
+                    throw;
+                }
+
+                return await base.ReadAsync(buffer[..Math.Min(buffer.Length, 1000)], cancellationToken);
+            }
+        }
     }
 
     [Theory]

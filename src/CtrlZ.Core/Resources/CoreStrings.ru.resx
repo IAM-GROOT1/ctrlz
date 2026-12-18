@@ -1664,4 +1664,7 @@
   <data name="WingetBootstrapService_RefreshingCatalog" xml:space="preserve">
     <value>Список приложений winget обновляется один раз для этого запуска…</value>
   </data>
+  <data name="WingetSourceInstaller_Installing" xml:space="preserve">
+    <value>Устанавливается через winget</value>
+  </data>
 </root>

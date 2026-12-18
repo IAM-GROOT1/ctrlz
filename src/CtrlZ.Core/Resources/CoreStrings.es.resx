@@ -1640,4 +1640,7 @@
   <data name="WingetBootstrapService_RefreshingCatalog" xml:space="preserve">
     <value>Actualizando una vez la lista de aplicaciones de winget para esta ejecución…</value>
   </data>
+  <data name="WingetSourceInstaller_Installing" xml:space="preserve">
+    <value>Instalando con winget</value>
+  </data>
 </root>

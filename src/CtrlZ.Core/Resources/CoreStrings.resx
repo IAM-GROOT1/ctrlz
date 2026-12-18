@@ -1653,4 +1653,7 @@
   <data name="WingetBootstrapService_RefreshingCatalog" xml:space="preserve">
     <value>Updating winget's app list once for this run…</value>
   </data>
+  <data name="WingetSourceInstaller_Installing" xml:space="preserve">
+    <value>Installing with winget</value>
+  </data>
 </root>

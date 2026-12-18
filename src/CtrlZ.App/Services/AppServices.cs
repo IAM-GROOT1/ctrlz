@@ -116,6 +116,7 @@ public sealed class AppServices : IDisposable
             {
                 Language = () => settings.InstallLanguage,
                 IsCatalogBlocked = () => winget.IsCatalogBlockedByPolicy,
+                UsesPublicCatalog = async token => !await winget.IsAvailableAsync(token).ConfigureAwait(false) || await winget.HasOnlyBuiltInSourcesAsync(token).ConfigureAwait(false),
                 InstalledIds = async token => (await winget.ListInstalledAsync(token).ConfigureAwait(false)).Select(package => package.Id).ToList()
             })
         {

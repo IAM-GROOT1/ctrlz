@@ -180,6 +180,7 @@ public sealed partial class InstallEngine
                     apps.TryGetValue(i.AppId, out var app) && WingetSourceInstaller.IsStoreProduct(app));
                 await _wingetBootstrap.EnsureReadyAsync(sessionLog.Line, cancellationToken, giveUpSoon: !needsWinget).ConfigureAwait(false);
                 await _wingetBootstrap.RefreshCatalogAsync(sessionLog.Line, cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
             }
             catch (OperationCanceledException)
             {
@@ -375,6 +376,11 @@ public sealed partial class InstallEngine
         }
 
         state.IsFinished = true;
+        if (ahead is not null)
+        {
+            ahead.Finished = true;
+        }
+
         state.LastError = state.FailedCount > 0
             ? CoreText.Plural("InstallEngine_AppsNeedAttention", state.FailedCount)
             : null;

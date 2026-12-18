@@ -51,6 +51,12 @@ public sealed class DownloadAhead
     public Func<CancellationToken, Task<IReadOnlyCollection<string>>> InstalledIds { get; init; } =
         _ => Task.FromResult<IReadOnlyCollection<string>>([]);
 
+    /// <summary>False when this PC has app sources of its own: winget may then choose another file than the public list names.</summary>
+    public Func<CancellationToken, Task<bool>> UsesPublicCatalog { get; init; } = _ => Task.FromResult(true);
+
+    /// <summary>An app whose turn came stops waiting for a download that received nothing for this long.</summary>
+    public TimeSpan GiveUpAfter { get; init; } = TimeSpan.FromSeconds(25);
+
     /// <summary>No new download starts while this many bytes are downloaded or downloading and not yet installed.</summary>
     public long MostWaitingBytes { get; init; } = 4L * 1024 * 1024 * 1024;
 
@@ -108,12 +114,21 @@ public sealed class DownloadAhead
         /// <summary>Its turn came, or it is not needed: never start it.</summary>
         public bool Claimed { get; set; }
 
+        /// <summary>Nobody wants its file any more.</summary>
+        public bool Abandoned { get; set; }
+
+        /// <summary>Past the catalog lookup: bytes are being asked for.</summary>
+        public bool Downloading { get; set; }
+
         public long Bytes { get; set; }
+        public long StillNeeded { get; set; }
         public double? Fraction { get; set; }
+        public long LastByteAt { get; set; } = Environment.TickCount64;
+        public CancellationTokenSource Stop { get; } = new();
         public TaskCompletionSource<PreparedDownload?> Result { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
-    /// <summary>The downloads of one install run. Disposing stops them and removes the files nobody used.</summary>
+    /// <summary>The downloads of one install run. Disposing stops them.</summary>
     public sealed class Run : IAsyncDisposable
     {
         private readonly DownloadAhead _owner;
@@ -124,6 +139,8 @@ public sealed class DownloadAhead
         private readonly object _gate = new();
         private readonly Task _work;
         private volatile bool _useless;
+        private int _ignored;
+        private int _failedLookups;
 
         internal Run(DownloadAhead owner, List<Job> jobs, int parallel, bool asAdministrator, CancellationToken cancellationToken)
         {
@@ -137,9 +154,12 @@ public sealed class DownloadAhead
 
         public int Parallel { get; }
 
+        /// <summary>Set when the run reached its end. A paused run keeps its finished files, so resuming does not download them again.</summary>
+        public bool Finished { get; set; }
+
         /// <summary>
         /// The app's file if it was downloaded ahead. A download already under way is waited for, with its
-        /// progress reported; one that has not started is left to the installer.
+        /// progress reported, unless it stalls; one that has not started is left to the installer.
         /// </summary>
         public async Task<PreparedDownload?> TakeAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken)
         {
@@ -157,6 +177,15 @@ public sealed class DownloadAhead
                 {
                     return null;
                 }
+
+                if (!job.Downloading && !job.Result.Task.IsCompleted)
+                {
+                    // Still reading the catalog: the installer is at least as fast.
+                    Abandon(job);
+                    return null;
+                }
+
+                job.LastByteAt = Math.Max(job.LastByteAt, Environment.TickCount64 - (long)(_owner.GiveUpAfter.TotalMilliseconds / 2));
             }
 
             while (!job.Result.Task.IsCompleted)
@@ -164,6 +193,15 @@ public sealed class DownloadAhead
                 context.Report(app, InstallStatus.Downloading, CoreText.Get("DirectUrlSourceInstaller_DownloadingInstaller"), job.Fraction);
                 await Task.WhenAny(job.Result.Task, Task.Delay(250, cancellationToken)).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
+                lock (_gate)
+                {
+                    if (!job.Result.Task.IsCompleted && Environment.TickCount64 - job.LastByteAt > _owner.GiveUpAfter.TotalMilliseconds)
+                    {
+                        Abandon(job);
+                        _owner._log.Write(LogLevel.Warning, $"The download ahead for {app.Name} stalled; its installer downloads it instead.");
+                        return null;
+                    }
+                }
             }
 
             var prepared = await job.Result.Task.ConfigureAwait(false);
@@ -187,10 +225,23 @@ public sealed class DownloadAhead
             {
                 if (_jobs.FirstOrDefault(candidate => candidate.App.Id == app.Id) is { } job)
                 {
-                    job.Claimed = true;
-                    job.Bytes = 0;
+                    Abandon(job);
+                    if (job.Result.Task is { IsCompletedSuccessfully: true, Result: { } prepared })
+                    {
+                        prepared.Discard();
+                    }
                 }
             }
+        }
+
+        /// <summary>Call inside the lock.</summary>
+        private static void Abandon(Job job)
+        {
+            job.Claimed = true;
+            job.Abandoned = true;
+            job.Bytes = 0;
+            job.StillNeeded = 0;
+            job.Stop.CancelAsync();
         }
 
         public async ValueTask DisposeAsync()
@@ -198,7 +249,7 @@ public sealed class DownloadAhead
             await _stop.CancelAsync().ConfigureAwait(false);
             await _work.ConfigureAwait(false);
             _stop.Dispose();
-            foreach (var file in Leftovers())
+            foreach (var file in Leftovers().Where(file => Finished || !file.EndsWith(Suffix, StringComparison.Ordinal)))
             {
                 try
                 {
@@ -267,6 +318,19 @@ public sealed class DownloadAhead
             IReadOnlyCollection<string> installed;
             try
             {
+                if (!await _owner.UsesPublicCatalog(cancellationToken).ConfigureAwait(false))
+                {
+                    lock (_gate)
+                    {
+                        foreach (var job in _jobs.Where(job => job.App.Source != AppSource.DirectUrl))
+                        {
+                            job.Claimed = true;
+                        }
+                    }
+
+                    return;
+                }
+
                 installed = await _owner.InstalledIds(cancellationToken).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -317,10 +381,23 @@ public sealed class DownloadAhead
                 try
                 {
                     prepared = await PrepareAsync(job, cancellationToken).ConfigureAwait(false);
+                    Interlocked.Exchange(ref _failedLookups, 0);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
                     throw;
+                }
+                catch (OperationCanceledException)
+                {
+                    // Abandoned, or too large for the drive.
+                }
+                catch (WingetCatalogException ex)
+                {
+                    _owner._log.Write(LogLevel.Warning, $"{job.App.Name} could not be looked up for downloading ahead: {ex.Message}");
+                    if (Interlocked.Increment(ref _failedLookups) >= 2)
+                    {
+                        _useless = true; // the catalog is out of reach; do not ask it for every app
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -329,15 +406,20 @@ public sealed class DownloadAhead
                 }
                 finally
                 {
-                    if (prepared is null)
+                    lock (_gate)
                     {
-                        lock (_gate)
+                        job.StillNeeded = 0;
+                        if (prepared is null || job.Abandoned)
                         {
                             job.Bytes = 0;
                         }
-                    }
 
-                    job.Result.TrySetResult(prepared);
+                        job.Result.TrySetResult(prepared);
+                        if (job.Abandoned)
+                        {
+                            prepared?.Discard();
+                        }
+                    }
                 }
             }
         }
@@ -391,39 +473,80 @@ public sealed class DownloadAhead
             lock (_gate)
             {
                 // Two entries for the same file would write to the same place at the same time.
-                if (!_hashes.Add(sha256))
+                if (job.Abandoned || !_hashes.Add(sha256))
                 {
                     return null;
                 }
+
+                job.Downloading = true;
+                job.LastByteAt = Environment.TickCount64;
             }
 
             var name = sha256 + Suffix;
             var file = Path.Combine(_owner._paths.Downloads, name);
-            using var tooLarge = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            var checkedSpace = false;
-            await _owner._downloads.DownloadAsync(url, name, sha256, new Direct(progress =>
+            if (await IsCompleteAsync(file, sha256, cancellationToken).ConfigureAwait(false))
             {
+                // Left by a run that was paused or cut off.
                 lock (_gate)
                 {
-                    job.Bytes = Math.Max(progress.TotalBytes ?? 0, progress.DownloadedBytes);
-                    job.Fraction = progress.Fraction;
+                    job.Bytes = new FileInfo(file).Length;
                 }
-
-                if (!checkedSpace && progress.TotalBytes is { } total)
+            }
+            else
+            {
+                using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, job.Stop.Token);
+                var sized = false;
+                await _owner._downloads.DownloadAsync(url, name, sha256, new Direct(progress =>
                 {
-                    checkedSpace = true;
-                    if (_owner.FreeSpace(_owner._paths.Downloads) is { } free && free + progress.DownloadedBytes - total < _owner.KeepFreeBytes)
+                    lock (_gate)
                     {
-                        tooLarge.Cancel();
+                        if (job.Abandoned)
+                        {
+                            return;
+                        }
+
+                        job.LastByteAt = Environment.TickCount64;
+                        job.Bytes = Math.Max(progress.TotalBytes ?? 0, progress.DownloadedBytes);
+                        job.StillNeeded = Math.Max(0, job.Bytes - progress.DownloadedBytes);
+                        job.Fraction = progress.Fraction;
+
+                        // What every running download still has to write counts, not only this one's part.
+                        var free = _owner.FreeSpace(_owner._paths.Downloads);
+                        var fits = free is null || (sized
+                            ? free > _owner.KeepFreeBytes / 2
+                            : free - _jobs.Sum(other => other.StillNeeded) >= _owner.KeepFreeBytes);
+                        sized |= progress.TotalBytes is not null;
+                        if (!fits)
+                        {
+                            job.StillNeeded = 0;
+                            job.Stop.CancelAsync();
+                        }
                     }
-                }
-            }), tooLarge.Token).ConfigureAwait(false);
+                }), stop.Token).ConfigureAwait(false);
+            }
 
             return new PreparedDownload(file, url, sha256, packageId, version, () =>
             {
-                _useless = true;
-                _owner._log.Write(LogLevel.Warning, "winget did not use a file that was downloaded ahead; no more are downloaded ahead in this run.");
+                // Once can be a newer version behind the same link; twice means winget looks somewhere else.
+                if (Interlocked.Increment(ref _ignored) == 2)
+                {
+                    _useless = true;
+                    _owner._log.Write(LogLevel.Warning, "winget did not use files that were downloaded ahead; no more are downloaded ahead in this run.");
+                }
             });
+        }
+
+        private static async Task<bool> IsCompleteAsync(string file, string sha256, CancellationToken cancellationToken)
+        {
+            try
+            {
+                return File.Exists(file) &&
+                       (await FileUtil.Sha256Async(file, cancellationToken).ConfigureAwait(false)).Equals(sha256, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
         }
     }
 

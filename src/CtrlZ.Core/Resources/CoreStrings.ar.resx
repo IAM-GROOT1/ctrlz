@@ -1678,4 +1678,7 @@
   <data name="WingetBootstrapService_RefreshingCatalog" xml:space="preserve">
     <value>يجري تحديث قائمة تطبيقات winget مرة واحدة لهذا التشغيل…</value>
   </data>
+  <data name="WingetSourceInstaller_Installing" xml:space="preserve">
+    <value>يجري التثبيت باستخدام winget</value>
+  </data>
 </root>

@@ -38,11 +38,12 @@ public sealed class PreparedDownload
     /// Before downloading, winget looks there, checks the SHA-256 against its manifest and uses the file only
     /// when it matches, so winget still decides what it installs and how.
     /// </summary>
-    public async Task GiveToWingetAsync(string? tempFolder = null)
+    /// <returns>False when there was nothing to hand over.</returns>
+    public async Task<bool> GiveToWingetAsync(string? tempFolder = null)
     {
         if (PackageId is null || Version is null || !File.Exists(Path))
         {
-            return;
+            return false;
         }
 
         var folder = System.IO.Path.Combine(tempFolder ?? System.IO.Path.GetTempPath(), "WinGet", FolderName(PackageId, Version));
@@ -53,6 +54,7 @@ public sealed class PreparedDownload
             File.Move(Path, target, overwrite: true);
         }).ConfigureAwait(false);
         Path = target;
+        return true;
     }
 
     /// <summary>Tells the run that winget did not use the file, so no more are downloaded for nothing.</summary>

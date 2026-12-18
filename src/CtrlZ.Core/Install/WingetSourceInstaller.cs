@@ -76,9 +76,11 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
                 CoreText.Get("WingetSourceInstaller_WingetIsNotAvailableInstall"));
         }
 
-        // Naming the source saves winget from asking the Microsoft Store about every app. Where an
-        // administrator turned the public list off, apps can still come from the company's own source.
-        var source = isStore ? "msstore" : _winget.IsCatalogBlockedByPolicy ? null : PublicSource;
+        // Naming the source saves winget from asking the Microsoft Store about every app. Where the PC has
+        // sources of its own, or an administrator turned the public list off, winget decides as before.
+        var source = isStore ? "msstore"
+            : !_winget.IsCatalogBlockedByPolicy && await _winget.HasOnlyBuiltInSourcesAsync(cancellationToken).ConfigureAwait(false) ? PublicSource
+            : null;
 
         // The Store picks its own language; winget's catalog has installers per language.
         var culture = InstallLanguage.For(app.InstallLanguage, _language());
@@ -88,11 +90,17 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
         var localized = !isStore ? InstallLanguage.LanguagePackage(app.PackageId, culture) : null;
         var packageId = localized ?? app.PackageId;
         var lastPercent = -1;
+        var handedOver = false;
         if (context.Prepared is { } prepared)
         {
             try
             {
-                await prepared.GiveToWingetAsync().ConfigureAwait(false);
+                handedOver = await prepared.GiveToWingetAsync().ConfigureAwait(false);
+                if (handedOver)
+                {
+                    // winget shows a percentage only for its own download, and there is none now.
+                    context.Report(app, InstallStatus.Installing, CoreText.Get("WingetSourceInstaller_Installing"));
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -149,7 +157,7 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
             withLocale);
         }
 
-        if (context.Prepared is { } given && result.CombinedOutput.Contains(given.Url, StringComparison.OrdinalIgnoreCase))
+        if (handedOver && context.Prepared is { } given && result.CombinedOutput.Contains(given.Url, StringComparison.OrdinalIgnoreCase))
         {
             // winget prints the link of a file only when it downloads it itself.
             given.Ignored();

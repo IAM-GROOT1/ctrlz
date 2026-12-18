@@ -188,10 +188,13 @@ public sealed class DownloadService
                 request.Headers.TryAddWithoutValidation("If-Range", resume.Validator);
             }
 
+            // A server that accepts the connection and then says nothing counts as stalled too.
+            using var headers = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            headers.CancelAfter(StallTimeout);
             HttpResponseMessage response;
             try
             {
-                response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, headers.Token)
                     .ConfigureAwait(false);
             }
             catch (Exception ex) when (IsTransient(ex, cancellationToken))
@@ -199,6 +202,8 @@ public sealed class DownloadService
                 failure = new DownloadException("The download could not start: " + ex.Message, ex);
                 continue;
             }
+
+            headers.CancelAfter(Timeout.InfiniteTimeSpan); // the body has its own stall check
 
             using (response)
             {
