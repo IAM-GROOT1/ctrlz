@@ -131,6 +131,46 @@ public sealed partial class SettingsViewModel : PageViewModelBase
         }
     }
 
+    /// <summary>"Off" first, then 1 to 10.</summary>
+    public IReadOnlyList<LanguageOption> ParallelDownloadChoices { get; } =
+        Enumerable.Range(0, CtrlZ.Core.Install.DownloadAhead.MaxParallel + 1)
+            .Select(count => new LanguageOption(
+                count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                count == 0 ? Loc.Get("Settings_ParallelDownloadsOff")
+                : count == CtrlZ.Core.Install.DownloadAhead.DefaultParallel ? Loc.Format("Settings_ParallelDownloadsDefault", count)
+                : count.ToString(System.Globalization.CultureInfo.CurrentCulture)))
+            .ToList();
+
+    public LanguageOption? SelectedParallelDownloads
+    {
+        get => ParallelDownloadChoices[CtrlZ.Core.Install.DownloadAhead.Clamp(_services.State.Settings.ParallelDownloads)];
+        set
+        {
+            if (value is null || !int.TryParse(value.Code, out var count) || count == _services.State.Settings.ParallelDownloads)
+            {
+                return;
+            }
+
+            _services.State.Settings.ParallelDownloads = count;
+            _services.State.SaveSettings();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool EverydayAppsFirst
+    {
+        get => _services.State.Settings.EverydayAppsFirst;
+        set
+        {
+            if (value != _services.State.Settings.EverydayAppsFirst)
+            {
+                _services.State.Settings.EverydayAppsFirst = value;
+                _services.State.SaveSettings();
+                OnPropertyChanged();
+            }
+        }
+    }
+
     public static IReadOnlyList<LanguageOption> InstallLanguageOptions()
     {
         static string Name(System.Globalization.CultureInfo culture) =>

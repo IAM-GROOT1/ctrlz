@@ -30,7 +30,10 @@ public sealed class DirectUrlSourceInstaller : ISourceInstaller
         try
         {
             context.Report(app, InstallStatus.Downloading, CoreText.Get("DirectUrlSourceInstaller_DownloadingInstaller"), 0);
-            var download = await _downloads.DownloadAsync(
+            var ready = context.Prepared is { } prepared && app.FileName is { } fileName
+                ? await prepared.TakeAsync(app.ExpectedSha256, context.Paths.Downloads, fileName, cancellationToken).ConfigureAwait(false)
+                : null;
+            var download = ready ?? await _downloads.DownloadAsync(
                 app.DownloadUrl,
                 app.FileName,
                 app.ExpectedSha256,

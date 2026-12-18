@@ -93,6 +93,24 @@ public sealed partial class WingetBootstrapService
         return await SetUpAsync(log, giveUpSoon, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Refreshes winget's app list once before a run. A failure only means winget does it itself later.
+    /// </summary>
+    public async Task RefreshCatalogAsync(Action<string> log, CancellationToken cancellationToken = default)
+    {
+        if (!await _winget.IsAvailableAsync(cancellationToken).ConfigureAwait(false) || _winget.IsCatalogBlockedByPolicy)
+        {
+            return;
+        }
+
+        log(CoreText.Get("WingetBootstrapService_RefreshingCatalog"));
+        var result = await _winget.RefreshCatalogAsync(cancellationToken).ConfigureAwait(false);
+        if (result.ExitCode != 0)
+        {
+            _log.Write(LogLevel.Warning, $"winget source update ended with {result.ExitCode}.");
+        }
+    }
+
     /// <summary>Downloads and registers App Installer.</summary>
     internal async Task<bool> SetUpAsync(Action<string> log, bool giveUpSoon, CancellationToken cancellationToken)
     {

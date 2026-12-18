@@ -3670,4 +3670,22 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Readiness_KeepCopyTheRest" xml:space="preserve">
     <value>Copiar el resto</value>
   </data>
+  <data name="Settings_ParallelDownloads" xml:space="preserve">
+    <value>Descargas simultáneas</value>
+  </data>
+  <data name="Settings_ParallelDownloadsOff" xml:space="preserve">
+    <value>Desactivado: descargar cada aplicación cuando llegue su turno</value>
+  </data>
+  <data name="Settings_ParallelDownloadsDefault" xml:space="preserve">
+    <value>{0} (recomendado)</value>
+  </data>
+  <data name="Settings_ParallelDownloadsNote" xml:space="preserve">
+    <value>Mientras se instala una aplicación, CTRL+Z ya descarga las siguientes. Las aplicaciones se siguen instalando de una en una y se comprueba cada archivo descargado por adelantado. Elija un número mayor si su conexión es rápida, o menor si es lenta o compartida.</value>
+  </data>
+  <data name="Settings_EverydayAppsFirst" xml:space="preserve">
+    <value>Instalar primero las aplicaciones de uso diario y al final las grandes</value>
+  </data>
+  <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
+    <value>Los navegadores y las aplicaciones de chat van primero, para que pueda usar el PC pronto. Los juegos, las herramientas de desarrollo y las aplicaciones muy grandes van al final. Una aplicación que necesita otra sigue esperándola. Desactívelo para mantener el orden de su perfil.</value>
+  </data>
 </root>

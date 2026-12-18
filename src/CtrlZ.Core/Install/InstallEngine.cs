@@ -23,6 +23,7 @@ public sealed partial class InstallEngine
     private readonly WingetBootstrapService _wingetBootstrap;
     private readonly IAppLog _log;
     private readonly DependencyCatalog _catalog;
+    private readonly DownloadAhead? _ahead;
 
     public InstallEngine(
         AppPaths paths,
@@ -31,8 +32,10 @@ public sealed partial class InstallEngine
         ProfileStore profiles,
         WingetBootstrapService wingetBootstrap,
         IAppLog log,
-        DependencyCatalog? catalog = null)
+        DependencyCatalog? catalog = null,
+        DownloadAhead? ahead = null)
     {
+        _ahead = ahead;
         _catalog = catalog ?? DependencyCatalog.Empty;
         _paths = paths;
         _installers = installers;
@@ -52,7 +55,10 @@ public sealed partial class InstallEngine
     public DependencyCatalog Catalog => _catalog;
 
     /// <summary>The order and dependencies the engine uses; the preview builds the same plan.</summary>
-    public InstallOrderResult PlanOrder(AppProfile profile) => new InstallOrderPlanner(_catalog).Plan(profile);
+    public InstallOrderResult PlanOrder(AppProfile profile) => new InstallOrderPlanner(_catalog, EverydayAppsFirst()).Plan(profile);
+
+    /// <summary>The Settings choice to install small, everyday apps before large ones.</summary>
+    public Func<bool> EverydayAppsFirst { get; init; } = () => false;
 
     public InstallState CreateState(AppProfile profile, string? profilePath)
     {
@@ -173,6 +179,7 @@ public sealed partial class InstallEngine
                 var needsWinget = state.Items.Any(i => i.Status == InstallStatus.Queued &&
                     apps.TryGetValue(i.AppId, out var app) && WingetSourceInstaller.IsStoreProduct(app));
                 await _wingetBootstrap.EnsureReadyAsync(sessionLog.Line, cancellationToken, giveUpSoon: !needsWinget).ConfigureAwait(false);
+                await _wingetBootstrap.RefreshCatalogAsync(sessionLog.Line, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -196,6 +203,17 @@ public sealed partial class InstallEngine
         state.Items = state.Items
             .OrderBy(item => rank.TryGetValue(item.AppId, out var position) ? position : int.MaxValue)
             .ToList();
+        var queued = profile.Apps.Where(app => app.Enabled).DistinctBy(app => app.Id).ToDictionary(app => app.Id, StringComparer.Ordinal);
+        await using var ahead = _ahead?.Start(
+            state.Items.Where(item => item.Status == InstallStatus.Queued && !loopReasons.ContainsKey(item.AppId))
+                .Select(item => queued.GetValueOrDefault(item.AppId)).OfType<AppEntry>(),
+            ElevationService.IsElevated,
+            cancellationToken);
+        if (ahead is not null)
+        {
+            sessionLog.Line(CoreText.Format("DownloadAhead_Started", ahead.Parallel));
+        }
+
         var total = state.Items.Count;
         var index = 0;
         foreach (var item in state.Items)
@@ -235,6 +253,7 @@ public sealed partial class InstallEngine
                 item.Detail = notAttempted;
                 item.NotAttempted = true;
                 item.UpdatedUtc = DateTimeOffset.UtcNow;
+                ahead?.Drop(app);
                 _stateStore.Save(state);
                 sessionLog.Line($"[{item.Name}] {notAttempted}");
                 sessionLog.Report(item, item.Status, item.Detail, null);
@@ -266,6 +285,7 @@ public sealed partial class InstallEngine
             var context = new InstallContext(_paths, adapter, _log, ElevationService.IsElevated);
             try
             {
+                context.Prepared = ahead is null ? null : await ahead.TakeAsync(app, context, cancellationToken).ConfigureAwait(false);
                 var result = await installer.InstallAsync(app, context, cancellationToken).ConfigureAwait(false);
                 item.ExitCode = result.ExitCode;
                 item.UpdatedUtc = DateTimeOffset.UtcNow;
@@ -313,6 +333,10 @@ public sealed partial class InstallEngine
                 item.UpdatedUtc = DateTimeOffset.UtcNow;
                 _log.Write(LogLevel.Error, $"Unexpected failure installing {app.Name}.", ex);
                 sessionLog.Line(CoreText.Format("InstallEngine_UnexpectedFailure", item.Name, ex.Message));
+            }
+            finally
+            {
+                context.Prepared?.Discard();
             }
 
             _stateStore.Save(state);

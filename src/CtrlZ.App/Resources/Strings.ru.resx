@@ -3748,4 +3748,22 @@
   <data name="Readiness_KeepCopyTheRest" xml:space="preserve">
     <value>Скопировать остальное</value>
   </data>
+  <data name="Settings_ParallelDownloads" xml:space="preserve">
+    <value>Одновременные загрузки</value>
+  </data>
+  <data name="Settings_ParallelDownloadsOff" xml:space="preserve">
+    <value>Выкл. – скачивать каждое приложение, когда подойдёт его очередь</value>
+  </data>
+  <data name="Settings_ParallelDownloadsDefault" xml:space="preserve">
+    <value>{0} (рекомендуется)</value>
+  </data>
+  <data name="Settings_ParallelDownloadsNote" xml:space="preserve">
+    <value>Пока устанавливается одно приложение, CTRL+Z уже скачивает следующие. Устанавливаются приложения по-прежнему по одному, и каждый скачанный заранее файл проверяется. Для быстрого подключения выберите большее число, для медленного или общего – меньшее.</value>
+  </data>
+  <data name="Settings_EverydayAppsFirst" xml:space="preserve">
+    <value>Сначала устанавливать повседневные приложения, а большие – в конце</value>
+  </data>
+  <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
+    <value>Браузеры и приложения для общения идут первыми, чтобы компьютером можно было пользоваться раньше. Игры, инструменты разработчика и очень большие приложения идут последними. Приложение, которому нужно другое, по-прежнему ждёт его. Выключите, чтобы сохранить порядок профиля.</value>
+  </data>
 </root>

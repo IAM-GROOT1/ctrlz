@@ -19,6 +19,8 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
     // winget's "no installer fits" and "no package found".
     private const int NoApplicableInstaller = unchecked((int)0x8A150010);
     private const int NoPackageFound = unchecked((int)0x8A150014);
+    private const int NoSuchSource = unchecked((int)0x8A150012);
+    private const string PublicSource = "winget";
 
     /// <param name="direct">
     /// Installs from winget's public catalog without winget when winget is missing or fails;
@@ -53,9 +55,9 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
                 CoreText.Get("WingetSourceInstaller_NoWingetPackageIdIs"));
         }
 
-        var source = IsStoreProduct(app) ? "msstore" : null;
+        var isStore = IsStoreProduct(app);
         // Store products are not in winget's public catalog, so only winget can install them.
-        var direct = source is null ? _direct : null;
+        var direct = isStore ? null : _direct;
 
         if (!await _winget.IsAvailableAsync(cancellationToken).ConfigureAwait(false))
         {
@@ -74,19 +76,42 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
                 CoreText.Get("WingetSourceInstaller_WingetIsNotAvailableInstall"));
         }
 
+        // Naming the source saves winget from asking the Microsoft Store about every app. Where an
+        // administrator turned the public list off, apps can still come from the company's own source.
+        var source = isStore ? "msstore" : _winget.IsCatalogBlockedByPolicy ? null : PublicSource;
+
         // The Store picks its own language; winget's catalog has installers per language.
         var culture = InstallLanguage.For(app.InstallLanguage, _language());
         // English (US) is what nearly every installer is in, and many declare no language at all, so
         // asking for it would only make winget look twice.
-        var locale = source is null && !InstallLanguage.IsEnglishUs(culture) ? culture.Name : null;
-        var localized = source is null ? InstallLanguage.LanguagePackage(app.PackageId, culture) : null;
+        var locale = !isStore && !InstallLanguage.IsEnglishUs(culture) ? culture.Name : null;
+        var localized = !isStore ? InstallLanguage.LanguagePackage(app.PackageId, culture) : null;
         var packageId = localized ?? app.PackageId;
         var lastPercent = -1;
+        if (context.Prepared is { } prepared)
+        {
+            try
+            {
+                await prepared.GiveToWingetAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                context.Warn($"The file downloaded ahead for {app.PackageId} could not be given to winget: {ex.Message}");
+            }
+        }
+
         var result = await RunWingetAsync(packageId, locale).ConfigureAwait(false);
         if (localized is not null && IsNotFound(result))
         {
             context.Line(CoreText.Format("InstallLanguage_NoLanguagePackage", localized, app.PackageId));
             packageId = app.PackageId;
+            result = await RunWingetAsync(packageId, locale).ConfigureAwait(false);
+        }
+
+        if (source == PublicSource && IsNotInSource(result))
+        {
+            // Only another source this PC has (a company's, or the Store) can know it.
+            source = null;
             result = await RunWingetAsync(packageId, locale).ConfigureAwait(false);
         }
 
@@ -122,6 +147,12 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
             },
             cancellationToken,
             withLocale);
+        }
+
+        if (context.Prepared is { } given && result.CombinedOutput.Contains(given.Url, StringComparison.OrdinalIgnoreCase))
+        {
+            // winget prints the link of a file only when it downloads it itself.
+            given.Ignored();
         }
 
         var combined = result.CombinedOutput;
@@ -190,6 +221,9 @@ public sealed partial class WingetSourceInstaller : ISourceInstaller
     internal static bool IsNoInstallerForLanguage(ProcessResult result) =>
         result.ExitCode == NoApplicableInstaller ||
         result.ExitCode != 0 && result.CombinedOutput.Contains("No applicable installer", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The package is not in winget's public source, or this PC has no source of that name.</summary>
+    internal static bool IsNotInSource(ProcessResult result) => IsNotFound(result) || result.ExitCode == NoSuchSource;
 
     internal static bool IsNotFound(ProcessResult result) =>
         result.ExitCode == NoPackageFound ||

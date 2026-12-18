@@ -177,6 +177,10 @@ public sealed class WingetCli
             cancellationToken);
     }
 
+    /// <summary>Brings winget's copy of its public app list up to date, so the installs that follow do not have to.</summary>
+    public Task<ProcessResult> RefreshCatalogAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(["source", "update", "--name", "winget", "--disable-interactivity"], TimeSpan.FromMinutes(2), null, cancellationToken);
+
     public Task<ProcessResult> InstallAsync(
         string packageId,
         string? source,

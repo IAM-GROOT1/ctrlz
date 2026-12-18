@@ -119,7 +119,10 @@ public sealed partial class WingetDirectInstaller
         try
         {
             context.Report(app, InstallStatus.Downloading, CoreText.Get("DirectUrlSourceInstaller_DownloadingInstaller"), 0);
-            download = await _downloads.DownloadAsync(
+            var ready = context.Prepared is { } prepared
+                ? await prepared.TakeAsync(installer.Sha256, context.Paths.Downloads, FileName(manifest, installer), cancellationToken).ConfigureAwait(false)
+                : null;
+            download = ready ?? await _downloads.DownloadAsync(
                 installer.Url,
                 FileName(manifest, installer),
                 installer.Sha256,

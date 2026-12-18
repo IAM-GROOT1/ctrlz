@@ -140,7 +140,7 @@ public sealed class CliRunner
     }
 
     private InstallPlan Plan(AppProfile profile) =>
-        new InstallPlanner(_env.FileExists, _env.IsSigned, _env.Engine.Catalog).Build(profile, profile.Name);
+        new InstallPlanner(_env.FileExists, _env.IsSigned, _env.Engine.Catalog, _env.Engine.PlanOrder).Build(profile, profile.Name);
 
     private IReadOnlyList<CommandPreviewLine> Commands(InstallPlan plan, AppProfile profile) =>
         CommandPreview.ForPlan(plan, profile, _env.Origins.Get(profile.Id), _env.Approvals);
