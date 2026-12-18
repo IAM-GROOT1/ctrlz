@@ -106,6 +106,44 @@ public sealed class DownloadAhead
         _ => false
     };
 
+    /// <summary>
+    /// Removes files downloaded ahead that nobody used, also those of a run that was cut off by a crash.
+    /// Never call it with true while a run is active.
+    /// </summary>
+    /// <param name="finished">False keeps complete files, for a paused run that may be resumed.</param>
+    public void RemoveFiles(bool finished)
+    {
+        try
+        {
+            if (!Directory.Exists(_paths.Downloads))
+            {
+                return;
+            }
+
+            foreach (var file in Directory.GetFiles(_paths.Downloads, "*" + Suffix + "*")
+                         .Where(file => IsOurs(Path.GetFileName(file)) && (finished || !file.EndsWith(Suffix, StringComparison.Ordinal))))
+            {
+                try
+                {
+                    File.Delete(file);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // The next run tries again.
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The same.
+        }
+    }
+
+    /// <summary>A SHA-256 followed by our suffix, with or without the endings of an unfinished download.</summary>
+    private static bool IsOurs(string name) =>
+        name.Length >= 64 + Suffix.Length && name[..64].All(char.IsAsciiHexDigit) &&
+        name[64..] is Suffix or Suffix + ".part" or Suffix + ".part.meta";
+
     internal sealed class Job(AppEntry app)
     {
         public AppEntry App { get; } = app;
@@ -119,6 +157,9 @@ public sealed class DownloadAhead
 
         /// <summary>Past the catalog lookup: bytes are being asked for.</summary>
         public bool Downloading { get; set; }
+
+        /// <summary>All bytes are here and the SHA-256 is being computed: that takes a while and is not a stall.</summary>
+        public bool Verifying { get; set; }
 
         public long Bytes { get; set; }
         public long StillNeeded { get; set; }
@@ -195,7 +236,7 @@ public sealed class DownloadAhead
                 cancellationToken.ThrowIfCancellationRequested();
                 lock (_gate)
                 {
-                    if (!job.Result.Task.IsCompleted && Environment.TickCount64 - job.LastByteAt > _owner.GiveUpAfter.TotalMilliseconds)
+                    if (!job.Result.Task.IsCompleted && !job.Verifying && Environment.TickCount64 - job.LastByteAt > _owner.GiveUpAfter.TotalMilliseconds)
                     {
                         Abandon(job);
                         _owner._log.Write(LogLevel.Warning, $"The download ahead for {app.Name} stalled; its installer downloads it instead.");
@@ -249,39 +290,8 @@ public sealed class DownloadAhead
             await _stop.CancelAsync().ConfigureAwait(false);
             await _work.ConfigureAwait(false);
             _stop.Dispose();
-            foreach (var file in Leftovers().Where(file => Finished || !file.EndsWith(Suffix, StringComparison.Ordinal)))
-            {
-                try
-                {
-                    File.Delete(file);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    // The next run tries again.
-                }
-            }
+            _owner.RemoveFiles(finished: Finished);
         }
-
-        private IReadOnlyList<string> Leftovers()
-        {
-            try
-            {
-                // Also what a run that was cut off (a crash, a power cut) left behind.
-                return Directory.Exists(_owner._paths.Downloads)
-                    ? Directory.GetFiles(_owner._paths.Downloads, "*" + Suffix + "*")
-                        .Where(file => IsOurs(Path.GetFileName(file))).ToList()
-                    : [];
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return [];
-            }
-        }
-
-        /// <summary>A SHA-256 followed by our suffix, with or without the endings of an unfinished download.</summary>
-        private static bool IsOurs(string name) =>
-            name.Length >= 64 + Suffix.Length && name[..64].All(char.IsAsciiHexDigit) &&
-            name[64..] is Suffix or Suffix + ".part" or Suffix + ".part.meta";
 
         private async Task WorkAsync(CancellationToken cancellationToken)
         {
@@ -381,7 +391,10 @@ public sealed class DownloadAhead
                 try
                 {
                     prepared = await PrepareAsync(job, cancellationToken).ConfigureAwait(false);
-                    Interlocked.Exchange(ref _failedLookups, 0);
+                    lock (_gate)
+                    {
+                        _failedLookups = 0;
+                    }
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
@@ -389,14 +402,24 @@ public sealed class DownloadAhead
                 }
                 catch (OperationCanceledException)
                 {
-                    // Abandoned, or too large for the drive.
+                    // Abandoned, too large for the drive, or the catalog did not answer in time.
+                    lock (_gate)
+                    {
+                        if (!job.Downloading && !job.Abandoned && ++_failedLookups >= 2)
+                        {
+                            _useless = true;
+                        }
+                    }
                 }
                 catch (WingetCatalogException ex)
                 {
                     _owner._log.Write(LogLevel.Warning, $"{job.App.Name} could not be looked up for downloading ahead: {ex.Message}");
-                    if (Interlocked.Increment(ref _failedLookups) >= 2)
+                    lock (_gate)
                     {
-                        _useless = true; // the catalog is out of reach; do not ask it for every app
+                        if (++_failedLookups >= 2)
+                        {
+                            _useless = true; // the catalog is out of reach; do not ask it for every app
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -479,6 +502,7 @@ public sealed class DownloadAhead
                 }
 
                 job.Downloading = true;
+                job.Verifying = true; // a file kept from a paused run is checked first
                 job.LastByteAt = Environment.TickCount64;
             }
 
@@ -494,6 +518,12 @@ public sealed class DownloadAhead
             }
             else
             {
+                lock (_gate)
+                {
+                    job.Verifying = false;
+                    job.LastByteAt = Environment.TickCount64;
+                }
+
                 using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, job.Stop.Token);
                 var sized = false;
                 await _owner._downloads.DownloadAsync(url, name, sha256, new Direct(progress =>
@@ -509,6 +539,7 @@ public sealed class DownloadAhead
                         job.Bytes = Math.Max(progress.TotalBytes ?? 0, progress.DownloadedBytes);
                         job.StillNeeded = Math.Max(0, job.Bytes - progress.DownloadedBytes);
                         job.Fraction = progress.Fraction;
+                        job.Verifying = progress.Fraction >= 1;
 
                         // What every running download still has to write counts, not only this one's part.
                         var free = _owner.FreeSpace(_owner._paths.Downloads);

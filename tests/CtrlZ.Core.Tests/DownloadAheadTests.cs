@@ -427,6 +427,20 @@ public class DownloadAheadTests
         Assert.Equal(["/b.exe"], server.Asked);
     }
 
+    [Fact]
+    public async Task Discarding_a_paused_session_removes_its_downloads()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var ahead = Ahead(paths, OpenServer());
+        var run = ahead.Start([Link("a")], false, default)!;
+        await Until(() => Ready(paths) == 1);
+        await run.DisposeAsync();
+        ahead.RemoveFiles(finished: true);
+
+        Assert.Empty(Directory.GetFiles(paths.Downloads));
+    }
+
     private const string Public = """{"Arg":"https://cdn.winget.microsoft.com/cache","Data":"x","Identifier":"x","Name":"winget","Type":"Microsoft.PreIndexed.Package"}""";
     private const string Store = """{"Arg":"https://storeedgefd.dsx.mp.microsoft.com/v9.0","Data":"","Identifier":"StoreEdgeFD","Name":"msstore","Type":"Microsoft.Rest"}""";
     private const string Company = """{"Arg":"https://apps.contoso.test/api","Data":"","Identifier":"c","Name":"contoso","Type":"Microsoft.Rest"}""";

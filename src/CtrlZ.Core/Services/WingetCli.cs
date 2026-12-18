@@ -185,7 +185,7 @@ public sealed class WingetCli
 
     /// <summary>
     /// True when winget knows only Microsoft's own sources. A company can add its own and rank it first, and
-    /// then winget has to choose the source itself. Asked once; false when winget does not answer.
+    /// then winget has to choose the source itself. Asked until it answers; false when it does not.
     /// </summary>
     public async Task<bool> HasOnlyBuiltInSourcesAsync(CancellationToken cancellationToken = default)
     {
@@ -197,7 +197,11 @@ public sealed class WingetCli
         var result = await RunAsync(["source", "export", "--disable-interactivity"], TimeSpan.FromSeconds(30), null, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         var only = result.ExitCode == 0 && AreBuiltInSources(result.StandardOutput);
-        _onlyBuiltInSources = only;
+        if (result.ExitCode == 0)
+        {
+            _onlyBuiltInSources = only;
+        }
+
         _log.Write(LogLevel.Info, only ? "winget has only its built-in sources." : "winget has other sources, or did not list them; it chooses the source itself.");
         return only;
     }

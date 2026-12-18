@@ -111,6 +111,9 @@ public sealed partial class InstallEngine
         return state;
     }
 
+    /// <summary>Removes what a paused run had downloaded ahead; for when its session is discarded.</summary>
+    public void DiscardDownloads() => _ahead?.RemoveFiles(finished: true);
+
     public InstallState? LoadSavedState() => _stateStore.Load();
 
     public InstallState? LoadResumableState()
@@ -379,6 +382,10 @@ public sealed partial class InstallEngine
         if (ahead is not null)
         {
             ahead.Finished = true;
+        }
+        else
+        {
+            DiscardDownloads();
         }
 
         state.LastError = state.FailedCount > 0
