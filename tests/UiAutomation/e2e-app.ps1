@@ -223,6 +223,13 @@ try {
     & $Cli install $profile --yes | Out-File (Join-Path $Out 'install.txt'); Check ($LASTEXITCODE -eq 0) "install (exit $LASTEXITCODE)"
     foreach ($app in 'Notepad++*', '*CPU-Z*', 'KeePassXC*') { Check (Listed $app) "$app is installed" }
     Get-Content (Join-Path $Out 'install.txt') | Where-Object { $_ -match '--locale|no installer in|not in winget' } | ForEach-Object { Note "  $_" }
+    $installLines = Get-Content (Join-Path $Out 'install.txt')
+    $installLines | Where-Object { $_ -match '^.{0,30}\[\d/\d\]|winget install|already download|app list once|Downloading http|success' } | ForEach-Object { Note "  $_" }
+    $installText = $installLines | Out-String
+    Check ($installText -match 'next ones are already downloading \(up to 3') 'the next apps are downloaded ahead'
+    Check ($installText -match 'is already downloaded and its SHA-256 matches') 'an app was ready before its turn'
+    Check (-not (Get-ChildItem (Join-Path $data 'logs') -Filter *.log -Recurse | Select-String 'winget did not use a file')) 'winget used the files downloaded ahead'
+    Check (-not (Get-ChildItem (Join-Path $data 'downloads') -Filter '*.ahead*' -ErrorAction SilentlyContinue)) 'nothing downloaded ahead is left behind'
 
     Note "== Install in another language"
     Set-Content (Join-Path $data 'settings.json') (@{ theme = 'dark'; language = 'en'; hasCompletedOnboarding = $true; autoRefreshCatalog = $false; autoCheckForUpdates = $false; installLanguage = 'de-DE' } | ConvertTo-Json)
