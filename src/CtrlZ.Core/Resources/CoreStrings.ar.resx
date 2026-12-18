@@ -1669,4 +1669,16 @@
   <data name="WingetDirect_DependencyMissing" xml:space="preserve">
     <value>يحتاج إلى {0} الذي تعذر تثبيته، لذا قد لا يعمل.</value>
   </data>
+  <data name="DownloadAhead_Started" xml:space="preserve">
+    <value>أثناء تثبيت تطبيق، يجري بالفعل تنزيل التطبيقات التالية (حتى {0} في الوقت نفسه).</value>
+  </data>
+  <data name="DownloadAhead_Ready" xml:space="preserve">
+    <value>تم تنزيل {0} مسبقًا وقيمة SHA-256 مطابقة.</value>
+  </data>
+  <data name="WingetBootstrapService_RefreshingCatalog" xml:space="preserve">
+    <value>يجري تحديث قائمة تطبيقات winget مرة واحدة لهذا التشغيل…</value>
+  </data>
+  <data name="WingetSourceInstaller_Installing" xml:space="preserve">
+    <value>يجري التثبيت باستخدام winget</value>
+  </data>
 </root>

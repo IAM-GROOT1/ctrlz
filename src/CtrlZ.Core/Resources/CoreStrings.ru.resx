@@ -1655,4 +1655,16 @@
   <data name="WingetDirect_DependencyMissing" xml:space="preserve">
     <value>Ему нужен {0}, который не удалось установить, поэтому оно может не запуститься.</value>
   </data>
+  <data name="DownloadAhead_Started" xml:space="preserve">
+    <value>Пока устанавливается одно приложение, следующие уже скачиваются (не более {0} одновременно).</value>
+  </data>
+  <data name="DownloadAhead_Ready" xml:space="preserve">
+    <value>{0}: уже скачано, SHA-256 совпадает.</value>
+  </data>
+  <data name="WingetBootstrapService_RefreshingCatalog" xml:space="preserve">
+    <value>Список приложений winget обновляется один раз для этого запуска…</value>
+  </data>
+  <data name="WingetSourceInstaller_Installing" xml:space="preserve">
+    <value>Устанавливается через winget</value>
+  </data>
 </root>

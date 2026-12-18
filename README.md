@@ -172,6 +172,9 @@ the fresh install) and opens the right page. Open it again with **Settings → W
   embedded snapshot + cached fallback for offline use.
 - Silent, ordered installation with **per-app status, progress, live logs, retry, pause,
   resume after reboot, failed-app isolation, and UAC relaunch**.
+- **Faster on many apps.** While one app installs, the next three are already downloading, each checked
+  against its SHA-256. **Settings → Installing** changes the number or turns it off. Browsers and chat
+  apps install first and very large apps last, unless you turn that off to keep your own order.
 - **Install now** in the Catalog and Add App installs without saving a profile first, with the same
   preview and checks.
 - **Install in your language.** Apps install in Windows' display language when they offer an

@@ -333,6 +333,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
         else
         {
             _services.InstallStates.Clear();
+            _services.InstallEngine.DiscardDownloads();
             _state = null;
             LogPath = null;
             BuildPreview();
@@ -359,6 +360,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
         }
 
         _services.InstallStates.Clear();
+        _services.InstallEngine.DiscardDownloads();
         _state = null;
         HasResume = false;
         HasReboot = false;

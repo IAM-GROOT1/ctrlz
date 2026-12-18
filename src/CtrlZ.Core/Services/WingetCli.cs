@@ -177,6 +177,63 @@ public sealed class WingetCli
             cancellationToken);
     }
 
+    /// <summary>Brings winget's copy of its public app list up to date, so the installs that follow do not have to.</summary>
+    public Task<ProcessResult> RefreshCatalogAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(["source", "update", "--name", "winget", "--disable-interactivity"], TimeSpan.FromSeconds(45), null, cancellationToken);
+
+    private bool? _onlyBuiltInSources;
+
+    /// <summary>
+    /// True when winget knows only Microsoft's own sources. A company can add its own and rank it first, and
+    /// then winget has to choose the source itself. Asked until it answers; false when it does not.
+    /// </summary>
+    public async Task<bool> HasOnlyBuiltInSourcesAsync(CancellationToken cancellationToken = default)
+    {
+        if (_onlyBuiltInSources is { } known)
+        {
+            return known;
+        }
+
+        var result = await RunAsync(["source", "export", "--disable-interactivity"], TimeSpan.FromSeconds(30), null, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        var only = result.ExitCode == 0 && AreBuiltInSources(result.StandardOutput);
+        if (result.ExitCode == 0)
+        {
+            _onlyBuiltInSources = only;
+        }
+
+        _log.Write(LogLevel.Info, only ? "winget has only its built-in sources." : "winget has other sources, or did not list them; it chooses the source itself.");
+        return only;
+    }
+
+    /// <summary>Reads <c>winget source export</c>: one JSON object per line.</summary>
+    internal static bool AreBuiltInSources(string export)
+    {
+        var sawPublic = false;
+        foreach (var line in export.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(line => line.StartsWith('{')))
+        {
+            try
+            {
+                using var json = System.Text.Json.JsonDocument.Parse(line);
+                var name = json.RootElement.GetProperty("Name").GetString();
+                var host = Uri.TryCreate(json.RootElement.GetProperty("Arg").GetString(), UriKind.Absolute, out var uri) ? uri.Host : null;
+                var isPublic = name == "winget" && host == "cdn.winget.microsoft.com";
+                sawPublic |= isPublic;
+                if (!isPublic && !(name == "msstore" && host == "storeedgefd.dsx.mp.microsoft.com") &&
+                    !(name == "winget-font" && host == "cdn.winget.microsoft.com"))
+                {
+                    return false;
+                }
+            }
+            catch (Exception ex) when (ex is System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException)
+            {
+                return false;
+            }
+        }
+
+        return sawPublic;
+    }
+
     public Task<ProcessResult> InstallAsync(
         string packageId,
         string? source,

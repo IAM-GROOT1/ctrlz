@@ -18,21 +18,26 @@ public sealed class InstallPlanner
     private readonly Func<string, bool?> _isSigned;
     private readonly Install.DependencyCatalog _catalog;
 
+    private readonly Func<AppProfile, Install.InstallOrderResult> _order;
+
+    /// <param name="order">The engine's own <see cref="Install.InstallEngine.PlanOrder"/>, so the preview shows the order that will run.</param>
     public InstallPlanner(
         Func<string, bool>? fileExists = null,
         Func<string, bool?>? isSigned = null,
-        Install.DependencyCatalog? catalog = null)
+        Install.DependencyCatalog? catalog = null,
+        Func<AppProfile, Install.InstallOrderResult>? order = null)
     {
         _fileExists = fileExists ?? SafeFileExists;
         _isSigned = isSigned ?? ProbeSignature;
         _catalog = catalog ?? Install.DependencyCatalog.Empty;
+        _order = order ?? (profile => new Install.InstallOrderPlanner(_catalog).Plan(profile));
     }
 
     /// <summary>Describes the run in exactly the order the install engine uses.</summary>
     public InstallPlan Build(AppProfile profile, string profileName)
     {
         var items = new List<InstallPlanItem>();
-        var plan = new Install.InstallOrderPlanner(_catalog).Plan(profile);
+        var plan = _order(profile);
         var order = 0;
 
         foreach (var app in plan.Ordered)

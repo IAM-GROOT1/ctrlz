@@ -40,8 +40,12 @@ public sealed class InstallOrderPlanner
 
     private readonly DependencyCatalog _catalog;
 
-    public InstallOrderPlanner(DependencyCatalog? catalog = null)
+    private readonly bool _everydayFirst;
+
+    /// <param name="everydayFirst">Sort small, everyday apps before large ones; false keeps the profile's own order.</param>
+    public InstallOrderPlanner(DependencyCatalog? catalog = null, bool everydayFirst = false)
     {
+        _everydayFirst = everydayFirst;
         _catalog = catalog ?? DependencyCatalog.Empty;
     }
 
@@ -131,6 +135,12 @@ public sealed class InstallOrderPlanner
                     missing.Add(CoreText.Format("InstallOrderPlanner_IsSetToInstallAfter", app.Name, after));
                 }
             }
+        }
+
+        if (_everydayFirst)
+        {
+            // Stable. Dependencies and "install after" still win: they are placed first below.
+            order = order.OrderBy(id => EverydayFirst.Rank(nodes[id])).ToList();
         }
 
         var cycleMembers = FindCycles(order, edges, out var cycles, nodes);

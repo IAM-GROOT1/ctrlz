@@ -64,6 +64,18 @@
                                       AutomationProperties.LabeledBy="{Binding ElementName=InstallLanguageLabel}" />
                             <TextBlock Text="{l:Tr Settings_InstallLanguageNote}" Style="{StaticResource Text.Caption}"
                                        TextWrapping="Wrap" Margin="0,8,0,14" />
+                            <TextBlock x:Name="ParallelDownloadsLabel" Text="{l:Tr Settings_ParallelDownloads}" Style="{StaticResource Text.Label}" />
+                            <ComboBox ItemsSource="{Binding ParallelDownloadChoices}" SelectedItem="{Binding SelectedParallelDownloads, Mode=TwoWay}"
+                                      DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="220"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=ParallelDownloadsLabel}" />
+                            <TextBlock Text="{l:Tr Settings_ParallelDownloadsNote}" Style="{StaticResource Text.Caption}"
+                                       TextWrapping="Wrap" Margin="0,8,0,14" />
+                            <CheckBox AutomationProperties.Name="{l:Tr Settings_EverydayAppsFirst}" Margin="0,0,0,0"
+                                      IsChecked="{Binding EverydayAppsFirst, Mode=TwoWay}">
+                                <TextBlock Text="{l:Tr Settings_EverydayAppsFirst}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Text="{l:Tr Settings_EverydayAppsFirstNote}"
+                                       Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,14" />
                             <CheckBox AutomationProperties.Name="{l:Tr Settings_ShowAPreviewBeforeInstalling}" Margin="0,0,0,0"
                                       IsChecked="{Binding ShowInstallPreview, Mode=TwoWay}">
                                 <TextBlock Text="{l:Tr Settings_ShowAPreviewBeforeInstalling}" TextWrapping="Wrap" />

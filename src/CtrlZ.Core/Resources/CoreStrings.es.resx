@@ -1631,4 +1631,16 @@
   <data name="WingetDirect_DependencyMissing" xml:space="preserve">
     <value>Necesita {0}, que no se pudo instalar, así que puede que no se inicie.</value>
   </data>
+  <data name="DownloadAhead_Started" xml:space="preserve">
+    <value>Mientras se instala una aplicación, las siguientes ya se están descargando (hasta {0} a la vez).</value>
+  </data>
+  <data name="DownloadAhead_Ready" xml:space="preserve">
+    <value>{0} ya está descargado y su SHA-256 coincide.</value>
+  </data>
+  <data name="WingetBootstrapService_RefreshingCatalog" xml:space="preserve">
+    <value>Actualizando una vez la lista de aplicaciones de winget para esta ejecución…</value>
+  </data>
+  <data name="WingetSourceInstaller_Installing" xml:space="preserve">
+    <value>Instalando con winget</value>
+  </data>
 </root>

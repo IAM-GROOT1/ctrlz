@@ -29,6 +29,9 @@ public sealed class InstallContext
     public IAppLog Log { get; }
     public bool IsElevated { get; }
 
+    /// <summary>This app's installer when it was downloaded before its turn; used only if it is the file needed.</summary>
+    public PreparedDownload? Prepared { get; set; }
+
     public void Line(string message)
     {
         Sink.Line(message);
