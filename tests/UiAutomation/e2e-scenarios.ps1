@@ -146,7 +146,12 @@ try {
     New-Data 'updates'
     $id = 'KeePassXCTeam.KeePassXC'
     $older = @(winget.exe show --id $id --exact --versions --source winget --accept-source-agreements --disable-interactivity | Where-Object { $_ -match '^\d+(\.\d+)+\s*$' })[2].Trim()
-    $null = winget.exe install --id $id --exact --version $older --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+    # The install that was cut off may still be finishing in Windows Installer, which does one at a time.
+    foreach ($try in 1..12) {
+        $null = winget.exe install --id $id --exact --version $older --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+        if ($LASTEXITCODE -ne -1978334974) { break }
+        Note '  another install is still finishing'; Start-Sleep 10
+    }
     Note "  KeePassXC $older installed: exit $LASTEXITCODE"
     Run updates; Must ($code -eq 0 -and $text -match ("$([regex]::Escape($id))\s+$([regex]::Escape($older))\S* -> ")) 'the old version is listed with its update'
     Run updates --id $id; Must ($code -eq 5) 'nothing is updated without --yes'

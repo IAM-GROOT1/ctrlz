@@ -325,7 +325,7 @@ public class DownloadAheadTests
         var paths = Paths(temp);
         var server = new FileServer(); // accepts the request and never answers
         var ahead = new DownloadAhead(paths, new DownloadService(paths, TestFactory.Log, new HttpClient(server)),
-            (id, _) => Task.FromResult<WingetManifest?>(Manifest(id)), TestFactory.Log) { GiveUpAfter = TimeSpan.FromMilliseconds(300) };
+            (id, _) => Task.FromResult<WingetManifest?>(Manifest(id)), TestFactory.Log) { GiveUpAfter = TimeSpan.FromMilliseconds(300), FreeSpace = _ => null };
         await using var run = ahead.Start([Link("a")], false, default)!;
         await Until(() => server.Asked.Count == 1);
 
@@ -340,7 +340,7 @@ public class DownloadAheadTests
         var asked = new TaskCompletionSource();
         var never = new TaskCompletionSource<WingetManifest?>();
         var ahead = new DownloadAhead(paths, new DownloadService(paths, TestFactory.Log, new HttpClient(OpenServer())),
-            async (_, token) => { asked.TrySetResult(); return await never.Task.WaitAsync(token); }, TestFactory.Log);
+            async (_, token) => { asked.TrySetResult(); return await never.Task.WaitAsync(token); }, TestFactory.Log) { FreeSpace = _ => null };
         await using var run = ahead.Start([Winget("A.A")], false, default)!;
         await asked.Task;
 

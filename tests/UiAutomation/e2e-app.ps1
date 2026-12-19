@@ -286,7 +286,7 @@ try {
     Check ([bool]$quietBox) 'quiet removal is offered'
     if ($quietBox) { $quietBox.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() }
     Shot 'uninstall-asks'; $null = Press $dialog 'Uninstall'
-    $end = (Get-Date).AddMinutes(4); $last = ''; $sawLeftovers = $false
+    $end = (Get-Date).AddMinutes(4); $last = ''; $sawLeftovers = $false; $doneAt = $null
     while ((Get-Date) -lt $end) {
         $texts = Texts $win
         $top = Dialog
@@ -298,7 +298,11 @@ try {
             Check (($boxes -join ' ') -match 'Settings: .*KeePassXC.*\[Off\]') 'the settings folder is offered and not ticked'
             $null = Press $top 'Move to Recycle Bin'; Start-Sleep 3; continue
         }
-        if ($texts -match 'Uninstalled: \d+ of \d+\.[^|]*') { Start-Sleep 2; Note "  result: $((Texts $win) -replace '.*(Uninstalled: [^|]*).*', '$1')"; break }
+        if ($texts -match 'Uninstalled: \d+ of \d+\.[^|]*') {
+            # The folders left behind are looked up after the result is shown, which takes a slow runner a while.
+            if (-not $sawLeftovers -and -not $doneAt) { $doneAt = Get-Date }
+            if (-not $sawLeftovers -and (Get-Date) -lt $doneAt.AddSeconds(30)) { Start-Sleep 1; continue }
+            Start-Sleep 2; Note "  result: $((Texts $win) -replace '.*(Uninstalled: [^|]*).*', '$1')"; break }
         if ($texts -match '\d+ of \d+ \S+ Removing [^|]*quietly[^|]*') { if ($Matches[0] -ne $last) { Note "  $($Matches[0])"; $last = $Matches[0] } }
         $step = if ($texts -match '\d+ of \d+ \S+ Waiting for [^|]*') { $Matches[0] } else { '' }
         if ($step) {
