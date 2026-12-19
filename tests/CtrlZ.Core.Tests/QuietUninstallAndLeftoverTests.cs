@@ -53,7 +53,7 @@ public class QuietUninstallAndLeftoverTests
     private static readonly string[] Settings = [@"C:\Users\u\AppData\Roaming", @"C:\Users\u\AppData\Local"];
 
     private static LeftoverFinder Finder(params string[] existing) =>
-        new(Programs, Settings, [@"C:\Users\u\AppData\Local\CTRL+Z"], path => existing.Contains(path, StringComparer.OrdinalIgnoreCase), _ => 42);
+        new(Programs, Settings, [@"C:\Users\u\AppData\Local\CTRL+Z"], path => existing.Contains(path, StringComparer.OrdinalIgnoreCase), _ => 42, holdsAnotherProgram: _ => false);
 
     private static ScannedApp App(string name, string? location, string? uninstall = null) =>
         new() { Name = name, InstallLocation = location, UninstallString = uninstall };

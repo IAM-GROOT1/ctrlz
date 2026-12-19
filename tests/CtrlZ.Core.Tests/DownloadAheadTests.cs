@@ -362,6 +362,20 @@ public class DownloadAheadTests
     }
 
     [Fact]
+    public async Task A_catalog_that_does_not_answer_in_time_is_not_asked_for_every_app()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var asked = 0;
+        var ahead = Ahead(paths, OpenServer(), parallel: 1, find: _ => { asked++; throw new TaskCanceledException("timed out"); });
+        await using var run = ahead.Start(Enumerable.Range(0, 10).Select(i => Winget("App." + i)).ToList(), false, default)!;
+        await Until(() => asked == 2);
+        await Task.Delay(80);
+
+        Assert.Equal(2, asked);
+    }
+
+    [Fact]
     public async Task A_pc_with_its_own_sources_downloads_nothing_ahead_from_the_public_list()
     {
         using var temp = new TestDirectory();
