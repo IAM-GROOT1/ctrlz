@@ -54,6 +54,15 @@ function FrontProcess { $id = [uint32]0; $null = [Native.U]::GetWindowThreadProc
 # Windows' own first-sign-in page, its Start menu and the runner's WSL prompt can cover the app and
 # swallow the keys. The runner is thrown away afterwards, so they are closed.
 $covers = 'WWAHost|CloudExperienceHost|UserOOBEBroker|SearchHost|StartMenuExperienceHost|^wsl'
+function Uncover {
+    Note "  in front: $((FrontProcess).ProcessName) '$(Front)'"
+    # Who opened it: proof that it was not CTRL+Z.
+    Get-CimInstance Win32_Process -Filter "Name='wsl.exe'" | ForEach-Object { $parent = Get-CimInstance Win32_Process -Filter "ProcessId=$($_.ParentProcessId)"; Note "  wsl was opened by: $($parent.Name)"; if ($parent.ProcessId -eq $p.Id) { Check $false 'CTRL+Z does not open a WSL window' } }
+    $window = [Native.U]::GetForegroundWindow()
+    Get-Process | Where-Object ProcessName -match $covers | Stop-Process -Force -ErrorAction SilentlyContinue
+    if ((FrontProcess).Id -ne $p.Id) { $null = [Native.U]::ShowWindow($window, 6) }
+    Start-Sleep 1
+}
 function To-Front {
     foreach ($try in 1..10) {
         $null = [Native.U]::SetForegroundWindow($p.MainWindowHandle); Start-Sleep -Milliseconds 400
@@ -188,10 +197,22 @@ try {
         $null = $pressed.AddScript({ param($b) $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }).AddArgument((Button $win 'Already reinstalled*')); $null = $pressed.BeginInvoke()
         # Keys typed before the folder window is ready are lost, and half a path chooses nothing.
         Check (Wait-For { (Front) -like 'Choose the CTRL+Z folder*' } 60) 'the folder window opens'; Start-Sleep 3
-        [System.Windows.Forms.SendKeys]::SendWait('^a'); [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot 'back-pick'
-        # With the whole path typed, "Select Folder" (the next field) chooses it. Enter would only open it.
-        [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
-        if ((Front) -like 'Choose the CTRL+Z folder*') { Note "  the folder window is still open"; Shot 'back-pick-2'; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3 }
+        # The runner's own WSL prompt can open over the folder window at any moment and take the keys.
+        # It is closed and the path typed again; nothing is confirmed unless the folder window is in front.
+        $isPicker = { (Front) -like 'Choose the CTRL+Z folder*' }
+        $onButton = $false
+        foreach ($try in 1..6) {
+            if (-not (& $isPicker)) { Uncover; if (-not (Wait-For $isPicker 5)) { continue } }
+            if ($onButton) { [System.Windows.Forms.SendKeys]::SendWait('+{TAB}'); $onButton = $false; Start-Sleep 1 }
+            [System.Windows.Forms.SendKeys]::SendWait('^a'); [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot "back-pick-$try"
+            # With the whole path typed, "Select Folder" (the next field) chooses it. Enter would only open it.
+            if (-not (& $isPicker)) { continue }
+            [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); $onButton = $true; Start-Sleep 1
+            if (-not (& $isPicker)) { continue }
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            if (Wait-For { $d = Dialog; $d -and (Button $d 'Put back') } 10) { break }
+            Note "  the folder was not chosen yet (try $try)"
+        }
         $dialog = Wait-For { $d = Dialog; if ($d -and (Button $d 'Put back')) { $d } } 15; Note "  asks: $(if ($dialog) { Texts $dialog })"; if ($dialog) { $null = Press $dialog 'Put back' }
         $null = Wait-For { (Texts $win) -match 'Put back \d+ files' } 60; Shot 'back-done'
         Check ((Get-Content "$desktop\e2e note.txt" -ErrorAction SilentlyContinue) -eq 'keep me') 'the note is back'
