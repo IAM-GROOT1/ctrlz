@@ -54,6 +54,15 @@ function FrontProcess { $id = [uint32]0; $null = [Native.U]::GetWindowThreadProc
 # Windows' own first-sign-in page, its Start menu and the runner's WSL prompt can cover the app and
 # swallow the keys. The runner is thrown away afterwards, so they are closed.
 $covers = 'WWAHost|CloudExperienceHost|UserOOBEBroker|SearchHost|StartMenuExperienceHost|^wsl'
+function Uncover {
+    Note "  in front: $((FrontProcess).ProcessName) '$(Front)'"
+    # Who opened it: proof that it was not CTRL+Z.
+    Get-CimInstance Win32_Process -Filter "Name='wsl.exe'" | ForEach-Object { $parent = Get-CimInstance Win32_Process -Filter "ProcessId=$($_.ParentProcessId)"; Note "  wsl was opened by: $($parent.Name)"; if ($parent.ProcessId -eq $p.Id) { Check $false 'CTRL+Z does not open a WSL window' } }
+    $window = [Native.U]::GetForegroundWindow()
+    Get-Process | Where-Object ProcessName -match $covers | Stop-Process -Force -ErrorAction SilentlyContinue
+    if ((FrontProcess).Id -ne $p.Id) { $null = [Native.U]::ShowWindow($window, 6) }
+    Start-Sleep 1
+}
 function To-Front {
     foreach ($try in 1..10) {
         $null = [Native.U]::SetForegroundWindow($p.MainWindowHandle); Start-Sleep -Milliseconds 400
@@ -166,6 +175,11 @@ try {
         Check (-not $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) 'a place with a warning is not chosen by itself'
         $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1
         $null = Press $win 'Copy *'; $dialog = Wait-For { Dialog } 20; Note "  asks: $(Texts $dialog)"; Shot 'copy-asks'; $null = Press $dialog 'Copy anyway'
+        # Issue #94: before copying, FAT32's 4 GB limit is named with the file that is too big.
+        $big = Wait-For { $d = Dialog; if ($d -and (Texts $d) -match 'FAT32') { $d } } 60
+        Note "  before: $(if ($big) { Texts $big })"; Shot 'copy-fat32'
+        Check ($big -and (Texts $big) -match 'e2e film\.bin') 'the file over 4 GB is named before copying'
+        if ($big) { $null = Press $big 'Copy the rest' }
         $null = Wait-For { (Texts $win) -match 'Some files were not copied|Finished, but|Your folders are copied|broke off' } 120; $texts = Texts $win; Shot 'copy-done'
         Note "  result: $($texts.Substring([Math]::Max(0, $texts.IndexOf('Copied '))))".Substring(0, 400)
         Check ($texts -match 'over 4 GB[^|]*: 1') 'the file that is too large is named'
@@ -181,10 +195,24 @@ try {
         $pressed = [powershell]::Create()
         # The folder window blocks the button press, so the press runs on its own thread.
         $null = $pressed.AddScript({ param($b) $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }).AddArgument((Button $win 'Already reinstalled*')); $null = $pressed.BeginInvoke()
-        Start-Sleep 4; [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot 'back-pick'
-        # With the whole path typed, "Select Folder" (the next field) chooses it. Enter would only open it.
-        [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
-        if ((Front) -like 'Choose the CTRL+Z folder*') { Note "  the folder window is still open"; Shot 'back-pick-2'; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3 }
+        # Keys typed before the folder window is ready are lost, and half a path chooses nothing.
+        Check (Wait-For { (Front) -like 'Choose the CTRL+Z folder*' } 60) 'the folder window opens'; Start-Sleep 3
+        # The runner's own WSL prompt can open over the folder window at any moment and take the keys.
+        # It is closed and the path typed again; nothing is confirmed unless the folder window is in front.
+        $isPicker = { (Front) -like 'Choose the CTRL+Z folder*' }
+        $onButton = $false
+        foreach ($try in 1..6) {
+            if (-not (& $isPicker)) { Uncover; if (-not (Wait-For $isPicker 5)) { continue } }
+            if ($onButton) { [System.Windows.Forms.SendKeys]::SendWait('+{TAB}'); $onButton = $false; Start-Sleep 1 }
+            [System.Windows.Forms.SendKeys]::SendWait('^a'); [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot "back-pick-$try"
+            # With the whole path typed, "Select Folder" (the next field) chooses it. Enter would only open it.
+            if (-not (& $isPicker)) { continue }
+            [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); $onButton = $true; Start-Sleep 1
+            if (-not (& $isPicker)) { continue }
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            if (Wait-For { $d = Dialog; $d -and (Button $d 'Put back') } 10) { break }
+            Note "  the folder was not chosen yet (try $try)"
+        }
         $dialog = Wait-For { $d = Dialog; if ($d -and (Button $d 'Put back')) { $d } } 15; Note "  asks: $(if ($dialog) { Texts $dialog })"; if ($dialog) { $null = Press $dialog 'Put back' }
         $null = Wait-For { (Texts $win) -match 'Put back \d+ files' } 60; Shot 'back-done'
         Check ((Get-Content "$desktop\e2e note.txt" -ErrorAction SilentlyContinue) -eq 'keep me') 'the note is back'
@@ -218,6 +246,13 @@ try {
     & $Cli install $profile --yes | Out-File (Join-Path $Out 'install.txt'); Check ($LASTEXITCODE -eq 0) "install (exit $LASTEXITCODE)"
     foreach ($app in 'Notepad++*', '*CPU-Z*', 'KeePassXC*') { Check (Listed $app) "$app is installed" }
     Get-Content (Join-Path $Out 'install.txt') | Where-Object { $_ -match '--locale|no installer in|not in winget' } | ForEach-Object { Note "  $_" }
+    $installLines = Get-Content (Join-Path $Out 'install.txt')
+    $installLines | Where-Object { $_ -match '^.{0,30}\[\d/\d\]|winget install|already download|app list once|Downloading http|success' } | ForEach-Object { Note "  $_" }
+    $installText = $installLines | Out-String
+    Check ($installText -match 'next ones are already downloading \(up to 3') 'the next apps are downloaded ahead'
+    Check ($installText -match 'is already downloaded and its SHA-256 matches') 'an app was ready before its turn'
+    Check (-not (Get-ChildItem (Join-Path $data 'logs') -Filter *.log -Recurse | Select-String 'winget did not use a file')) 'winget used the files downloaded ahead'
+    Check (-not (Get-ChildItem (Join-Path $data 'downloads') -Filter '*.ahead*' -ErrorAction SilentlyContinue)) 'nothing downloaded ahead is left behind'
 
     Note "== Install in another language"
     Set-Content (Join-Path $data 'settings.json') (@{ theme = 'dark'; language = 'en'; hasCompletedOnboarding = $true; autoRefreshCatalog = $false; autoCheckForUpdates = $false; installLanguage = 'de-DE' } | ConvertTo-Json)
@@ -272,7 +307,7 @@ try {
     Check ([bool]$quietBox) 'quiet removal is offered'
     if ($quietBox) { $quietBox.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() }
     Shot 'uninstall-asks'; $null = Press $dialog 'Uninstall'
-    $end = (Get-Date).AddMinutes(4); $last = ''; $sawLeftovers = $false
+    $end = (Get-Date).AddMinutes(4); $last = ''; $sawLeftovers = $false; $doneAt = $null
     while ((Get-Date) -lt $end) {
         $texts = Texts $win
         $top = Dialog
@@ -284,7 +319,11 @@ try {
             Check (($boxes -join ' ') -match 'Settings: .*KeePassXC.*\[Off\]') 'the settings folder is offered and not ticked'
             $null = Press $top 'Move to Recycle Bin'; Start-Sleep 3; continue
         }
-        if ($texts -match 'Uninstalled: \d+ of \d+\.[^|]*') { Start-Sleep 2; Note "  result: $((Texts $win) -replace '.*(Uninstalled: [^|]*).*', '$1')"; break }
+        if ($texts -match 'Uninstalled: \d+ of \d+\.[^|]*') {
+            # The folders left behind are looked up after the result is shown, which takes a slow runner a while.
+            if (-not $sawLeftovers -and -not $doneAt) { $doneAt = Get-Date }
+            if (-not $sawLeftovers -and (Get-Date) -lt $doneAt.AddSeconds(30)) { Start-Sleep 1; continue }
+            Start-Sleep 2; Note "  result: $((Texts $win) -replace '.*(Uninstalled: [^|]*).*', '$1')"; break }
         if ($texts -match '\d+ of \d+ \S+ Removing [^|]*quietly[^|]*') { if ($Matches[0] -ne $last) { Note "  $($Matches[0])"; $last = $Matches[0] } }
         $step = if ($texts -match '\d+ of \d+ \S+ Waiting for [^|]*') { $Matches[0] } else { '' }
         if ($step) {

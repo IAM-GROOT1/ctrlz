@@ -37,6 +37,21 @@ public class FolderCopierTests
     }
 
     [Fact]
+    public void Files_too_big_for_the_drive_are_found_before_copying_biggest_first()
+    {
+        using var temp = new TestDirectory();
+        temp.Write("pc/small.txt", "ab");
+        temp.Write("pc/sub/big.bin", "0123456789");
+        temp.Write("pc/sub/deeper/bigger.bin", "0123456789012");
+
+        var found = FolderCopier.FilesLargerThan(temp.PathOf("pc"), limit: 5);
+
+        Assert.Equal(["bigger.bin", "big.bin"], found.Select(file => Path.GetFileName(file.Path)));
+        Assert.Equal([13L, 10L], found.Select(file => file.Bytes));
+        Assert.Empty(FolderCopier.FilesLargerThan(temp.PathOf("pc"), limit: 13));
+    }
+
+    [Fact]
     public void A_second_copy_never_writes_into_the_first()
     {
         using var temp = new TestDirectory();

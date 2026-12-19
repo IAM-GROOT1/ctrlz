@@ -3775,4 +3775,34 @@
   <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
     <value>بلا نوافذ: {0}</value>
   </data>
+  <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
+    <value>هذا القرص مهيأ بنظام FAT32 الذي لا يمكنه حفظ ملفات أكبر من 4 غيغابايت. الملفات المحددة الأكبر من ذلك والتي لن يتم نسخها: {0}.</value>
+  </data>
+  <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
+    <value>و{0} أخرى</value>
+  </data>
+  <data name="Readiness_KeepTooLargeAdvice" xml:space="preserve">
+    <value>للاحتفاظ بها أيضًا، ألغِ واختر قرصًا مهيأ بنظام exFAT أو NTFS.</value>
+  </data>
+  <data name="Readiness_KeepCopyTheRest" xml:space="preserve">
+    <value>نسخ الباقي</value>
+  </data>
+  <data name="Settings_ParallelDownloads" xml:space="preserve">
+    <value>التنزيلات في الوقت نفسه</value>
+  </data>
+  <data name="Settings_ParallelDownloadsOff" xml:space="preserve">
+    <value>إيقاف – تنزيل كل تطبيق عندما يحين دوره</value>
+  </data>
+  <data name="Settings_ParallelDownloadsDefault" xml:space="preserve">
+    <value>{0} (موصى به)</value>
+  </data>
+  <data name="Settings_ParallelDownloadsNote" xml:space="preserve">
+    <value>أثناء تثبيت تطبيق، يقوم CTRL+Z بتنزيل التطبيقات التالية. تظل التطبيقات تُثبَّت واحدًا تلو الآخر، ويتم التحقق من كل ملف جرى تنزيله مسبقًا. اختر رقمًا أعلى للاتصال السريع، وأقل للاتصال البطيء أو المشترك.</value>
+  </data>
+  <data name="Settings_EverydayAppsFirst" xml:space="preserve">
+    <value>تثبيت التطبيقات اليومية أولًا والكبيرة أخيرًا</value>
+  </data>
+  <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
+    <value>تأتي المتصفحات وتطبيقات المحادثة أولًا لتتمكن من استخدام الكمبيوتر مبكرًا. وتأتي الألعاب وأدوات المطورين والتطبيقات الكبيرة جدًا أخيرًا. ويظل التطبيق الذي يحتاج إلى تطبيق آخر ينتظره. أوقف هذا الخيار للحفاظ على ترتيب ملفك.</value>
+  </data>
 </root>

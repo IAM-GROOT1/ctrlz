@@ -55,18 +55,22 @@ public sealed class LeftoverFinder
     private readonly IReadOnlyList<string> _protected;
     private readonly Func<string, bool> _isPlainFolder;
     private readonly Func<string, long> _size;
+    private readonly Func<string, bool> _holdsAnotherProgram;
 
     /// <param name="programRoots">Where programs are installed, such as Program Files.</param>
     /// <param name="settingsRoots">Where programs keep settings, such as AppData.</param>
     /// <param name="protectedFolders">Never offered, and nothing that holds them either.</param>
     /// <param name="isPlainFolder">True for a folder that exists and is not a link to somewhere else.</param>
+    /// <param name="holdsAnotherProgram">True for a folder with another program's uninstaller inside.</param>
     public LeftoverFinder(
         IEnumerable<string> programRoots,
         IEnumerable<string> settingsRoots,
         IEnumerable<string> protectedFolders,
         Func<string, bool>? isPlainFolder = null,
-        Func<string, long>? size = null)
+        Func<string, long>? size = null,
+        Func<string, bool>? holdsAnotherProgram = null)
     {
+        _holdsAnotherProgram = holdsAnotherProgram ?? HoldsAnotherProgram;
         _programRoots = programRoots.Select(Clean).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         _settingsRoots = settingsRoots.Select(Clean).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         _protected = protectedFolders.Select(Clean).OfType<string>().ToList();
@@ -110,7 +114,9 @@ public sealed class LeftoverFinder
         {
             if (_isPlainFolder(folder) && !Overlaps(folder, used) && !found.Any(item => Overlaps(folder, [item.Path])))
             {
-                found.Add(new Leftover(places.AppName, folder, false, _size(folder), IsNamedAfter(Path.GetFileName(folder), places.AppName)));
+                // A vendor folder can have the app's name and still hold other programs: then it is offered, never ticked.
+                var ownFolder = IsNamedAfter(Path.GetFileName(folder), places.AppName) && !_holdsAnotherProgram(folder);
+                found.Add(new Leftover(places.AppName, folder, false, _size(folder), ownFolder));
             }
         }
 
@@ -203,6 +209,26 @@ public sealed class LeftoverFinder
             appName, @"\([^)]*\)|\b(v?\d+(\.\d+)*|x64|x86|arm64|64-bit|32-bit)\b", " ", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         var folder = Letters(folderName);
         return folder.Length >= 3 && !GeneralNames.Contains(folderName) && folder == Letters(bare);
+    }
+
+    /// <summary>
+    /// The removed app's uninstaller is gone, so an uninstaller still in a folder below belongs to
+    /// another program, as in "Razer\Synapse\uninstall.exe" after removing "Razer".
+    /// </summary>
+    private static bool HoldsAnotherProgram(string folder)
+    {
+        try
+        {
+            return Directory.EnumerateDirectories(folder)
+                .Where(sub => (File.GetAttributes(sub) & FileAttributes.ReparsePoint) == 0)
+                .Any(sub => Directory.EnumerateFiles(sub, "unins*.exe").Any() ||
+                            Directory.EnumerateFiles(sub, "uninstall*.exe").Any());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Unreadable: do not tick it.
+            return true;
+        }
     }
 
     private static string Letters(string text) => new(text.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());

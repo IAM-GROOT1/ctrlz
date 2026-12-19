@@ -36,6 +36,12 @@ public sealed class AppSettings
     /// <summary>Language to install apps in, such as "de-DE"; null follows Windows' display language.</summary>
     public string? InstallLanguage { get; set; }
 
+    /// <summary>How many installers are downloaded at the same time while apps install; 0 downloads each one when its turn comes.</summary>
+    public int ParallelDownloads { get; set; } = CtrlZ.Core.Install.DownloadAhead.DefaultParallel;
+
+    /// <summary>Install small, everyday apps first and large ones last; off keeps the profile's own order.</summary>
+    public bool EverydayAppsFirst { get; set; } = true;
+
     // ---- Updates -------------------------------------------------------------------
     /// <summary>Check GitHub for a newer release in the background at startup.</summary>
     public bool AutoCheckForUpdates { get; set; } = true;

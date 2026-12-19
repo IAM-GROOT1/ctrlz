@@ -97,32 +97,7 @@ public sealed class AppScanner
             () => registryApps.Select(app => ApplyMatch(app, wingetPackages)).ToList(),
             cancellationToken).ConfigureAwait(false);
 
-        var merged = new List<ScannedApp>(registryResults);
-        var storeResultCount = 0;
-        foreach (var storeApp in storeApps)
-        {
-            var existing = merged.FirstOrDefault(r =>
-                r.IsStoreApp == false &&
-                WingetMatcher.NormalizeName(r.Name).Equals(WingetMatcher.NormalizeName(storeApp.Name), StringComparison.Ordinal));
-            if (existing is not null)
-            {
-                existing.IsStoreApp = true;
-                existing.IconPath ??= storeApp.IconPath;
-                existing.RegistryKey ??= storeApp.RegistryKey;
-                if (!existing.IsMatched)
-                {
-                    var match = WingetMatcher.Match(existing, wingetPackages);
-                    existing.MatchKind = match.Kind;
-                    existing.MatchScore = match.Score;
-                    existing.MatchReason = match.Reason;
-                    existing.MatchedWingetId = match.PackageId;
-                }
-                continue;
-            }
-
-            storeResultCount++;
-            merged.Add(ApplyMatch(storeApp, wingetPackages));
-        }
+        var merged = MergeStoreApps(registryResults, storeApps, wingetPackages, out var storeResultCount);
 
         var wingetOnly = 0;
         var representedIds = merged.Where(a => a.IsMatched)
@@ -213,6 +188,66 @@ public sealed class AppScanner
         return app;
     }
 
+    /// <summary>
+    /// Adds the Store packages to the registry list. A registry entry is the same install as a Store
+    /// package only when it lives in that package's folder; an app installed both normally and from
+    /// the Store keeps two rows, each with its own source and uninstall (issue #95).
+    /// </summary>
+    internal static List<ScannedApp> MergeStoreApps(
+        IReadOnlyList<ScannedApp> registryResults,
+        IReadOnlyList<ScannedApp> storeApps,
+        IReadOnlyList<WingetPackage> wingetPackages,
+        out int storeResultCount)
+    {
+        var merged = new List<ScannedApp>(registryResults);
+        storeResultCount = 0;
+        foreach (var storeApp in storeApps)
+        {
+            var existing = merged.FirstOrDefault(r =>
+                r.IsStoreApp == false &&
+                WingetMatcher.NormalizeName(r.Name).Equals(WingetMatcher.NormalizeName(storeApp.Name), StringComparison.Ordinal) &&
+                IsInsidePackage(r.InstallLocation, storeApp.InstallLocation));
+            if (existing is not null)
+            {
+                existing.IsStoreApp = true;
+                existing.IconPath ??= storeApp.IconPath;
+                // It is the Store package itself, so it is removed as one.
+                existing.RegistryKey = storeApp.RegistryKey;
+                if (!existing.IsMatched)
+                {
+                    var match = WingetMatcher.Match(existing, wingetPackages);
+                    existing.MatchKind = match.Kind;
+                    existing.MatchScore = match.Score;
+                    existing.MatchReason = match.Reason;
+                    existing.MatchedWingetId = match.PackageId;
+                }
+                continue;
+            }
+
+            storeResultCount++;
+            merged.Add(ApplyMatch(storeApp, wingetPackages));
+        }
+
+        return merged;
+    }
+
+    private static bool IsInsidePackage(string? installLocation, string? packageLocation)
+    {
+        if (string.IsNullOrWhiteSpace(installLocation))
+        {
+            return false;
+        }
+
+        var location = installLocation.Trim().Trim('"').TrimEnd('\\') + "\\";
+        if (location.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return !string.IsNullOrWhiteSpace(packageLocation) &&
+               location.StartsWith(packageLocation.Trim().TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static List<ScannedApp> Deduplicate(IEnumerable<ScannedApp> apps)
     {
         var result = new List<ScannedApp>();
@@ -220,7 +255,8 @@ public sealed class AppScanner
 
         foreach (var app in apps)
         {
-            var key = $"{app.Name.Trim()}|{app.Version?.Trim()}";
+            // A Store copy and a normal copy of the same app stay apart (issue #95).
+            var key = $"{app.Name.Trim()}|{app.Version?.Trim()}|{app.IsStoreApp}";
             if (byKey.TryGetValue(key, out var existing))
             {
                 // Keep the richer record: a matched winget id, a real icon, and Store provenance.

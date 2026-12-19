@@ -1615,4 +1615,34 @@
   <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
     <value>Version {0}. Chocolatey ist nicht installiert, daher kann diese App noch nicht installiert werden.</value>
   </data>
+  <data name="WingetDirect_InstallingDependency" xml:space="preserve">
+    <value>Zuerst wird {0} installiert, das {1} benötigt.</value>
+  </data>
+  <data name="WingetDirect_DependencyFailed" xml:space="preserve">
+    <value>{0} konnte nicht vorher installiert werden ({1}). {2} wird trotzdem installiert.</value>
+  </data>
+  <data name="WingetDirect_AlreadyInstalled" xml:space="preserve">
+    <value>Bereits installiert.</value>
+  </data>
+  <data name="WingetDirect_NeedsNewerWindows" xml:space="preserve">
+    <value>Diese Version benötigt ein neueres Windows (Version {0} oder höher).</value>
+  </data>
+  <data name="WingetDirect_RestartFirst" xml:space="preserve">
+    <value>Das Installationsprogramm benötigt einen Neustart von Windows, bevor es installieren kann. Starten Sie neu und versuchen Sie es erneut.</value>
+  </data>
+  <data name="WingetDirect_DependencyMissing" xml:space="preserve">
+    <value>Es benötigt {0}, das nicht installiert werden konnte, und startet daher vielleicht nicht.</value>
+  </data>
+  <data name="DownloadAhead_Started" xml:space="preserve">
+    <value>Während eine App installiert wird, werden die nächsten schon heruntergeladen (bis zu {0} gleichzeitig).</value>
+  </data>
+  <data name="DownloadAhead_Ready" xml:space="preserve">
+    <value>{0} ist bereits heruntergeladen und der SHA-256 stimmt.</value>
+  </data>
+  <data name="WingetBootstrapService_RefreshingCatalog" xml:space="preserve">
+    <value>Die App-Liste von winget wird einmal für diesen Durchlauf aktualisiert…</value>
+  </data>
+  <data name="WingetSourceInstaller_Installing" xml:space="preserve">
+    <value>Wird mit winget installiert</value>
+  </data>
 </root>

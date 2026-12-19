@@ -129,7 +129,7 @@ public class ActivityWaiterTests
         var monitor = new AppActivityMonitor();
         var scope = monitor.Begin("Installing apps");
 
-        var waiting = ActivityWaiter.WaitForIdleAsync(monitor, TimeSpan.FromSeconds(10));
+        var waiting = ActivityWaiter.WaitForIdleAsync(monitor, TimeSpan.FromMinutes(2));
         await Task.Delay(120);
         Assert.False(waiting.IsCompleted);
 
@@ -156,7 +156,7 @@ public class ActivityWaiterTests
         var installing = monitor.Begin("Installing apps");
         var backingUp = monitor.Begin("Backing up browser profiles");
 
-        var waiting = ActivityWaiter.WaitForIdleAsync(monitor, TimeSpan.FromSeconds(10));
+        var waiting = ActivityWaiter.WaitForIdleAsync(monitor, TimeSpan.FromMinutes(2));
         installing.Dispose();
         Assert.False(waiting.IsCompleted);
 

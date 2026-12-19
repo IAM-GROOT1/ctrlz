@@ -51,7 +51,17 @@ var engine = new InstallEngine(
     profiles,
     new WingetBootstrapService(winget, downloads, runner, paths, log),
     log,
-    DependencyCatalog.LoadEmbedded());
+    DependencyCatalog.LoadEmbedded(),
+    new DownloadAhead(paths, downloads, wingetCatalog.FindAsync, log, () => settings.ParallelDownloads)
+    {
+        Language = () => settings.InstallLanguage,
+        IsCatalogBlocked = () => winget.IsCatalogBlockedByPolicy,
+        UsesPublicCatalog = async token => !await winget.IsAvailableAsync(token).ConfigureAwait(false) || await winget.HasOnlyBuiltInSourcesAsync(token).ConfigureAwait(false),
+        InstalledIds = async token => (await winget.ListInstalledAsync(token).ConfigureAwait(false)).Select(package => package.Id).ToList()
+    })
+{
+    EverydayAppsFirst = () => settings.EverydayAppsFirst
+};
 
 var environment = new CliEnvironment
 {
