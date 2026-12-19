@@ -3658,4 +3658,34 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
     <value>Ohne Fenster: {0}</value>
   </data>
+  <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
+    <value>Dieses Laufwerk ist mit FAT32 formatiert und kann keine Dateien über 4 GB speichern. Ausgewählte Dateien, die größer sind und nicht kopiert werden: {0}.</value>
+  </data>
+  <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
+    <value>und {0} weitere</value>
+  </data>
+  <data name="Readiness_KeepTooLargeAdvice" xml:space="preserve">
+    <value>Um auch diese zu sichern, brechen Sie ab und wählen Sie ein Laufwerk mit exFAT oder NTFS.</value>
+  </data>
+  <data name="Readiness_KeepCopyTheRest" xml:space="preserve">
+    <value>Den Rest kopieren</value>
+  </data>
+  <data name="Settings_ParallelDownloads" xml:space="preserve">
+    <value>Gleichzeitige Downloads</value>
+  </data>
+  <data name="Settings_ParallelDownloadsOff" xml:space="preserve">
+    <value>Aus – jede App erst herunterladen, wenn sie an der Reihe ist</value>
+  </data>
+  <data name="Settings_ParallelDownloadsDefault" xml:space="preserve">
+    <value>{0} (empfohlen)</value>
+  </data>
+  <data name="Settings_ParallelDownloadsNote" xml:space="preserve">
+    <value>Während eine App installiert wird, lädt CTRL+Z schon die nächsten herunter. Installiert wird weiterhin eine App nach der anderen, und jede im Voraus geladene Datei wird geprüft. Eine höhere Zahl passt zu einer schnellen Verbindung, eine niedrigere zu einer langsamen oder geteilten.</value>
+  </data>
+  <data name="Settings_EverydayAppsFirst" xml:space="preserve">
+    <value>Alltags-Apps zuerst und große Apps zuletzt installieren</value>
+  </data>
+  <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
+    <value>Browser und Chat-Apps kommen zuerst, damit Sie den PC früh nutzen können. Spiele, Entwicklerwerkzeuge und sehr große Apps kommen zuletzt. Eine App, die eine andere braucht, wartet weiterhin auf sie. Schalten Sie dies aus, um die Reihenfolge Ihres Profils beizubehalten.</value>
+  </data>
 </root>

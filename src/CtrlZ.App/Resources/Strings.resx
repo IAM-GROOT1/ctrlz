@@ -3660,4 +3660,34 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Scan_UninstallStartsQuiet" xml:space="preserve">
     <value>Quietly: {0}</value>
   </data>
+  <data name="Readiness_KeepTooLargeBefore" xml:space="preserve">
+    <value>This drive is formatted as FAT32, which cannot hold files over 4 GB. Files you ticked that are bigger and will not be copied: {0}.</value>
+  </data>
+  <data name="Readiness_KeepTooLargeMore" xml:space="preserve">
+    <value>and {0} more</value>
+  </data>
+  <data name="Readiness_KeepTooLargeAdvice" xml:space="preserve">
+    <value>To keep them too, cancel and choose a drive formatted as exFAT or NTFS.</value>
+  </data>
+  <data name="Readiness_KeepCopyTheRest" xml:space="preserve">
+    <value>Copy the rest</value>
+  </data>
+  <data name="Settings_ParallelDownloads" xml:space="preserve">
+    <value>Downloads at the same time</value>
+  </data>
+  <data name="Settings_ParallelDownloadsOff" xml:space="preserve">
+    <value>Off – download each app when its turn comes</value>
+  </data>
+  <data name="Settings_ParallelDownloadsDefault" xml:space="preserve">
+    <value>{0} (recommended)</value>
+  </data>
+  <data name="Settings_ParallelDownloadsNote" xml:space="preserve">
+    <value>While one app installs, CTRL+Z already downloads the next ones. Apps are still installed one at a time, and every file downloaded ahead is checked. Choose a higher number for a fast connection, a lower one for a slow or shared connection.</value>
+  </data>
+  <data name="Settings_EverydayAppsFirst" xml:space="preserve">
+    <value>Install everyday apps first and large ones last</value>
+  </data>
+  <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
+    <value>Browsers and chat apps come first, so you can use the PC early. Games, developer tools and very large apps come last. An app that needs another one still waits for it. Turn this off to keep the order of your profile.</value>
+  </data>
 </root>

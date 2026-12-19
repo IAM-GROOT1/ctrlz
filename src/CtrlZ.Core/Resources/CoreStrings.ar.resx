@@ -1651,4 +1651,34 @@
   <data name="DryRunRunner_ChocolateyNeeded" xml:space="preserve">
     <value>الإصدار {0}. Chocolatey غير مثبّت، لذا لا يمكن تثبيت هذا التطبيق بعد.</value>
   </data>
+  <data name="WingetDirect_InstallingDependency" xml:space="preserve">
+    <value>يتم أولاً تثبيت {0} الذي يحتاجه {1}.</value>
+  </data>
+  <data name="WingetDirect_DependencyFailed" xml:space="preserve">
+    <value>تعذر تثبيت {0} أولاً ({1}). سيتم تثبيت {2} على أي حال.</value>
+  </data>
+  <data name="WingetDirect_AlreadyInstalled" xml:space="preserve">
+    <value>مثبت بالفعل.</value>
+  </data>
+  <data name="WingetDirect_NeedsNewerWindows" xml:space="preserve">
+    <value>يحتاج هذا الإصدار إلى ويندوز أحدث (الإصدار {0} أو أحدث).</value>
+  </data>
+  <data name="WingetDirect_RestartFirst" xml:space="preserve">
+    <value>يحتاج المثبت إلى إعادة تشغيل ويندوز قبل التثبيت. أعد التشغيل ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="WingetDirect_DependencyMissing" xml:space="preserve">
+    <value>يحتاج إلى {0} الذي تعذر تثبيته، لذا قد لا يعمل.</value>
+  </data>
+  <data name="DownloadAhead_Started" xml:space="preserve">
+    <value>أثناء تثبيت تطبيق، يجري بالفعل تنزيل التطبيقات التالية (حتى {0} في الوقت نفسه).</value>
+  </data>
+  <data name="DownloadAhead_Ready" xml:space="preserve">
+    <value>تم تنزيل {0} مسبقًا وقيمة SHA-256 مطابقة.</value>
+  </data>
+  <data name="WingetBootstrapService_RefreshingCatalog" xml:space="preserve">
+    <value>يجري تحديث قائمة تطبيقات winget مرة واحدة لهذا التشغيل…</value>
+  </data>
+  <data name="WingetSourceInstaller_Installing" xml:space="preserve">
+    <value>يجري التثبيت باستخدام winget</value>
+  </data>
 </root>

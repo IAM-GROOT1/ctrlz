@@ -74,4 +74,16 @@ public class InstallLanguageTests
     [InlineData(1, "Installer failed", false)]
     public void winget_saying_the_package_is_missing_is_recognised(int exitCode, string output, bool expected) =>
         Assert.Equal(expected, WingetSourceInstaller.IsNotFound(new ProcessResult(exitCode, output, string.Empty, false)));
+
+    [Theory]
+    [InlineData("Mozilla Firefox (x64 de)", true)]
+    [InlineData("Mozilla Firefox", true)]
+    [InlineData("Mozilla Firefox 115.0 (x64 en-US)", true)]
+    [InlineData("Mozilla Firefox ESR (x64 en-US)", false)]
+    [InlineData("Mozilla Firefox Developer Edition", false)]
+    [InlineData("Mozilla Firefox Nightly (x64 en-US)", false)]
+    public void Only_the_same_program_counts_as_installed(string shown, bool same)
+    {
+        Assert.Equal(same, InstallLanguage.IsSameProgram(shown, "Mozilla Firefox"));
+    }
 }

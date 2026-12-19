@@ -77,7 +77,7 @@ public sealed partial class PreviewViewModel : ObservableObject
         _profile = profile;
 
         // Same catalog and order as the install engine, so the preview shows the real run.
-        _plan = new InstallPlanner(catalog: services.InstallEngine.Catalog).Build(profile, profileName);
+        _plan = new InstallPlanner(catalog: services.InstallEngine.Catalog, order: services.InstallEngine.PlanOrder).Build(profile, profileName);
         LoadCommands();
 
         UpdateSummary();

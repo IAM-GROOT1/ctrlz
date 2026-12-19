@@ -436,6 +436,11 @@ public sealed partial class ReadinessViewModel
                 return false;
             }
 
+            if (!await AcceptFilesTooLargeAsync(target.Path, folders, token))
+            {
+                return false;
+            }
+
             var total = await MeasureAsync(rows, folders, token);
             var free = await Task.Run(() => FreeSpace(target.Path), token);
             if (free is { } available && available < total)
@@ -601,6 +606,43 @@ public sealed partial class ReadinessViewModel
             // Not waited for: it runs as long as step 2 is open.
             _ = WatchDrivesAsync();
         }
+    }
+
+    /// <summary>
+    /// A FAT32 drive cannot hold a file over 4 GB (issue #94). Says so before the copy starts, names the
+    /// biggest such files, and lets the user copy the rest or cancel and pick an exFAT or NTFS drive.
+    /// </summary>
+    private async Task<bool> AcceptFilesTooLargeAsync(
+        string target, IReadOnlyList<FolderToCopy> folders, CancellationToken cancellationToken)
+    {
+        if (await Task.Run(() => CopyDrives.LargestFile(target), cancellationToken) is not { } limit)
+        {
+            return true;
+        }
+
+        var tooLarge = await Task.Run(
+            () => folders.SelectMany(folder => FolderCopier.FilesLargerThan(folder.Source, limit, cancellationToken))
+                .OrderByDescending(file => file.Bytes)
+                .ToList(),
+            cancellationToken);
+        if (tooLarge.Count == 0)
+        {
+            return true;
+        }
+
+        var names = string.Join("\n", tooLarge.Take(5).Select(file =>
+            "• " + Path.GetFileName(file.Path) + " (" + FileUtil.FormatBytes(file.Bytes) + ")"));
+        if (tooLarge.Count > 5)
+        {
+            names += "\n" + Loc.Format("Readiness_KeepTooLargeMore", tooLarge.Count - 5);
+        }
+
+        _services.Log.Write(LogLevel.Info, $"FAT32 target: {tooLarge.Count} files are over 4 GB and cannot be copied.");
+        return _dialogs.Confirm(
+            Loc.Get("Readiness_KeepTitle"),
+            Loc.Format("Readiness_KeepTooLargeBefore", tooLarge.Count) + "\n\n" + names + "\n\n" +
+            Loc.Get("Readiness_KeepTooLargeAdvice"),
+            Loc.Get("Readiness_KeepCopyTheRest"), Loc.Get("Readiness_Cancel"));
     }
 
     private static async Task<long> MeasureAsync(

@@ -111,7 +111,17 @@ public sealed class AppServices : IDisposable
             new CtrlZ.Core.Scoop.ChocolateySourceInstaller(runner, log)
         };
         var installEngine = new InstallEngine(
-            paths, installers, installStates, profiles, wingetBootstrap, log, DependencyCatalog.LoadEmbedded());
+            paths, installers, installStates, profiles, wingetBootstrap, log, DependencyCatalog.LoadEmbedded(),
+            new DownloadAhead(paths, downloads, wingetCatalog.FindAsync, log, () => settings.ParallelDownloads)
+            {
+                Language = () => settings.InstallLanguage,
+                IsCatalogBlocked = () => winget.IsCatalogBlockedByPolicy,
+                UsesPublicCatalog = async token => !await winget.IsAvailableAsync(token).ConfigureAwait(false) || await winget.HasOnlyBuiltInSourcesAsync(token).ConfigureAwait(false),
+                InstalledIds = async token => (await winget.ListInstalledAsync(token).ConfigureAwait(false)).Select(package => package.Id).ToList()
+            })
+        {
+            EverydayAppsFirst = () => settings.EverydayAppsFirst
+        };
         var scanner = new AppScanner(winget, new RegistryAppScanner(log), new StoreAppScanner(runner, log), log);
         var browserProcesses = new BrowserProcessService(log);
         var archiveReader = new BrowserArchiveReader();

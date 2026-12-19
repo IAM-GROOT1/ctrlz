@@ -132,11 +132,10 @@ public class AppUninstallerTests
     [Fact]
     public async Task Stopping_at_the_goodbye_page_still_counts_as_removed()
     {
-        // Checks every 100 ms and stops after a second: well before the 8-second goodbye patience,
-        // and late enough that a slow machine has seen the entry gone at least once.
-        using var stop = new CancellationTokenSource(1000);
-        var windows = new FakeWindows { Ticks = [new([(100, 1)], Listed: false)] };
-        var uninstaller = new AppUninstaller(windows, NullAppLog.Instance, TimeSpan.FromMilliseconds(100));
+        // Stops once the entry was seen gone, however slow the machine is; the patience is 20 checks.
+        using var stop = new CancellationTokenSource();
+        var windows = new FakeWindows { Ticks = [new([(100, 1)], Listed: false)], OnRead = count => { if (count == 3) stop.Cancel(); } };
+        var uninstaller = new AppUninstaller(windows, NullAppLog.Instance, TimeSpan.FromMilliseconds(20));
         var plan = new UninstallPlan("App", false, new UninstallCommand(@"C:\App\remove.exe", "", false), null, Key);
         Assert.Equal(UninstallOutcome.Removed, (await uninstaller.RunAsync(plan, stop.Token)).Outcome);
     }
@@ -206,6 +205,7 @@ public class AppUninstallerTests
 
         public Tick[] Ticks { get; init; } = [];
         public bool Refused { get; init; }
+        public Action<int>? OnRead { get; init; }
         public int Id => 100;
         public int? ExitCode { get; init; }
 
@@ -223,8 +223,12 @@ public class AppUninstallerTests
         public IReadOnlyList<(int Id, int ParentId)> Processes() =>
             _started ? [.. Others, .. Ticks[Math.Min(_tick, Ticks.Length - 1)].Running] : Others;
 
-        public UninstallEntry? ReadEntry(string registryKey) =>
-            Ticks[Math.Min(_tick++, Ticks.Length - 1)].Listed ? new UninstallEntry("App", "MsiExec.exe /X" + Guid, false) : null;
+        public UninstallEntry? ReadEntry(string registryKey)
+        {
+            var listed = Ticks[Math.Min(_tick++, Ticks.Length - 1)].Listed;
+            OnRead?.Invoke(_tick);
+            return listed ? new UninstallEntry("App", "MsiExec.exe /X" + Guid, false) : null;
+        }
 
         public Task<(bool Removed, string Error)> RemoveStoreAppAsync(string packageFamily) => Task.FromResult((true, string.Empty));
 
