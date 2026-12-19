@@ -186,7 +186,9 @@ try {
         $pressed = [powershell]::Create()
         # The folder window blocks the button press, so the press runs on its own thread.
         $null = $pressed.AddScript({ param($b) $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }).AddArgument((Button $win 'Already reinstalled*')); $null = $pressed.BeginInvoke()
-        Start-Sleep 4; [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot 'back-pick'
+        # Keys typed before the folder window is ready are lost, and half a path chooses nothing.
+        Check (Wait-For { (Front) -like 'Choose the CTRL+Z folder*' } 60) 'the folder window opens'; Start-Sleep 3
+        [System.Windows.Forms.SendKeys]::SendWait('^a'); [System.Windows.Forms.SendKeys]::SendWait(($copy.FullName -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1; Shot 'back-pick'
         # With the whole path typed, "Select Folder" (the next field) chooses it. Enter would only open it.
         [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
         if ((Front) -like 'Choose the CTRL+Z folder*') { Note "  the folder window is still open"; Shot 'back-pick-2'; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3 }

@@ -71,7 +71,7 @@ public class LiveMachineTests
         using var temp = new TestDirectory();
         var processes = new BrowserProcessService(TestFactory.Log);
         var found = await Find(id);
-        await Open(processes, found, "--headless=new", "--disable-gpu", "--no-first-run", "--profile-directory=Default", "--dump-dom", "about:blank");
+        await Open(processes, found, Headless(found, "--profile-directory=Default", "--dump-dom", "about:blank"));
         var browser = await Find(id);
         Assert.True(browser.CanBackup, "the browser made no profile");
         File.WriteAllText(Path.Combine(browser.UserDataPath!, "Default", "Bookmarks"), """
@@ -84,7 +84,7 @@ public class LiveMachineTests
         Assert.NotEqual("Default", restored);
 
         // The browser itself has to accept the profile and keep its bookmark.
-        await Open(processes, browser, "--headless=new", "--disable-gpu", "--no-first-run", "--profile-directory=" + restored, "--dump-dom", "about:blank");
+        await Open(processes, browser, Headless(browser, "--profile-directory=" + restored, "--dump-dom", "about:blank"));
         Assert.Contains("https://example.com/kept", File.ReadAllText(Path.Combine(browser.UserDataPath!, restored, "Bookmarks")));
         var state = JsonNode.Parse(File.ReadAllText(Path.Combine(browser.UserDataPath!, "Local State")));
         Assert.NotNull(state?["profile"]?["info_cache"]?[restored]);
@@ -97,7 +97,7 @@ public class LiveMachineTests
         var processes = new BrowserProcessService(TestFactory.Log);
         var installed = await Find("firefox");
         await Open(processes, installed, "-headless", "-CreateProfile", "ctrlz-test");
-        await Open(processes, installed, "-headless", "-P", "ctrlz-test", "--screenshot", temp.PathOf("before.png"), "about:license");
+        await Open(processes, installed, "-headless", "-P", "ctrlz-test", "--screenshot", temp.PathOf("before.png"), "data:text/html,ok");
         var browser = await Find("firefox");
         var source = browser.Profiles.Single(profile => profile.DirectoryPath.EndsWith("ctrlz-test", StringComparison.OrdinalIgnoreCase));
         File.AppendAllText(Path.Combine(source.DirectoryPath, "prefs.js"), "\nuser_pref(\"ctrlz.test.kept\", true);\n");
@@ -111,7 +111,7 @@ public class LiveMachineTests
         Assert.True(File.Exists(Path.Combine(after.DirectoryPath, "places.sqlite")), $"no history in {restored}");
 
         // Firefox itself has to open the profile, keep the setting and not set the history aside as damaged.
-        await Open(processes, browser, "-headless", "-profile", after.DirectoryPath, "--screenshot", temp.PathOf("after.png"), "about:license");
+        await Open(processes, browser, "-headless", "-profile", after.DirectoryPath, "--screenshot", temp.PathOf("after.png"), "data:text/html,ok");
         Assert.True(File.Exists(temp.PathOf("after.png")), "Firefox did not open the restored profile");
         Assert.Contains("ctrlz.test.kept", File.ReadAllText(Path.Combine(after.DirectoryPath, "prefs.js")));
         Assert.Empty(Directory.GetFiles(after.DirectoryPath, "*.corrupt"));
@@ -123,9 +123,9 @@ public class LiveMachineTests
         using var temp = new TestDirectory();
         var processes = new BrowserProcessService(TestFactory.Log);
         var found = await Find("chrome");
-        await Open(processes, found, "--headless=new", "--disable-gpu", "--no-first-run", "--dump-dom", "about:blank");
+        await Open(processes, found, Headless(found, "--dump-dom", "about:blank"));
         var browser = await Find("chrome");
-        using var open = Process.Start(new ProcessStartInfo(browser.ExecutablePath!, "--headless=new --disable-gpu --no-first-run --remote-debugging-port=0 about:blank") { UseShellExecute = false })!;
+        using var open = Process.Start(new ProcessStartInfo(browser.ExecutablePath!, Headless(browser, "about:blank")) { UseShellExecute = false })!;
         try
         {
             await Until(() => processes.IsRunning(browser), "the browser starts");
@@ -137,6 +137,11 @@ public class LiveMachineTests
             await Until(() => !processes.IsRunning(browser), "the browser closes");
         }
     }
+
+    /// <summary>Names the user's own folder: without a window, Chrome otherwise uses a temporary one.</summary>
+    private static string[] Headless(DetectedBrowser browser, params string[] more) =>
+        ["--headless=new", "--disable-gpu", "--no-first-run",
+         "--user-data-dir=" + (browser.UserDataPath ?? ChromiumBrowserCatalog.ExpandPaths(browser.Definition.UserDataCandidates).First()), .. more];
 
     private static async Task<DetectedBrowser> Find(string id) =>
         (await new BrowserDetector(TestFactory.Log).DetectAsync()).Single(browser => browser.Id == id);

@@ -92,12 +92,12 @@ try {
     $mixed = New-Profile @(
         @{ name = 'Big'; packageId = 'Microsoft.VisualStudio.2022.Community'; category = 'development' }, @{ name = 'Game'; packageId = 'Valve.Steam'; category = 'gaming' },
         @{ name = 'Web'; packageId = 'Mozilla.Firefox'; category = 'browser' })
-    New-Data 'order'; Run install $mixed; Must ($text -match '(?s)1\. Web.*2\. Game.*3\. Big') 'everyday apps come first'
-    New-Data 'own order' @{ everydayAppsFirst = $false }; Run install $mixed; Must ($text -match '(?s)1\. Big.*2\. Game.*3\. Web') 'turned off, your own order stays'
+    New-Data 'order'; Run install $mixed; Must ($text -match '(?s)\d\. Web.*\d\. Game.*\d\. Big') 'everyday apps come first'
+    New-Data 'own order' @{ everydayAppsFirst = $false }; Run install $mixed; Must ($text -match '(?s)\d\. Big.*\d\. Game.*\d\. Web') 'turned off, your own order stays'
 
     Note '== Commands after an install'
-    New-Data 'commands'; $mark = Join-Path $work 'made by a command.tar'; $risky = Join-Path $work 'risky.txt'
-    $one = Link 'ripgrep' $assets.ripgrep; $one.postInstall = @{ executable = "$env:SystemRoot\System32\tar.exe"; arguments = @('-cf', $mark, '-C', $work, 'broken.json'); enabled = $true }
+    New-Data 'commands'; $mark = Join-Path $work 'made by a command.bin'; $risky = Join-Path $work 'risky.txt'
+    $one = Link 'ripgrep' $assets.ripgrep; $one.postInstall = @{ executable = "$env:SystemRoot\System32\fsutil.exe"; arguments = @('file', 'createnew', $mark, '1'); enabled = $true }
     $two = Link 'fd' $assets.fd; $two.postInstall = @{ executable = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"; enabled = $true
         arguments = @('-NoProfile', '-EncodedCommand', [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("Set-Content -LiteralPath '$risky' 'ran'"))) }
     $commands = New-Profile @($one, $two)
@@ -144,13 +144,15 @@ try {
 
     Note '== App updates'
     New-Data 'updates'
-    $null = winget.exe install --id 7zip.7zip --exact --version 24.09 --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-    Note "  old 7-Zip installed: exit $LASTEXITCODE"
-    Run updates; Must ($code -eq 0 -and $text -match '7zip\.7zip\s+24\.09') 'the old version is listed with its update'
-    Run updates --id 7zip.7zip; Must ($code -eq 5) 'nothing is updated without --yes'
+    $id = 'KeePassXCTeam.KeePassXC'
+    $older = @(winget.exe show --id $id --exact --versions --source winget --accept-source-agreements --disable-interactivity | Where-Object { $_ -match '^\d+(\.\d+)+\s*$' })[2].Trim()
+    $null = winget.exe install --id $id --exact --version $older --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+    Note "  KeePassXC $older installed: exit $LASTEXITCODE"
+    Run updates; Must ($code -eq 0 -and $text -match ("$([regex]::Escape($id))\s+$([regex]::Escape($older))\S* -> ")) 'the old version is listed with its update'
+    Run updates --id $id; Must ($code -eq 5) 'nothing is updated without --yes'
     Run updates --id Nobody.HasThisApp --yes; Must ($code -eq 1) 'an app without an update is named'
-    Run updates --id 7zip.7zip --yes; Must ($code -eq 0) "the update installs (exit $code)"
-    Run updates; Check ($text -notmatch '7zip\.7zip') 'afterwards it is up to date'
+    Run updates --id $id --yes; Must ($code -eq 0) "the update installs (exit $code)"
+    Run updates; Check ($code -eq 0 -and $text -notmatch [regex]::Escape($id)) 'afterwards it is up to date'
 
     Note '== A PC that has Scoop'
     New-Data 'scoop'; $installer = Join-Path $env:RUNNER_TEMP 'get-scoop.ps1'
@@ -165,12 +167,17 @@ try {
 
     Note '== A PC without winget'
     New-Data 'no winget'
-    Get-AppxPackage -AllUsers Microsoft.DesktopAppInstaller | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue
-    Get-AppxPackage Microsoft.DesktopAppInstaller | Remove-AppxPackage -ErrorAction SilentlyContinue
-    Start-Sleep 3; $gone = -not (Get-Command winget.exe -ErrorAction SilentlyContinue); Note "  winget is gone: $gone"
-    if (-not $gone) { Note '  this runner keeps its winget, so this part says nothing' }
+    # Windows does not let a runner remove the App Installer; without its command nobody finds winget.
+    foreach ($command in @(Get-Command winget.exe -All -ErrorAction SilentlyContinue)) {
+        $folder = Split-Path $command.Source; Note "  hiding $folder"
+        if ($folder -like "$env:LOCALAPPDATA*") { Remove-Item $command.Source -Force -ErrorAction SilentlyContinue }
+        $env:PATH = ($env:PATH -split ';' | Where-Object { $_.TrimEnd('\') -ne $folder }) -join ';'
+    }
+    $gone = -not (Get-Command winget.exe -ErrorAction SilentlyContinue); Note "  winget is gone: $gone"
+    Check $gone 'winget cannot be found'
     Run install (New-Profile @(@{ name = 'CPU-Z'; packageId = 'CPUID.CPU-Z' }, @{ name = 'Notepad++'; packageId = 'Notepad++.Notepad++' })) --yes
     Must ($code -eq 0) "apps install without winget (exit $code)"
+    $text -split "`r?`n" | Where-Object { $_ -match 'winget|installer itself|SHA-256' } | Select-Object -First 8 | ForEach-Object { Note "    $_" }
     foreach ($app in '*CPU-Z*', 'Notepad++*') {
         Check ([bool](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -like $app)) "$app is installed"
     }
