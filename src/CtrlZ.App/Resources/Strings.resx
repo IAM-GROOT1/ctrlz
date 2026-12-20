@@ -2055,6 +2055,9 @@ Approve it only if you understand exactly what it does. </value>
   <data name="Install_AllInstallsFinishedSuccessfully" xml:space="preserve">
     <value>All installs finished successfully.</value>
   </data>
+  <data name="Install_InstalledButACommandFailed" xml:space="preserve">
+    <value>Every app is installed, but a command that runs after an install failed. The list shows which one.</value>
+  </data>
   <data name="Install_InstallPausedResumeWheneverYou" xml:space="preserve">
     <value>Install paused. Resume whenever you are ready.</value>
   </data>

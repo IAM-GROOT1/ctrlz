@@ -108,6 +108,12 @@ public sealed partial class InstallViewModel : PageViewModelBase
         }
 
         var saved = _services.InstallEngine.LoadSavedState();
+        if (saved is not { HasUnfinishedWork: true })
+        {
+            // Nothing to resume: files still waiting are left from a discard that could not run, or a crash.
+            _services.InstallEngine.DiscardDownloads();
+        }
+
         if (saved is not null)
         {
             _state = saved;
@@ -522,10 +528,12 @@ public sealed partial class InstallViewModel : PageViewModelBase
             HasReboot = finished.RebootRequested && !finished.HasUnfinishedWork;
             Summary = finished.LastError;
             StatusMessage = finished.HasUnfinishedWork
-                ? Loc.Plural("Install_AppsNeedAttention", finished.FailedCount)
+                ? Loc.Plural("Install_AppsNeedAttention", finished.AttentionCount)
                 : finished.RebootRequested
                     ? Loc.Get("Install_AllInstallsFinishedRestartWindows")
-                    : Loc.Get("Install_AllInstallsFinishedSuccessfully");
+                    : finished.AttentionCount > 0
+                        ? Loc.Get("Install_InstalledButACommandFailed")
+                        : Loc.Get("Install_AllInstallsFinishedSuccessfully");
             OnPropertyChanged(nameof(StartLabel));
             OnPropertyChanged(nameof(CanRetry));
             OnPropertyChanged(nameof(ResumeTitle));
@@ -611,7 +619,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
         FailedCount = Items.Count(i => i.Status is InstallStatus.Failed or InstallStatus.NeedsManualAction or InstallStatus.PostInstallFailed);
         OverallProgress = TotalCount == 0
             ? 0
-            : Items.Sum(i => i.IsDone || i.Status is InstallStatus.Failed or InstallStatus.NeedsManualAction ? 1 : Math.Clamp(i.Progress, 0, 1)) /
+            : Items.Sum(i => i.IsDone || i.Status is InstallStatus.Failed or InstallStatus.NeedsManualAction or InstallStatus.PostInstallFailed ? 1 : Math.Clamp(i.Progress, 0, 1)) /
               TotalCount * 100;
         OnPropertyChanged(nameof(CountsText));
         OnPropertyChanged(nameof(CanRetry));

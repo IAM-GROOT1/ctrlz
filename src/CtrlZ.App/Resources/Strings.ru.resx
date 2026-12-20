@@ -2053,6 +2053,9 @@
   <data name="Install_AllInstallsFinishedSuccessfully" xml:space="preserve">
     <value>Все установки успешно завершены.</value>
   </data>
+  <data name="Install_InstalledButACommandFailed" xml:space="preserve">
+    <value>Все приложения установлены, но команда, которая выполняется после установки, завершилась с ошибкой. В списке видно, какая.</value>
+  </data>
   <data name="Install_InstallPausedResumeWheneverYou" xml:space="preserve">
     <value>Установка приостановлена. Продолжите, когда будете готовы.</value>
   </data>

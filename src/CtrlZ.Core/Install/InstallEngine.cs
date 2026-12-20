@@ -112,9 +112,9 @@ public sealed partial class InstallEngine
     }
 
     /// <summary>
-    /// Removes what a paused run had downloaded ahead; for when its session is discarded. Does nothing while
-    /// another run is active, for example one from the command line: the files may be the ones it is about to
-    /// install, and it removes what is left when it ends.
+    /// Removes what a paused run had downloaded ahead; for when there is no session left to resume. Does nothing
+    /// while the install lock is taken, for example by the command line: the files may be the ones it is about to
+    /// install. The Install page calls this again when it opens, so files that were skipped do not stay.
     /// </summary>
     public void DiscardDownloads(string lockName = InstallLock.DefaultName)
     {

@@ -2053,6 +2053,9 @@ Geben Sie ihn nur frei, wenn Sie genau verstehen, was er tut. </value>
   <data name="Install_AllInstallsFinishedSuccessfully" xml:space="preserve">
     <value>Alle Installationen wurden erfolgreich abgeschlossen.</value>
   </data>
+  <data name="Install_InstalledButACommandFailed" xml:space="preserve">
+    <value>Alle Apps sind installiert, aber ein Befehl, der nach einer Installation läuft, ist fehlgeschlagen. Die Liste zeigt, welcher.</value>
+  </data>
   <data name="Install_InstallPausedResumeWheneverYou" xml:space="preserve">
     <value>Installation pausiert. Setzen Sie sie fort, wann immer Sie bereit sind.</value>
   </data>

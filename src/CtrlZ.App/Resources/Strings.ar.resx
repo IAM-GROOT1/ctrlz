@@ -2053,6 +2053,9 @@
   <data name="Install_AllInstallsFinishedSuccessfully" xml:space="preserve">
     <value>انتهت كل عمليات التثبيت بنجاح.</value>
   </data>
+  <data name="Install_InstalledButACommandFailed" xml:space="preserve">
+    <value>تم تثبيت كل التطبيقات، لكن فشل أمر يعمل بعد التثبيت. تُظهر القائمة أي أمر هو.</value>
+  </data>
   <data name="Install_InstallPausedResumeWheneverYou" xml:space="preserve">
     <value>التثبيت متوقف مؤقتًا. استأنفه متى كنت مستعدًا.</value>
   </data>

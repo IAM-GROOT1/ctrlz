@@ -214,7 +214,7 @@ public sealed class WingetCli
 
         var result = await RunAsync(["source", "export", "--disable-interactivity"], SourcesTimeout, null, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
-        _sourcesDidNotAnswer = result.TimedOut;
+        _sourcesDidNotAnswer |= result.TimedOut;
         var only = result.ExitCode == 0 && AreBuiltInSources(result.StandardOutput);
         if (result.ExitCode == 0)
         {

@@ -603,7 +603,7 @@ public class DownloadAheadTests
         var asked = temp.PathOf("asked.txt");
         var script = temp.PathOf("winget.cmd");
         File.WriteAllText(script, $"@echo off\r\nif \"%2\"==\"update\" exit /b 0\r\necho x>>\"{asked}\"\r\nping -n 60 127.0.0.1 >nul\r\n");
-        var winget = new WingetCli(new ProcessRunner(), TestFactory.Log) { Executable = script, SourcesTimeout = TimeSpan.FromSeconds(3) };
+        var winget = new WingetCli(new ProcessRunner(), TestFactory.Log) { Executable = script, SourcesTimeout = TimeSpan.FromSeconds(8) };
 
         Assert.False(await winget.HasOnlyBuiltInSourcesAsync());
         Assert.False(await winget.HasOnlyBuiltInSourcesAsync());
