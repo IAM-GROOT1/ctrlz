@@ -22,7 +22,12 @@ public sealed class WingetCli
         _log = log;
     }
 
-    public string Executable => _executable ?? "winget";
+    public string Executable
+    {
+        get => _executable ?? "winget";
+        internal init => _executable = value;
+    }
+
     public string? Version => _version;
 
     /// <summary>
@@ -178,14 +183,22 @@ public sealed class WingetCli
     }
 
     /// <summary>Brings winget's copy of its public app list up to date, so the installs that follow do not have to.</summary>
-    public Task<ProcessResult> RefreshCatalogAsync(CancellationToken cancellationToken = default) =>
-        RunAsync(["source", "update", "--name", "winget", "--disable-interactivity"], TimeSpan.FromSeconds(45), null, cancellationToken);
+    public Task<ProcessResult> RefreshCatalogAsync(CancellationToken cancellationToken = default)
+    {
+        _sourcesDidNotAnswer = false; // a new run asks again
+        return RunAsync(["source", "update", "--name", "winget", "--disable-interactivity"], TimeSpan.FromSeconds(45), null, cancellationToken);
+    }
 
     private bool? _onlyBuiltInSources;
+    private volatile bool _sourcesDidNotAnswer;
+
+    /// <summary>How long winget gets to list its sources. Replaceable for tests.</summary>
+    internal TimeSpan SourcesTimeout { get; init; } = TimeSpan.FromSeconds(30);
 
     /// <summary>
     /// True when winget knows only Microsoft's own sources. A company can add its own and rank it first, and
-    /// then winget has to choose the source itself. Asked until it answers; false when it does not.
+    /// then winget has to choose the source itself. Asked until it answers; false when it does not. When it hangs,
+    /// it is not asked again in this run: that would cost the whole wait for every app.
     /// </summary>
     public async Task<bool> HasOnlyBuiltInSourcesAsync(CancellationToken cancellationToken = default)
     {
@@ -194,8 +207,14 @@ public sealed class WingetCli
             return known;
         }
 
-        var result = await RunAsync(["source", "export", "--disable-interactivity"], TimeSpan.FromSeconds(30), null, cancellationToken).ConfigureAwait(false);
+        if (_sourcesDidNotAnswer)
+        {
+            return false;
+        }
+
+        var result = await RunAsync(["source", "export", "--disable-interactivity"], SourcesTimeout, null, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
+        _sourcesDidNotAnswer = result.TimedOut;
         var only = result.ExitCode == 0 && AreBuiltInSources(result.StandardOutput);
         if (result.ExitCode == 0)
         {

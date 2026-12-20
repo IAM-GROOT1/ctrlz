@@ -608,7 +608,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
     {
         TotalCount = Items.Count;
         CompletedCount = Items.Count(i => i.Status is InstallStatus.Success or InstallStatus.Skipped or InstallStatus.RebootRequired);
-        FailedCount = Items.Count(i => i.Status is InstallStatus.Failed or InstallStatus.NeedsManualAction);
+        FailedCount = Items.Count(i => i.Status is InstallStatus.Failed or InstallStatus.NeedsManualAction or InstallStatus.PostInstallFailed);
         OverallProgress = TotalCount == 0
             ? 0
             : Items.Sum(i => i.IsDone || i.Status is InstallStatus.Failed or InstallStatus.NeedsManualAction ? 1 : Math.Clamp(i.Progress, 0, 1)) /

@@ -332,6 +332,45 @@ public class DownloadAheadTests
         Assert.Null(await run.TakeAsync(Link("a"), Context(paths), default).WaitAsync(TimeSpan.FromSeconds(10)));
     }
 
+    /// <summary>Finishes a kept part, and never answers the clean download that follows its wrong SHA-256.</summary>
+    private sealed class SilentAfterResume : HttpMessageHandler
+    {
+        private int _requests;
+        public int Requests => _requests;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (Interlocked.Increment(ref _requests) > 1)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
+            var body = Body(request.RequestUri!.AbsolutePath);
+            var from = (int)request.Headers.Range!.Ranges.First().From!.Value;
+            var response = new HttpResponseMessage(HttpStatusCode.PartialContent) { Content = new ByteArrayContent(body[from..]) };
+            response.Content.Headers.ContentRange = new(from, body.Length - 1, body.Length);
+            response.Headers.ETag = new("\"v1\"");
+            return response;
+        }
+    }
+
+    [Fact]
+    public async Task A_stall_after_a_damaged_file_is_left_to_the_installer_too()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var part = Path.Combine(paths.Downloads, Sha("/a.exe") + ".ahead.part");
+        File.WriteAllText(part, "bad!");
+        PartialDownload.Save(part, new Uri("https://example.test/a.exe"), "\"v1\"");
+        var server = new SilentAfterResume();
+        var ahead = new DownloadAhead(paths, new DownloadService(paths, TestFactory.Log, new HttpClient(server)),
+            (id, _) => Task.FromResult<WingetManifest?>(Manifest(id)), TestFactory.Log) { GiveUpAfter = TimeSpan.FromMilliseconds(300), FreeSpace = _ => null };
+        await using var run = ahead.Start([Link("a")], false, default)!;
+        await Until(() => server.Requests == 2);
+
+        Assert.Null(await run.TakeAsync(Link("a"), Context(paths), default).WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
     [Fact]
     public async Task A_lookup_still_running_is_not_waited_for()
     {
@@ -532,6 +571,47 @@ public class DownloadAheadTests
         Assert.Equal(1, installer.MostAtOnce);
         Assert.True(installer.Ready >= 2); // the first may be left to its installer
         Assert.Empty(Directory.GetFiles(paths.Downloads, "*.ahead*"));
+    }
+
+    [Fact]
+    public void Discarding_leaves_the_files_of_another_running_install_alone()
+    {
+        using var temp = new TestDirectory();
+        var paths = Paths(temp);
+        var winget = new WingetCli(new ProcessRunner(), TestFactory.Log);
+        var engine = new InstallEngine(paths, [], new InstallStateStore(paths.InstallStateFile, TestFactory.Log),
+            new ProfileStore(paths, TestFactory.Log),
+            new WingetBootstrapService(winget, new DownloadService(paths, TestFactory.Log), new ProcessRunner(), paths, TestFactory.Log),
+            TestFactory.Log, null, Ahead(paths, OpenServer()));
+        File.WriteAllText(Path.Combine(paths.Downloads, Sha("/a.exe") + ".ahead"), "waiting");
+        var name = @"Local\CtrlZ.Test." + Guid.NewGuid().ToString("n");
+
+        using (InstallLock.TryAcquire(name))
+        {
+            engine.DiscardDownloads(name);
+            Assert.Equal(1, Ready(paths));
+        }
+
+        engine.DiscardDownloads(name);
+        Assert.Equal(0, Ready(paths));
+    }
+
+    [Fact]
+    public async Task A_winget_that_hangs_is_asked_for_its_sources_once_per_run()
+    {
+        using var temp = new TestDirectory();
+        var asked = temp.PathOf("asked.txt");
+        var script = temp.PathOf("winget.cmd");
+        File.WriteAllText(script, $"@echo off\r\nif \"%2\"==\"update\" exit /b 0\r\necho x>>\"{asked}\"\r\nping -n 60 127.0.0.1 >nul\r\n");
+        var winget = new WingetCli(new ProcessRunner(), TestFactory.Log) { Executable = script, SourcesTimeout = TimeSpan.FromSeconds(3) };
+
+        Assert.False(await winget.HasOnlyBuiltInSourcesAsync());
+        Assert.False(await winget.HasOnlyBuiltInSourcesAsync());
+        Assert.Single(File.ReadAllLines(asked));
+
+        await winget.RefreshCatalogAsync(); // the next run starts with this
+        Assert.False(await winget.HasOnlyBuiltInSourcesAsync());
+        Assert.Equal(2, File.ReadAllLines(asked).Length);
     }
 
     private sealed class TakingInstaller : ISourceInstaller

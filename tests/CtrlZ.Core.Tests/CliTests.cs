@@ -262,6 +262,19 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public async Task An_app_whose_command_failed_is_counted_as_needing_attention()
+    {
+        var (cli, _) = Cli();
+        var failing = new PostInstallCommand { Id = "c1", Executable = @"C:\Windows\System32\where.exe", Arguments = ["ctrlz-no-such-file"], Enabled = true };
+
+        var exit = await cli.RunAsync(["install", WriteProfile(App("good"), App("tool", failing)), "--yes", "--allow-commands", "--silent"]);
+
+        Assert.Equal(CliExitCode.PartialFailure, exit);
+        Assert.Contains("[PostInstallFailed] tool", _out.ToString());
+        Assert.Contains("Finished: 1 complete, 1 need attention.", _out.ToString());
+    }
+
+    [Fact]
     public async Task A_risky_command_that_would_run_needs_allow_risky()
     {
         var profile = new AppProfile { Id = "local1", Name = "Mine", Apps = [App("danger", Risky())] };

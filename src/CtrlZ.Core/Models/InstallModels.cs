@@ -32,6 +32,10 @@ public sealed class InstallState
     [JsonIgnore]
     public int FailedCount => Items.Count(i => i.Status is InstallStatus.Failed or InstallStatus.NeedsManualAction);
 
+    /// <summary>What the user should look at: <see cref="FailedCount"/>, and apps that installed but whose post-install command failed.</summary>
+    [JsonIgnore]
+    public int AttentionCount => FailedCount + Items.Count(i => i.Status is InstallStatus.PostInstallFailed);
+
     [JsonIgnore]
     public bool HasUnfinishedWork => Items.Any(i =>
         i.Status is InstallStatus.Queued or InstallStatus.Preparing or InstallStatus.Downloading or

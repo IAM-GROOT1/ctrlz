@@ -453,7 +453,7 @@ public sealed class CliRunner
             _env.Out.WriteLine($"  [{item.Status}] {CliText.Safe(item.Name)}{(string.IsNullOrEmpty(detail) ? string.Empty : " - " + CliText.Safe(detail))}");
         }
 
-        _env.Out.WriteLine($"Finished: {finished.CompletedCount} complete, {finished.FailedCount} need attention.");
+        _env.Out.WriteLine($"Finished: {finished.CompletedCount} complete, {finished.AttentionCount} need attention.");
         WriteJson(options, "install", profile, exit, finished.Items.Select(item =>
             new ReportItem(item.AppId, item.Name, item.Status.ToString(), item.Error ?? item.Detail, NoteFor(profile, item.AppId))), commands);
         return exit;
