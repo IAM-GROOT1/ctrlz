@@ -118,10 +118,15 @@ public sealed partial class InstallEngine
     /// </summary>
     public void DiscardDownloads(string lockName = InstallLock.DefaultName)
     {
+        if (_ahead?.HasFiles() != true)
+        {
+            return; // do not take the lock for nothing: an install starting right now would find it busy
+        }
+
         using var idle = InstallLock.TryAcquire(lockName);
         if (idle is not null)
         {
-            _ahead?.RemoveFiles(finished: true);
+            _ahead.RemoveFiles(finished: true);
         }
     }
 
