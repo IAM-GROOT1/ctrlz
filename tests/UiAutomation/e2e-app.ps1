@@ -146,6 +146,26 @@ try {
     Note "== The other languages"
     foreach ($pair in @('light', 'de'), @('light', 'ar'), @('dark', 'ru'), @('light', 'es')) { Set-Settings $pair[0] $pair[1]; Start-App; Visit $pair[1] $true; Stop-App }
 
+    Note "== Search"
+    Set-Settings 'dark' 'en'; Start-App; $null = Wait-For { (Texts $win) -match 'Marvel Rivals' } 90
+    function Search-For($box, $text) {
+        $field = Wait-For { All $win $types::Edit | Where-Object { $_.Current.Name -eq $box } | Select-Object -First 1 } 20
+        if (-not $field) { Check $false "the box '$box' is there"; return '' }
+        $field.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text); Start-Sleep 2; return " | $(Texts $win) | "
+    }
+    $found = Search-For 'Search programs' 'rivals marvel'; Shot 'search-scan'
+    Check ($found.Contains(' | Marvel Rivals')) 'Scan finds an app with its words the other way round'
+    Check ((Search-For 'Search programs' 'marvle rivals').Contains(' | Marvel Rivals')) 'Scan forgives a small typo'
+    Check (-not (Search-For 'Search programs' 'no such program').Contains(' | Marvel Rivals')) 'Scan hides what does not match'
+    Check ((Search-For 'Search programs' '').Contains(' | Marvel Rivals')) 'clearing the search shows the apps again'
+    Keys '^5'; $null = Wait-For { All $win $types::Edit | Where-Object { $_.Current.Name -eq 'Search the catalog' } } 20; Start-Sleep 3
+    $found = Search-For 'Search the catalog' 'notepad ++'
+    Check ($found.Contains(' | Notepad++ | ') -and -not $found.Contains(' | Obsidian | ')) 'the Catalog finds Notepad++ typed with a space'
+    $found = Search-For 'Search the catalog' 'git'; Shot 'search-catalog'
+    $best = $found.IndexOf(' | Git | '); $other = $found.IndexOf(' | GitHub Desktop | ')
+    Check ($best -ge 0 -and $other -gt $best) 'the Catalog lists the best match first'
+    Alive 'searching'; Stop-App
+
     Note "== Damaged data files"
     foreach ($content in '{ "broken', '[]', 'null', '') {
         Get-ChildItem $data -Recurse -Filter *.json | ForEach-Object { Set-Content $_.FullName $content }
