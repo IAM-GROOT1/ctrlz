@@ -299,6 +299,8 @@ public sealed class DownloadService
                             // Kept so that running out of attempts reports the mismatch, never a network error a caller might send to a mirror.
                             hashFailure = new DownloadHashMismatchException(expected, actualHash);
                             attempt--;
+                            // Back to zero: whoever watches must not take the 100 % from before for a finished file.
+                            progress?.Report(new DownloadProgress(0, totalBytes, 0));
                             continue;
                         }
 

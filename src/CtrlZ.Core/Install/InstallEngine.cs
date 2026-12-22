@@ -111,8 +111,24 @@ public sealed partial class InstallEngine
         return state;
     }
 
-    /// <summary>Removes what a paused run had downloaded ahead; for when its session is discarded.</summary>
-    public void DiscardDownloads() => _ahead?.RemoveFiles(finished: true);
+    /// <summary>
+    /// Removes what a paused run had downloaded ahead; for when there is no session left to resume. Does nothing
+    /// while the install lock is taken, for example by the command line: the files may be the ones it is about to
+    /// install. The Install page calls this again when it opens, so files that were skipped do not stay.
+    /// </summary>
+    public void DiscardDownloads(string lockName = InstallLock.DefaultName)
+    {
+        if (_ahead?.HasFiles() != true)
+        {
+            return; // do not take the lock for nothing: an install starting right now would find it busy
+        }
+
+        using var idle = InstallLock.TryAcquire(lockName);
+        if (idle is not null)
+        {
+            _ahead.RemoveFiles(finished: true);
+        }
+    }
 
     public InstallState? LoadSavedState() => _stateStore.Load();
 
@@ -385,16 +401,17 @@ public sealed partial class InstallEngine
         }
         else
         {
-            DiscardDownloads();
+            // The caller holds the install lock for this run.
+            _ahead?.RemoveFiles(finished: true);
         }
 
-        state.LastError = state.FailedCount > 0
-            ? CoreText.Plural("InstallEngine_AppsNeedAttention", state.FailedCount)
+        state.LastError = state.AttentionCount > 0
+            ? CoreText.Plural("InstallEngine_AppsNeedAttention", state.AttentionCount)
             : null;
         _stateStore.Save(state);
 
         sessionLog.Line(string.Empty);
-        sessionLog.Line(CoreText.Format("InstallEngine_FinishedCompleteNeedAttention", state.CompletedCount, state.FailedCount));
+        sessionLog.Line(CoreText.Format("InstallEngine_FinishedCompleteNeedAttention", state.CompletedCount, state.AttentionCount));
         if (state.RebootRequested)
         {
             sessionLog.Line(CoreText.Get("InstallEngine_OneOrMoreInstallersRequested"));

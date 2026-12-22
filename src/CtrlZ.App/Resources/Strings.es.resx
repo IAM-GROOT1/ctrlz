@@ -2053,6 +2053,9 @@ Apruébelo solo si entiende exactamente lo que hace. </value>
   <data name="Install_AllInstallsFinishedSuccessfully" xml:space="preserve">
     <value>Todas las instalaciones terminaron correctamente.</value>
   </data>
+  <data name="Install_InstalledButACommandFailed" xml:space="preserve">
+    <value>Todas las aplicaciones están instaladas, pero falló un comando que se ejecuta después de una instalación. La lista muestra cuál.</value>
+  </data>
   <data name="Install_InstallPausedResumeWheneverYou" xml:space="preserve">
     <value>Instalación en pausa. Reanúdela cuando esté listo.</value>
   </data>

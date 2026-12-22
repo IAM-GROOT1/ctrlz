@@ -139,6 +139,20 @@ public sealed class DownloadAhead
         }
     }
 
+    /// <summary>True when files downloaded ahead are on disk, finished or not.</summary>
+    internal bool HasFiles()
+    {
+        try
+        {
+            return Directory.Exists(_paths.Downloads) &&
+                   Directory.EnumerateFiles(_paths.Downloads, "*" + Suffix + "*").Any(file => IsOurs(Path.GetFileName(file)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>A SHA-256 followed by our suffix, with or without the endings of an unfinished download.</summary>
     private static bool IsOurs(string name) =>
         name.Length >= 64 + Suffix.Length && name[..64].All(char.IsAsciiHexDigit) &&
