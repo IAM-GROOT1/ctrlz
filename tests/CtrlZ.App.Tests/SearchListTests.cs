@@ -66,6 +66,28 @@ public class SearchListTests
         Assert.Empty(_view.SortDescriptions);
     }
 
+    /// <summary>A scan sets every app's group after adding it, and the category filter changes without a search.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("git")]
+    public void New_groups_and_filters_show_with_and_without_a_search(string query)
+    {
+        Search(query);
+        foreach (var row in _rows)
+        {
+            row.GroupName = "New " + row.Name[0];
+        }
+
+        Search(query);
+        Assert.All(_view.Groups!.Cast<CollectionViewGroup>(), group => Assert.StartsWith("New ", (string)group.Name));
+
+        var onlyGit = false;
+        _view.Filter = row => SearchList.Shows((ProfileAppRow)row, _query) && (!onlyGit || ((ProfileAppRow)row).Name == "Git");
+        Assert.True(Search(query).Length > 1);
+        onlyGit = true;
+        Assert.Equal(["Git"], Search(query));
+    }
+
     [Fact]
     public void The_lists_own_order_is_kept_after_a_search()
     {

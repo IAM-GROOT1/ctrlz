@@ -88,6 +88,14 @@ public class TextSearchTests
     }
 
     [Fact]
+    public void DescriptionsMatchFromTheStartOfAWord()
+    {
+        Assert.Equal(0, Score("git", "Itch.io", description: "A digital distribution platform."));
+        Assert.True(Score("git", "Lazy", description: "Terminal UI for git commands.") > 0);
+        Assert.True(Score("distrib", "Itch.io", description: "A digital distribution platform.") > 0);
+    }
+
+    [Fact]
     public void BrokenAndHugeTextIsHandled()
     {
         Assert.True(Score("app", "App \ud800 broken") > 0);

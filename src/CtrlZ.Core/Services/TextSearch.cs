@@ -56,7 +56,8 @@ public sealed class TextSearch
                 detailWords.Length == 0 ? 0 : detailWords.Max(words => TermScore(term, words, allowTypos)) * 3);
             if (best == 0)
             {
-                best = TermScore(term, descriptionWords, allowTypos: false);
+                // Only from the start of a word: "git" is not a match for "digital".
+                best = StartsAtWord(descriptionWords, term) ? TermScore(term, descriptionWords, allowTypos: false) : 0;
             }
 
             if (best == 0)

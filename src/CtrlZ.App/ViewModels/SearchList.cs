@@ -31,11 +31,19 @@ public static class SearchList
             Rank(rows, search, allowTypos: true);
         }
 
-        // One refresh, when the using ends.
+        var sorts = view.SortDescriptions;
+        var sorted = sorts.Count > 0 && sorts[0].PropertyName == nameof(ISearchRow.SearchRank);
+        if (search is null && !sorted)
+        {
+            // DeferRefresh refreshes only when the sorting changed; filters and groups need it too.
+            view.Refresh();
+            return;
+        }
+
+        // Taking the rank out or putting it in changes the sorting: one refresh, when the using ends.
         using (view.DeferRefresh())
         {
-            var sorts = view.SortDescriptions;
-            if (sorts.Count > 0 && sorts[0].PropertyName == nameof(ISearchRow.SearchRank))
+            if (sorted)
             {
                 sorts.RemoveAt(0);
                 if (tieBreaker is not null)
