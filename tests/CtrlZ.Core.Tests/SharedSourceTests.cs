@@ -191,6 +191,98 @@ public class SharedSourceTests : IDisposable
     }
 
     [Fact]
+    public void AnUnreadablePublisherDropsTheEntry()
+    {
+        var list = SharedSourceList.Parse("""
+            { "apps": [
+              { "name": "Tool", "publisher": 42, "source": "winget", "id": "Bad.Tool" },
+              { "name": "Tool", "publisher": "Bad\u0007Co", "source": "winget", "id": "Bad.Tool2" },
+              { "name": "Tool", "publisher": null, "source": "winget", "id": "Good.Tool" }
+            ] }
+            """);
+
+        Assert.Equal("Good.Tool", Assert.Single(list.Entries).Id);
+    }
+
+    [Fact]
+    public void CompanyWordsDoNotMakeEveryPublisherMatch()
+    {
+        var list = SharedSourceList.Parse("""
+            { "apps": [ { "name": "Notes", "publisher": "Microsoft Corporation", "source": "winget", "id": "Microsoft.Notes" } ] }
+            """);
+
+        Assert.Null(list.Find("Notes", "XYZ Software Inc."));
+        Assert.Equal("Microsoft.Notes", list.Find("Notes", "microsoft corporation")?.Id);
+    }
+
+    [Theory]
+    [InlineData("../..")]
+    [InlineData("owner/..")]
+    [InlineData("./project")]
+    [InlineData("owner/project/extra")]
+    public void GitHubIdsMustBeOwnerAndProject(string id) =>
+        Assert.Null(SharedSourceList.Create("App", null, "github", id));
+
+    [Fact]
+    public void ANewerListFormatIsRefused() =>
+        Assert.ThrowsAny<System.Text.Json.JsonException>(() => SharedSourceList.Parse("""{ "version": 2, "apps": [] }"""));
+
+    [Fact]
+    public async Task ACacheDatedInTheFutureIsRefreshed()
+    {
+        var cache = Path.Combine(_root, "shared-sources.json");
+        File.WriteAllText(cache, """{ "apps": [] }""");
+        File.SetLastWriteTimeUtc(cache, DateTime.UtcNow.AddDays(30));
+        var service = new SharedSourceService(cache, (_, _) => Task.FromResult(Sample), new NullAppLog(), SharedSourceService.MainUrl);
+
+        Assert.Equal(6, (await service.LoadAsync()).Entries.Count);
+    }
+
+    [Fact]
+    public async Task AGoodListIsUsedEvenWhenItCannotBeSaved()
+    {
+        // A folder where the cache file should be: writing it fails, like a full disk.
+        var cache = Path.Combine(_root, "blocked");
+        Directory.CreateDirectory(cache);
+        var service = new SharedSourceService(cache, (_, _) => Task.FromResult(Sample), new NullAppLog(), SharedSourceService.MainUrl);
+
+        Assert.Equal(6, (await service.LoadAsync()).Entries.Count);
+    }
+
+    /// <summary>Sends a reply of a set size, with or without saying its length first.</summary>
+    private sealed class SizedHandler(int size, bool sayLength) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = new byte[size];
+            Array.Fill(body, (byte)' ');
+            HttpContent content = sayLength
+                ? new ByteArrayContent(body)
+                : new StreamContent(new MemoryStream(body));
+            if (!sayLength)
+            {
+                content.Headers.ContentLength = null;
+            }
+
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = content });
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AReplyLongerThanTheLimitIsRefused(bool sayLength)
+    {
+        var paths = new CtrlZ.Core.Infrastructure.AppPaths(_root);
+        paths.EnsureCreated();
+        var downloads = new DownloadService(paths, new NullAppLog(), new HttpClient(new SizedHandler(5000, sayLength)));
+
+        await Assert.ThrowsAsync<DownloadException>(() =>
+            downloads.GetStringAsync("https://example.test/list.json", TimeSpan.FromSeconds(5), maxBytes: 4096));
+        Assert.Equal(5000, (await downloads.GetStringAsync("https://example.test/list.json", TimeSpan.FromSeconds(5), maxBytes: 5000)).Length);
+    }
+
+    [Fact]
     public void TheListInTheRepositoryIsValid()
     {
         var dir = AppContext.BaseDirectory;

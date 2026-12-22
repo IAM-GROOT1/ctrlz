@@ -423,7 +423,7 @@ CTRL+Z is local-first: no account, no telemetry, no analytics.
   public catalog instead. Opening the preview, or viewing
   the checklist, never triggers a request.
 - **Find source searches when its window opens.** It sends the app's name to winget's search or to
-  GitHub's, and nothing else.
+  GitHub's, or the public id of a shared suggestion, and nothing else.
 - **Shared sources are off by default.** With *Suggest sources other users shared* on, a scan
   downloads a public list from this repository, at most once a day, and sends nothing. With *Offer
   to share the sources I choose* on, CTRL+Z opens a GitHub page you can check and send from your

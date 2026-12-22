@@ -27,6 +27,7 @@ public sealed partial class SharedSourceList
 {
     internal const int MaxEntries = 50_000;
     internal const int MaxTextLength = 200;
+    internal const int FormatVersion = 1;
 
     private readonly Dictionary<string, List<SharedSource>> _byName;
 
@@ -52,6 +53,12 @@ public sealed partial class SharedSourceList
             apps.ValueKind != JsonValueKind.Array)
         {
             throw new JsonException("The shared source list has no \"apps\" array.");
+        }
+
+        if (document.RootElement.TryGetProperty("version", out var version) &&
+            (version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var number) || number > FormatVersion))
+        {
+            throw new JsonException("The shared source list is in a newer format than this CTRL+Z reads.");
         }
 
         var entries = new List<SharedSource>();
@@ -81,6 +88,11 @@ public sealed partial class SharedSourceList
 
         var name = Text(item, "name");
         var publisher = Text(item, "publisher");
+        if (publisher is null && item.TryGetProperty("publisher", out var given) && given.ValueKind != JsonValueKind.Null)
+        {
+            return null; // A publisher that cannot be read must not turn into "any publisher".
+        }
+
         if (name is null || name.Length > MaxTextLength || publisher?.Length > MaxTextLength ||
             WingetMatcher.NormalizeName(name).Length == 0)
         {
@@ -107,13 +119,16 @@ public sealed partial class SharedSourceList
                 return new SharedSource(name, publisher, AppSource.Scoop, app.Id);
             case "chocolatey" when ChocolateyFeed.IsId(id):
                 return new SharedSource(name, publisher, AppSource.Chocolatey, id);
-            case "github" when !id.Contains("://", StringComparison.Ordinal) &&
-                               GitHubReleaseService.TryParseRepository(id, out var repository, out _):
+            case "github" when !id.Contains("://", StringComparison.Ordinal) && !HasDotSegment(id) &&
+                               GitHubReleaseService.TryParseRepository(id, out var repository, out _) &&
+                               !HasDotSegment(repository) && repository.Count(c => c == '/') == 1:
                 return new SharedSource(name, publisher, AppSource.GitHub, repository);
             default:
                 return null;
         }
     }
+
+    private static bool HasDotSegment(string path) => path.Split('/').Any(segment => segment.Trim('.').Length == 0);
 
     /// <summary>The name this source has in the list's JSON.</summary>
     public static string? SourceKey(AppSource source) => source switch
@@ -136,11 +151,11 @@ public sealed partial class SharedSourceList
             return null;
         }
 
-        var wanted = WingetMatcher.NormalizeName(publisher);
+        var wanted = PublisherKey(publisher);
         SharedSource? withoutPublisher = null;
         foreach (var candidate in candidates)
         {
-            var theirs = WingetMatcher.NormalizeName(candidate.Publisher);
+            var theirs = PublisherKey(candidate.Publisher);
             if (wanted.Length > 0 && theirs.Length > 0)
             {
                 if (theirs == wanted)
@@ -179,6 +194,13 @@ public sealed partial class SharedSourceList
         return count;
     }
 
+    /// <summary>
+    /// A publisher for comparing: lower case, letters and digits only. Unlike app names, words such
+    /// as "Microsoft" or "Inc" are kept, so two publishers never both become empty and match.
+    /// </summary>
+    internal static string PublisherKey(string? publisher) =>
+        new string((publisher ?? string.Empty).ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+
     private static string? Text(JsonElement item, string property) =>
         item.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String &&
         value.GetString()?.Trim() is { Length: > 0 } text && !text.Any(char.IsControl)
@@ -208,7 +230,7 @@ public sealed class SharedSourceService
 
     public SharedSourceService(AppPaths paths, DownloadService downloads, IAppLog log, bool preRelease)
         : this(Path.Combine(paths.Cache, "shared-sources.json"),
-            (url, token) => downloads.GetStringAsync(url, Timeout, token), log, preRelease ? DevUrl : MainUrl)
+            (url, token) => downloads.GetStringAsync(url, Timeout, token, maxBytes: MaxBytes), log, preRelease ? DevUrl : MainUrl)
     {
     }
 
@@ -227,7 +249,7 @@ public sealed class SharedSourceService
     public async Task<SharedSourceList> LoadAsync(CancellationToken cancellationToken = default)
     {
         var cached = TryLoadCache(out var age);
-        if (cached is not null && age < CacheMaxAge)
+        if (cached is not null && age >= TimeSpan.Zero && age < CacheMaxAge)
         {
             return cached;
         }
@@ -241,8 +263,17 @@ public sealed class SharedSourceService
             }
 
             var list = SharedSourceList.Parse(json);
-            FileUtil.AtomicWriteAllText(_cacheFile, json);
             _log.Write(LogLevel.Info, $"Refreshed the shared source list: {list.Entries.Count} apps.");
+            try
+            {
+                FileUtil.AtomicWriteAllText(_cacheFile, json);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A full disk must not throw away a good list.
+                _log.Write(LogLevel.Warning, "Could not save the shared source list on this PC.", ex);
+            }
+
             return list;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

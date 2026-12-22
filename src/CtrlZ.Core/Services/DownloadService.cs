@@ -501,7 +501,8 @@ public sealed class DownloadService
         string url,
         TimeSpan timeout,
         CancellationToken cancellationToken = default,
-        IReadOnlyDictionary<string, string>? headers = null)
+        IReadOnlyDictionary<string, string>? headers = null,
+        long? maxBytes = null)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(timeout);
@@ -529,7 +530,34 @@ public sealed class DownloadService
                 statusCode: (int)response.StatusCode);
         }
 
-        return await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
+        if (maxBytes is not { } limit)
+        {
+            return await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
+        }
+
+        // Never hold more than the limit in memory, whatever the server says or sends.
+        if (response.Content.Headers.ContentLength > limit)
+        {
+            throw new DownloadException($"The reply is larger than {limit} bytes.");
+        }
+
+        await using var stream = await response.Content.ReadAsStreamAsync(cts.Token).ConfigureAwait(false);
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await stream.ReadAsync(chunk, cts.Token).ConfigureAwait(false)) > 0)
+        {
+            if (buffer.Length + read > limit)
+            {
+                throw new DownloadException($"The reply is larger than {limit} bytes.");
+            }
+
+            buffer.Write(chunk, 0, read);
+        }
+
+        buffer.Position = 0;
+        using var reader = new StreamReader(buffer, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return await reader.ReadToEndAsync(cts.Token).ConfigureAwait(false);
     }
 
     public static string NormalizeHash(string hash) =>

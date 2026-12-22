@@ -154,10 +154,29 @@ public sealed partial class ScanViewModel : PageViewModelBase
                 }
             });
 
+            // Read off the UI thread: the list can be large. Always awaited, even when the scan fails.
+            var token = _scanCts.Token;
             var shared = _services.State.Settings.UseSharedSources
-                ? _services.SharedSources.LoadAsync(_scanCts.Token)
+                ? Task.Run(() => _services.SharedSources.LoadAsync(token), token)
                 : Task.FromResult(SharedSourceList.Empty);
-            var result = await _services.Scanner.ScanAsync(progress, _scanCts.Token);
+            ScanResult result;
+            try
+            {
+                result = await _services.Scanner.ScanAsync(progress, token);
+            }
+            catch
+            {
+                try
+                {
+                    await shared;
+                }
+                catch (OperationCanceledException)
+                {
+                }
+
+                throw;
+            }
+
             var suggested = (await shared).Suggest(result.Apps);
             Items.Clear();
             foreach (var app in result.Apps)

@@ -68,7 +68,8 @@ public partial class SourceFinderWindow : Window
         {
             SearchBox.Focus();
             SearchBox.SelectAll();
-            var mode = _suggestion is { } shared ? ModeFor(shared.Source)
+            var mode = _suggestion is { } shared && (shared.Source != AppSource.Winget || await _services.Winget.IsAvailableAsync())
+                ? ModeFor(shared.Source)
                 : app.UsesManager ? (app.ManagerSource == AppSource.Scoop ? SourceFinderMode.Scoop : SourceFinderMode.Chocolatey)
                 : app.UsesGitHub || !await _services.Winget.IsAvailableAsync() ? SourceFinderMode.GitHub
                 : SourceFinderMode.Winget;
@@ -127,6 +128,16 @@ public partial class SourceFinderWindow : Window
             _ => string.Empty
         };
         ManagerNote.Visibility = ManagerNote.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+
+        // The shared source's id is searched only on its own tab; the other tabs search the app's name.
+        if (_suggestion is { } suggested)
+        {
+            var searchText = ModeFor(suggested.Source) == mode ? SuggestionSearchText(suggested) : GitHubSourceFinder.SearchText(_app.Name);
+            if (SearchBox.Text != searchText && (SearchBox.Text == SuggestionSearchText(suggested) || SearchBox.Text == GitHubSourceFinder.SearchText(_app.Name)))
+            {
+                SearchBox.Text = searchText;
+            }
+        }
 
         // The other tab's results must not be picked here, not even while a search is still running.
         Results.Clear();
