@@ -424,6 +424,10 @@ CTRL+Z is local-first: no account, no telemetry, no analytics.
   the checklist, never triggers a request.
 - **Find source searches when its window opens.** It sends the app's name to winget's search or to
   GitHub's, and nothing else.
+- **Shared sources are off by default.** With *Suggest sources other users shared* on, a scan
+  downloads a public list from this repository, at most once a day, and sends nothing. With *Offer
+  to share the sources I choose* on, CTRL+Z opens a GitHub page you can check and send from your
+  own account; it sends nothing by itself. See [community/README.md](community/README.md).
 - **Logs contain counts and sizes only.** No file or folder name from your personal folders is
   written to the application log or to the diagnostics copy. Every log line, including install
   logs, writes your personal folders as `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%` or `%TEMP%`

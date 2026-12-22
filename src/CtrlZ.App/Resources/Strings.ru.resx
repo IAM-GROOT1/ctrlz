@@ -3769,4 +3769,46 @@
   <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
     <value>Браузеры и приложения для общения идут первыми, чтобы компьютером можно было пользоваться раньше. Игры, инструменты разработчика и очень большие приложения идут последними. Приложение, которому нужно другое, по-прежнему ждёт его. Выключите, чтобы сохранить порядок профиля.</value>
   </data>
+  <data name="ScanItem_SharedSuggestion" xml:space="preserve">
+    <value>Предложено</value>
+  </data>
+  <data name="Scan_SharedSuggestionsFound" xml:space="preserve">
+    <value>С источником от других пользователей: {0}</value>
+  </data>
+  <data name="SourceFinder_SharedSuggestionNote" xml:space="preserve">
+    <value>Другие пользователи CTRL+Z предложили {0}. Проверьте, что это нужное приложение, прежде чем нажать «Использовать этот источник».</value>
+  </data>
+  <data name="Scan_ShareSourceTitle" xml:space="preserve">
+    <value>Поделиться этим источником?</value>
+  </data>
+  <data name="Scan_ShareSourceMessage" xml:space="preserve">
+    <value>Помогите другим пользователям CTRL+Z найти {0}. CTRL+Z откроет в браузере страницу GitHub с данными:
+
+Приложение: {0}
+Издатель: {1}
+Источник: {2}
+
+Вы проверяете её и отправляете со своей учётной записи GitHub. После отправки она станет общедоступной. CTRL+Z сам ничего не отправляет.</value>
+  </data>
+  <data name="Scan_ShareSourceOpen" xml:space="preserve">
+    <value>Открыть GitHub</value>
+  </data>
+  <data name="Scan_ShareSourceNotNow" xml:space="preserve">
+    <value>Не сейчас</value>
+  </data>
+  <data name="Scan_ShareUnknownPublisher" xml:space="preserve">
+    <value>неизвестен</value>
+  </data>
+  <data name="Settings_UseSharedSources" xml:space="preserve">
+    <value>Предлагать источники, которыми поделились другие</value>
+  </data>
+  <data name="Settings_UseSharedSourcesHelp" xml:space="preserve">
+    <value>Если у найденного приложения нет источника, CTRL+Z ищет его в общедоступном списке на GitHub, который проверяет разработчик CTRL+Z. Предложение используется, только когда вы выберете его в окне «Найти источник». Загружается только список: ничего о вас и ваших приложениях не отправляется.</value>
+  </data>
+  <data name="Settings_OfferToShareSources" xml:space="preserve">
+    <value>Предлагать поделиться выбранными мной источниками</value>
+  </data>
+  <data name="Settings_OfferToShareSourcesHelp" xml:space="preserve">
+    <value>Когда вы выберете источник в окне «Найти источник», CTRL+Z может открыть страницу GitHub с названием приложения, его издателем и источником. Вы проверяете её и отправляете со своей учётной записи GitHub. CTRL+Z сам ничего не отправляет.</value>
+  </data>
 </root>

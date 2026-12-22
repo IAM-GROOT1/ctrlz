@@ -65,6 +65,7 @@ public sealed class AppServices : IDisposable
     public BrowserArchiveReader BrowserArchiveReader { get; private init; } = null!;
     public BrowserRestoreService BrowserRestore { get; private init; } = null!;
     public WinUtilCatalogService Catalog { get; private init; } = null!;
+    public SharedSourceService SharedSources { get; private init; } = null!;
     public CtrlZ.Core.Tweaks.TweakService Tweaks { get; private init; } = null!;
 
     public static AppServices Create()
@@ -151,6 +152,7 @@ public sealed class AppServices : IDisposable
             BrowserArchiveReader = archiveReader,
             BrowserRestore = new BrowserRestoreService(paths, log, browserProcesses, archiveReader),
             Catalog = catalog,
+            SharedSources = new SharedSourceService(paths, downloads, log, CtrlZ.Core.Updates.AppVersionInfo.Current.IsPreRelease),
             Tweaks = new CtrlZ.Core.Tweaks.TweakService(
                 new CtrlZ.Core.Tweaks.WindowsUserRegistry(), System.IO.Path.Combine(paths.State, "tweak-undo.json"), log,
                 CtrlZ.Core.Tweaks.WindowsSettingChange.Announce)

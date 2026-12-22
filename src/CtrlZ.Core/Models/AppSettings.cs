@@ -11,6 +11,12 @@ public sealed class AppSettings
     public string? LastRestoreArchive { get; set; }
     public string? CustomBrowserUserDataPath { get; set; }
     public bool AutoRefreshCatalog { get; set; } = true;
+
+    /// <summary>Suggest sources other users shared, from a public list on GitHub. Off until the user turns it on.</summary>
+    public bool UseSharedSources { get; set; }
+
+    /// <summary>Offer to open a GitHub page to share a source the user chose. Off until the user turns it on.</summary>
+    public bool OfferToShareSources { get; set; }
     public double WindowWidth { get; set; } = 1180;
     public double WindowHeight { get; set; } = 760;
     public bool HasCompletedOnboarding { get; set; }

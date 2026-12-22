@@ -154,7 +154,11 @@ public sealed partial class ScanViewModel : PageViewModelBase
                 }
             });
 
+            var shared = _services.State.Settings.UseSharedSources
+                ? _services.SharedSources.LoadAsync(_scanCts.Token)
+                : Task.FromResult(SharedSourceList.Empty);
             var result = await _services.Scanner.ScanAsync(progress, _scanCts.Token);
+            var suggested = (await shared).Suggest(result.Apps);
             Items.Clear();
             foreach (var app in result.Apps)
             {
@@ -179,7 +183,8 @@ public sealed partial class ScanViewModel : PageViewModelBase
             HasScanned = true;
             ScanProgress = 1;
             LastScanText = Loc.Format("Scan_Scanned", result.ScannedUtc.ToLocalTime());
-            ScanStatus = Loc.Format("Scan_FoundProgramsMatchedUnmatched", result.Apps.Count, result.MatchedCount, result.UnmatchedCount);
+            ScanStatus = Loc.Format("Scan_FoundProgramsMatchedUnmatched", result.Apps.Count, result.MatchedCount, result.UnmatchedCount) +
+                         (suggested > 0 ? " · " + Loc.Format("Scan_SharedSuggestionsFound", suggested) : string.Empty);
             WarningText = result.Warnings.Count > 0 ? string.Join(" ", result.Warnings) : null;
             _services.Log.Write(LogLevel.Info, $"Scan page loaded {result.Apps.Count} apps.");
             ItemsView.Refresh();
@@ -262,6 +267,7 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return;
         }
 
+        var suggestion = item.App.SharedSuggestion;
         if (window.SelectedPackage is not null)
         {
             item.ApplyMatch(window.SelectedPackage);
@@ -286,6 +292,51 @@ public sealed partial class ScanViewModel : PageViewModelBase
         ApplyGrouping();
         UpdateCounts();
         ItemsView.Refresh();
+        OfferToShare(item.App, suggestion);
+    }
+
+    /// <summary>
+    /// When the user turned it on in Settings, offers to open a GitHub page that shares the source
+    /// just chosen. Nothing is sent by CTRL+Z: the user checks the page and sends it themselves.
+    /// </summary>
+    private void OfferToShare(ScannedApp app, SharedSource? suggestion)
+    {
+        if (!_services.State.Settings.OfferToShareSources)
+        {
+            return;
+        }
+
+        var (source, id) = app.IsMatched ? (AppSource.Winget, app.MatchedWingetId!)
+            : app.UsesManager ? (app.ManagerSource!.Value, app.ManagerId!)
+            : app.UsesGitHub ? (AppSource.GitHub, app.GitHubRepo!)
+            : (AppSource.LocalFile, string.Empty);
+        if (suggestion is not null && suggestion.Source == source && suggestion.Id.Equals(id, StringComparison.OrdinalIgnoreCase))
+        {
+            return; // Already in the shared list.
+        }
+
+        if (SharedSourceShare.Link(app.Name, app.Publisher, source, id) is not { } link)
+        {
+            return;
+        }
+
+        var publisher = string.IsNullOrWhiteSpace(app.Publisher) ? Loc.Get("Scan_ShareUnknownPublisher") : app.Publisher;
+        if (!_dialogs.Confirm(Loc.Get("Scan_ShareSourceTitle"),
+                Loc.Format("Scan_ShareSourceMessage", app.Name, publisher, $"{source.Display()} {id}"),
+                Loc.Get("Scan_ShareSourceOpen"), Loc.Get("Scan_ShareSourceNotNow")))
+        {
+            return;
+        }
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(link) { UseShellExecute = true });
+            _services.Log.Write(LogLevel.Info, "Opened the page to share a source.");
+        }
+        catch (Exception ex)
+        {
+            _services.Log.Write(LogLevel.Warning, "Could not open the page to share a source.", ex);
+        }
     }
 
     [RelayCommand]

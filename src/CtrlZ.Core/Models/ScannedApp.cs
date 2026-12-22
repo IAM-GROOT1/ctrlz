@@ -43,6 +43,13 @@ public sealed class ScannedApp
     /// <summary>The Scoop app (bucket/name) or Chocolatey package id for <see cref="ManagerSource"/>.</summary>
     public string? ManagerId { get; set; }
 
+    /// <summary>
+    /// A source other CTRL+Z users shared for this app, when it has none. Only a suggestion: it is
+    /// used only after the user chooses it in Find source.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public CtrlZ.Core.Services.SharedSource? SharedSuggestion { get; set; }
+
     public bool IsMatched => !string.IsNullOrWhiteSpace(MatchedWingetId);
 
     /// <summary>True when CTRL+Z knows where to install this app from: a winget id, a GitHub project, Scoop or Chocolatey.</summary>

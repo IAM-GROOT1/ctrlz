@@ -3691,4 +3691,46 @@ Version {0} wird nicht erneut angeboten; eine neuere Version wird wie gewohnt an
   <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
     <value>Browser und Chat-Apps kommen zuerst, damit Sie den PC früh nutzen können. Spiele, Entwicklerwerkzeuge und sehr große Apps kommen zuletzt. Eine App, die eine andere braucht, wartet weiterhin auf sie. Schalten Sie dies aus, um die Reihenfolge Ihres Profils beizubehalten.</value>
   </data>
+  <data name="ScanItem_SharedSuggestion" xml:space="preserve">
+    <value>Vorschlag</value>
+  </data>
+  <data name="Scan_SharedSuggestionsFound" xml:space="preserve">
+    <value>{0} mit einer von anderen geteilten Quelle</value>
+  </data>
+  <data name="SourceFinder_SharedSuggestionNote" xml:space="preserve">
+    <value>Andere CTRL+Z-Nutzer haben {0} vorgeschlagen. Prüfen Sie, ob es die richtige App ist, bevor Sie auf „Diese Quelle verwenden“ klicken.</value>
+  </data>
+  <data name="Scan_ShareSourceTitle" xml:space="preserve">
+    <value>Diese Quelle teilen?</value>
+  </data>
+  <data name="Scan_ShareSourceMessage" xml:space="preserve">
+    <value>Helfen Sie anderen CTRL+Z-Nutzern, {0} zu finden. CTRL+Z öffnet in Ihrem Browser eine GitHub-Seite mit:
+
+App: {0}
+Herausgeber: {1}
+Quelle: {2}
+
+Sie prüfen sie und senden sie von Ihrem eigenen GitHub-Konto. Nach dem Senden ist sie öffentlich. CTRL+Z sendet nichts von selbst.</value>
+  </data>
+  <data name="Scan_ShareSourceOpen" xml:space="preserve">
+    <value>GitHub öffnen</value>
+  </data>
+  <data name="Scan_ShareSourceNotNow" xml:space="preserve">
+    <value>Nicht jetzt</value>
+  </data>
+  <data name="Scan_ShareUnknownPublisher" xml:space="preserve">
+    <value>unbekannt</value>
+  </data>
+  <data name="Settings_UseSharedSources" xml:space="preserve">
+    <value>Von anderen geteilte Quellen vorschlagen</value>
+  </data>
+  <data name="Settings_UseSharedSourcesHelp" xml:space="preserve">
+    <value>Hat eine gefundene App keine Quelle, sucht CTRL+Z sie in einer öffentlichen Liste auf GitHub, die der CTRL+Z-Entwickler prüft. Ein Vorschlag wird nur verwendet, wenn Sie ihn unter „Quelle finden“ wählen. Nur die Liste wird heruntergeladen: Nichts über Sie oder Ihre Apps wird gesendet.</value>
+  </data>
+  <data name="Settings_OfferToShareSources" xml:space="preserve">
+    <value>Anbieten, die von mir gewählten Quellen zu teilen</value>
+  </data>
+  <data name="Settings_OfferToShareSourcesHelp" xml:space="preserve">
+    <value>Nachdem Sie unter „Quelle finden“ eine Quelle gewählt haben, kann CTRL+Z eine GitHub-Seite mit dem Namen der App, ihrem Herausgeber und der Quelle öffnen. Sie prüfen sie und senden sie von Ihrem eigenen GitHub-Konto. CTRL+Z sendet nichts von selbst.</value>
+  </data>
 </root>

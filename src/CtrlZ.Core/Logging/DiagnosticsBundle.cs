@@ -65,6 +65,8 @@ public static partial class DiagnosticsBundle
             .AppendLine($"  Start menu shortcuts for portable apps: {YesNo(settings.CreatePortableShortcuts)}")
             .AppendLine($"  Include notes in reports: {YesNo(settings.IncludeNotesInReports)}")
             .AppendLine($"  Refresh catalog automatically: {YesNo(settings.AutoRefreshCatalog)}")
+            .AppendLine($"  Suggest shared sources: {YesNo(settings.UseSharedSources)}")
+            .AppendLine($"  Offer to share sources: {YesNo(settings.OfferToShareSources)}")
             .AppendLine($"  Custom browser data folder: {YesNo(!string.IsNullOrWhiteSpace(settings.CustomBrowserUserDataPath))}")
             .AppendLine()
             .AppendLine("Profiles")

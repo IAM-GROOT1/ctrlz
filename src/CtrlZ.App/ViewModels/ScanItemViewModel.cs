@@ -45,7 +45,10 @@ public sealed partial class ScanItemViewModel : ObservableObject
     public string Meta => string.Join(" · ", new[] { App.Publisher, App.Version }
         .Where(value => !string.IsNullOrWhiteSpace(value)));
 
-    public string MatchText => App.UsesGitHub ? Loc.Get("ScanItem_GitHubProject") : App.MatchKind switch
+    /// <summary>True when the app has no source but other users shared one.</summary>
+    public bool HasSharedSuggestion => !HasSource && App.SharedSuggestion is not null;
+
+    public string MatchText => App.UsesGitHub ? Loc.Get("ScanItem_GitHubProject") : HasSharedSuggestion ? Loc.Get("ScanItem_SharedSuggestion") : App.MatchKind switch
     {
         WingetMatchKind.Exact => Loc.Get("ScanItem_WingetExact"),
         WingetMatchKind.Strong => Loc.Get("ScanItem_WingetStrong"),
@@ -63,6 +66,8 @@ public sealed partial class ScanItemViewModel : ObservableObject
 
     public string PackageLabel => App.UsesGitHub
         ? "github.com/" + App.GitHubRepo
+        : HasSharedSuggestion
+            ? App.SharedSuggestion!.Label
         : App.MatchedWingetId ?? App.PackageId ?? App.MatchReason ?? string.Empty;
 
     [ObservableProperty]
@@ -132,6 +137,7 @@ public sealed partial class ScanItemViewModel : ObservableObject
     public void RefreshMatch()
     {
         OnPropertyChanged(nameof(HasSource));
+        OnPropertyChanged(nameof(HasSharedSuggestion));
         OnPropertyChanged(nameof(SourceLabel));
         OnPropertyChanged(nameof(IsMatched));
         OnPropertyChanged(nameof(IsWeak));

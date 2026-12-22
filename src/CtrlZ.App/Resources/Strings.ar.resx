@@ -3808,4 +3808,46 @@
   <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
     <value>تأتي المتصفحات وتطبيقات المحادثة أولًا لتتمكن من استخدام الكمبيوتر مبكرًا. وتأتي الألعاب وأدوات المطورين والتطبيقات الكبيرة جدًا أخيرًا. ويظل التطبيق الذي يحتاج إلى تطبيق آخر ينتظره. أوقف هذا الخيار للحفاظ على ترتيب ملفك.</value>
   </data>
+  <data name="ScanItem_SharedSuggestion" xml:space="preserve">
+    <value>مقترح</value>
+  </data>
+  <data name="Scan_SharedSuggestionsFound" xml:space="preserve">
+    <value>{0} بمصدر شاركه مستخدمون آخرون</value>
+  </data>
+  <data name="SourceFinder_SharedSuggestionNote" xml:space="preserve">
+    <value>اقترح مستخدمون آخرون لـ CTRL+Z المصدر {0}. تأكد أنه التطبيق الصحيح قبل أن تضغط «استخدام هذا المصدر».</value>
+  </data>
+  <data name="Scan_ShareSourceTitle" xml:space="preserve">
+    <value>مشاركة هذا المصدر؟</value>
+  </data>
+  <data name="Scan_ShareSourceMessage" xml:space="preserve">
+    <value>ساعد مستخدمي CTRL+Z الآخرين في العثور على {0}. يفتح CTRL+Z صفحة على GitHub في متصفحك تحتوي على:
+
+التطبيق: {0}
+الناشر: {1}
+المصدر: {2}
+
+تراجعها أنت وترسلها من حسابك على GitHub. بعد الإرسال تصبح عامة. لا يرسل CTRL+Z أي شيء من تلقاء نفسه.</value>
+  </data>
+  <data name="Scan_ShareSourceOpen" xml:space="preserve">
+    <value>فتح GitHub</value>
+  </data>
+  <data name="Scan_ShareSourceNotNow" xml:space="preserve">
+    <value>ليس الآن</value>
+  </data>
+  <data name="Scan_ShareUnknownPublisher" xml:space="preserve">
+    <value>غير معروف</value>
+  </data>
+  <data name="Settings_UseSharedSources" xml:space="preserve">
+    <value>اقتراح مصادر شاركها مستخدمون آخرون</value>
+  </data>
+  <data name="Settings_UseSharedSourcesHelp" xml:space="preserve">
+    <value>عندما لا يكون لتطبيق تم العثور عليه مصدر، يبحث عنه CTRL+Z في قائمة عامة على GitHub يراجعها مطوّر CTRL+Z. لا يُستخدم الاقتراح إلا عندما تختاره في «البحث عن مصدر». يتم تنزيل القائمة فقط: لا يُرسل أي شيء عنك أو عن تطبيقاتك.</value>
+  </data>
+  <data name="Settings_OfferToShareSources" xml:space="preserve">
+    <value>عرض مشاركة المصادر التي أختارها</value>
+  </data>
+  <data name="Settings_OfferToShareSourcesHelp" xml:space="preserve">
+    <value>بعد أن تختار مصدرًا في «البحث عن مصدر»، يمكن لـ CTRL+Z فتح صفحة على GitHub تحتوي على اسم التطبيق وناشره والمصدر. تراجعها أنت وترسلها من حسابك على GitHub. لا يرسل CTRL+Z أي شيء من تلقاء نفسه.</value>
+  </data>
 </root>

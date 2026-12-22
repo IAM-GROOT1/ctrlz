@@ -55,6 +55,8 @@
                         <ToggleButton x:Name="ChocolateyTab" Content="{l:Tr SourceFinder_TabChocolatey}" Style="{StaticResource Toggle.Pill}" Click="ChocolateyTab_Click" />
                     </StackPanel>
                 </Border>
+                <TextBlock x:Name="SuggestionNote" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,10"
+                           Foreground="{DynamicResource Brush.Warning}" Visibility="Collapsed" />
                 <TextBlock x:Name="ManagerNote" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed" />
                 <Grid>
                     <Grid.ColumnDefinitions>

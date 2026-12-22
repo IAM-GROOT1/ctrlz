@@ -3691,4 +3691,46 @@ La versión {0} no se volverá a ofrecer; las versiones más recientes se ofrece
   <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
     <value>Los navegadores y las aplicaciones de chat van primero, para que pueda usar el PC pronto. Los juegos, las herramientas de desarrollo y las aplicaciones muy grandes van al final. Una aplicación que necesita otra sigue esperándola. Desactívelo para mantener el orden de su perfil.</value>
   </data>
+  <data name="ScanItem_SharedSuggestion" xml:space="preserve">
+    <value>Sugerida</value>
+  </data>
+  <data name="Scan_SharedSuggestionsFound" xml:space="preserve">
+    <value>{0} con un origen compartido por otros usuarios</value>
+  </data>
+  <data name="SourceFinder_SharedSuggestionNote" xml:space="preserve">
+    <value>Otros usuarios de CTRL+Z sugirieron {0}. Compruebe que es la aplicación correcta antes de pulsar Usar este origen.</value>
+  </data>
+  <data name="Scan_ShareSourceTitle" xml:space="preserve">
+    <value>¿Compartir este origen?</value>
+  </data>
+  <data name="Scan_ShareSourceMessage" xml:space="preserve">
+    <value>Ayude a otros usuarios de CTRL+Z a encontrar {0}. CTRL+Z abre en su navegador una página de GitHub con:
+
+Aplicación: {0}
+Editor: {1}
+Origen: {2}
+
+Usted la revisa y la envía desde su propia cuenta de GitHub. Una vez enviada, es pública. CTRL+Z no envía nada por sí solo.</value>
+  </data>
+  <data name="Scan_ShareSourceOpen" xml:space="preserve">
+    <value>Abrir GitHub</value>
+  </data>
+  <data name="Scan_ShareSourceNotNow" xml:space="preserve">
+    <value>Ahora no</value>
+  </data>
+  <data name="Scan_ShareUnknownPublisher" xml:space="preserve">
+    <value>desconocido</value>
+  </data>
+  <data name="Settings_UseSharedSources" xml:space="preserve">
+    <value>Sugerir orígenes compartidos por otros usuarios</value>
+  </data>
+  <data name="Settings_UseSharedSourcesHelp" xml:space="preserve">
+    <value>Cuando una aplicación encontrada no tiene origen, CTRL+Z la busca en una lista pública en GitHub que revisa el responsable de CTRL+Z. Una sugerencia solo se usa cuando usted la elige en Buscar origen. Solo se descarga la lista: no se envía nada sobre usted ni sus aplicaciones.</value>
+  </data>
+  <data name="Settings_OfferToShareSources" xml:space="preserve">
+    <value>Ofrecer compartir los orígenes que elijo</value>
+  </data>
+  <data name="Settings_OfferToShareSourcesHelp" xml:space="preserve">
+    <value>Después de elegir un origen en Buscar origen, CTRL+Z puede abrir una página de GitHub con el nombre de la aplicación, su editor y el origen. Usted la revisa y la envía desde su propia cuenta de GitHub. CTRL+Z no envía nada por sí solo.</value>
+  </data>
 </root>

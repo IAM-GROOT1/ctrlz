@@ -3693,4 +3693,46 @@ Version {0} will not be offered again; a newer release will be offered as usual.
   <data name="Settings_EverydayAppsFirstNote" xml:space="preserve">
     <value>Browsers and chat apps come first, so you can use the PC early. Games, developer tools and very large apps come last. An app that needs another one still waits for it. Turn this off to keep the order of your profile.</value>
   </data>
+  <data name="ScanItem_SharedSuggestion" xml:space="preserve">
+    <value>Suggested</value>
+  </data>
+  <data name="Scan_SharedSuggestionsFound" xml:space="preserve">
+    <value>{0} with a source other users shared</value>
+  </data>
+  <data name="SourceFinder_SharedSuggestionNote" xml:space="preserve">
+    <value>Other CTRL+Z users suggested {0}. Check that it is the right app before you press Use this source.</value>
+  </data>
+  <data name="Scan_ShareSourceTitle" xml:space="preserve">
+    <value>Share this source?</value>
+  </data>
+  <data name="Scan_ShareSourceMessage" xml:space="preserve">
+    <value>Help other CTRL+Z users find {0}. CTRL+Z opens a GitHub page in your browser with:
+
+App: {0}
+Publisher: {1}
+Source: {2}
+
+You check it and send it from your own GitHub account. Once sent, it is public. CTRL+Z sends nothing by itself.</value>
+  </data>
+  <data name="Scan_ShareSourceOpen" xml:space="preserve">
+    <value>Open GitHub</value>
+  </data>
+  <data name="Scan_ShareSourceNotNow" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="Scan_ShareUnknownPublisher" xml:space="preserve">
+    <value>not known</value>
+  </data>
+  <data name="Settings_UseSharedSources" xml:space="preserve">
+    <value>Suggest sources other users shared</value>
+  </data>
+  <data name="Settings_UseSharedSourcesHelp" xml:space="preserve">
+    <value>When a scanned app has no source, CTRL+Z looks for it in a public list on GitHub that the CTRL+Z maintainer checks. A suggestion is used only when you choose it in Find source. Only the list is downloaded: nothing about you or your apps is sent.</value>
+  </data>
+  <data name="Settings_OfferToShareSources" xml:space="preserve">
+    <value>Offer to share the sources I choose</value>
+  </data>
+  <data name="Settings_OfferToShareSourcesHelp" xml:space="preserve">
+    <value>After you choose a source in Find source, CTRL+Z can open a GitHub page with the app's name, its publisher and the source. You check it and send it from your own GitHub account. CTRL+Z sends nothing by itself.</value>
+  </data>
 </root>

@@ -225,6 +225,8 @@ public sealed partial class SettingsViewModel : PageViewModelBase
         ShowInstallPreview = _services.State.Settings.ShowInstallPreview;
         CreatePortableShortcuts = _services.State.Settings.CreatePortableShortcuts;
         AutoRefreshCatalog = _services.State.Settings.AutoRefreshCatalog;
+        UseSharedSources = _services.State.Settings.UseSharedSources;
+        OfferToShareSources = _services.State.Settings.OfferToShareSources;
         IncludeNotesInReports = _services.State.Settings.IncludeNotesInReports;
         OnPropertyChanged(nameof(LastUpdateCheckText));
         LoadLogs();
@@ -265,6 +267,24 @@ public sealed partial class SettingsViewModel : PageViewModelBase
     partial void OnAutoRefreshCatalogChanged(bool value)
     {
         _services.State.Settings.AutoRefreshCatalog = value;
+        _services.State.SaveSettings();
+    }
+
+    [ObservableProperty]
+    private bool _useSharedSources;
+
+    partial void OnUseSharedSourcesChanged(bool value)
+    {
+        _services.State.Settings.UseSharedSources = value;
+        _services.State.SaveSettings();
+    }
+
+    [ObservableProperty]
+    private bool _offerToShareSources;
+
+    partial void OnOfferToShareSourcesChanged(bool value)
+    {
+        _services.State.Settings.OfferToShareSources = value;
         _services.State.SaveSettings();
     }
 

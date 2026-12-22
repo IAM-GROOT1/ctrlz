@@ -44,6 +44,9 @@ public partial class SourceFinderWindow : Window
     private SourceFinderMode _mode;
     private bool _busy;
 
+    /// <summary>A source other users shared for this app: shown first, used only when the user presses Use.</summary>
+    private readonly SharedSource? _suggestion;
+
     public SourceFinderWindow(AppServices services, ScannedApp app)
     {
         _services = services;
@@ -51,14 +54,22 @@ public partial class SourceFinderWindow : Window
         InitializeComponent();
         TextScale.Apply(this);
         AppNameText.Text = app.Name;
-        SearchBox.Text = GitHubSourceFinder.SearchText(app.Name);
+        _suggestion = app.HasSource ? null : app.SharedSuggestion;
+        SearchBox.Text = _suggestion is { } shared ? SuggestionSearchText(shared) : GitHubSourceFinder.SearchText(app.Name);
+        SuggestionNote.Visibility = _suggestion is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_suggestion is { } note)
+        {
+            SuggestionNote.Text = Loc.Format("SourceFinder_SharedSuggestionNote", note.Label);
+        }
+
         WebsiteButton.Visibility = app.Website is null ? Visibility.Collapsed : Visibility.Visible;
         WebsiteButton.ToolTip = app.Website;
         Loaded += async (_, _) =>
         {
             SearchBox.Focus();
             SearchBox.SelectAll();
-            var mode = app.UsesManager ? (app.ManagerSource == AppSource.Scoop ? SourceFinderMode.Scoop : SourceFinderMode.Chocolatey)
+            var mode = _suggestion is { } shared ? ModeFor(shared.Source)
+                : app.UsesManager ? (app.ManagerSource == AppSource.Scoop ? SourceFinderMode.Scoop : SourceFinderMode.Chocolatey)
                 : app.UsesGitHub || !await _services.Winget.IsAvailableAsync() ? SourceFinderMode.GitHub
                 : SourceFinderMode.Winget;
             await SetModeAsync(mode);
@@ -124,10 +135,27 @@ public partial class SourceFinderWindow : Window
             SourceFinderMode.GitHub when _app.UsesGitHub => "github.com/" + _app.GitHubRepo,
             SourceFinderMode.Scoop when _app is { UsesManager: true, ManagerSource: AppSource.Scoop } => _app.ManagerId!,
             SourceFinderMode.Chocolatey when _app is { UsesManager: true, ManagerSource: AppSource.Chocolatey } => _app.ManagerId!,
+            _ when _suggestion is { } shared && ModeFor(shared.Source) == mode =>
+                shared.Source == AppSource.GitHub ? "github.com/" + shared.Id : shared.Id,
             _ => string.Empty
         };
         await SearchAsync();
     }
+
+    private static SourceFinderMode ModeFor(AppSource source) => source switch
+    {
+        AppSource.GitHub => SourceFinderMode.GitHub,
+        AppSource.Scoop => SourceFinderMode.Scoop,
+        AppSource.Chocolatey => SourceFinderMode.Chocolatey,
+        _ => SourceFinderMode.Winget
+    };
+
+    /// <summary>What to search for so the shared source shows in the results: its id, or its name.</summary>
+    private static string SuggestionSearchText(SharedSource shared) => shared.Source switch
+    {
+        AppSource.Scoop or AppSource.GitHub => shared.Id[(shared.Id.IndexOf('/') + 1)..],
+        _ => shared.Id
+    };
 
     private async Task SearchAsync()
     {
