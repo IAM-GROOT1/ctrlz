@@ -129,6 +129,20 @@ public class WingetCatalogTests
         Assert.Throws<FormatException>(() => WingetManifest.Parse(yaml));
     }
 
+    /// <summary>
+    /// A list that contains itself, used as a key, ended the whole program in YamlDotNet before 18.1.2
+    /// (GHSA-r5w3-c3gf-w53h). A stack overflow cannot be caught, so a failure here stops the test run.
+    /// </summary>
+    [Theory]
+    [InlineData("? &a [*a]\n: 1\n")]
+    [InlineData("PackageIdentifier: A.B\n? &a [x, *a]\n: 1\n")]
+    [InlineData("? &a {k: *a}\n: 1\n")]
+    public void A_manifest_that_contains_itself_does_not_end_the_app(string yaml)
+    {
+        Assert.ThrowsAny<Exception>(() => WingetManifest.Parse(yaml));
+        Assert.ThrowsAny<Exception>(() => WingetCatalog.PickVersion(yaml, "1.0"));
+    }
+
     [Fact]
     public void MSZIP_data_from_the_catalog_is_unpacked_and_plain_text_passes_through()
     {
