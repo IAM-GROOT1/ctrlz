@@ -7,7 +7,7 @@ using CtrlZ.Core.Models;
 
 namespace CtrlZ.App.ViewModels;
 
-public sealed partial class ProfileAppRow : ObservableObject
+public sealed partial class ProfileAppRow : ObservableObject, ISearchRow
 {
     private readonly Action<ProfileAppRow> _changed;
 
@@ -22,6 +22,11 @@ public sealed partial class ProfileAppRow : ObservableObject
     public AppEntry App { get; }
     public int Order { get; set; }
     public string Name => App.Name;
+    public int SearchRank { get; set; }
+
+    public int ScoreFor(CtrlZ.Core.Services.TextSearch search, bool allowTypos) =>
+        search.Score(Name, [Publisher, App.PackageId, App.GitHubRepo, SourceLabel, CategoryLabel], allowTypos: allowTypos);
+
 
     /// <summary>What screen readers announce for this row.</summary>
     public override string ToString() => Name;

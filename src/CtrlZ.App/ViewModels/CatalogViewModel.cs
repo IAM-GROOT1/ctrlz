@@ -15,7 +15,7 @@ using CtrlZ.Core.Services;
 
 namespace CtrlZ.App.ViewModels;
 
-public sealed partial class CatalogItemViewModel : ObservableObject
+public sealed partial class CatalogItemViewModel : ObservableObject, ISearchRow
 {
     private bool _isSelected;
     public CatalogItemViewModel(WinUtilCatalogItem item) => Item = item;
@@ -24,6 +24,11 @@ public sealed partial class CatalogItemViewModel : ObservableObject
 
     /// <summary>What screen readers announce for this row.</summary>
     public override string ToString() => Name;
+
+    public int SearchRank { get; set; }
+
+    public int ScoreFor(CtrlZ.Core.Services.TextSearch search, bool allowTypos) =>
+        search.Score(Name, [WingetId, Category], Description, allowTypos);
 
     public string? WingetId => Item.WingetId;
     public string Category => Item.CategoryLabel;
@@ -118,9 +123,9 @@ public sealed partial class CatalogViewModel : PageViewModelBase
     [RelayCommand]
     private async Task RefreshAsync() => await LoadAsync(force: true);
 
-    partial void OnSearchTextChanged(string value) => ItemsView.Refresh();
+    partial void OnSearchTextChanged(string value) => RefreshView();
 
-    partial void OnSelectedCategoryChanged(string value) => ItemsView.Refresh();
+    partial void OnSelectedCategoryChanged(string value) => RefreshView();
 
     partial void OnWarningTextChanged(string? value) => OnPropertyChanged(nameof(HasWarning));
 
@@ -281,7 +286,7 @@ public sealed partial class CatalogViewModel : PageViewModelBase
                 ? Loc.Format("Catalog_ShowingRecommendedApps", Items.Count)
                 : Loc.Get("Catalog_ShowingALocalCatalogBecause");
             OnPropertyChanged(nameof(HasItems));
-            ItemsView.Refresh();
+            RefreshView();
             _services.Log.Write(LogLevel.Info, $"Catalog loaded: {Items.Count} items ({catalog.StatusText}).");
         }
         catch (Exception ex)
@@ -309,16 +314,10 @@ public sealed partial class CatalogViewModel : PageViewModelBase
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(SearchText))
-        {
-            return true;
-        }
-
-        var query = SearchText.Trim();
-        return row.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-               (row.WingetId?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
-               (row.Description?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false);
+        return SearchList.Shows(row, SearchText);
     }
+
+    private void RefreshView() => SearchList.Refresh(ItemsView, Items, SearchText, nameof(CatalogItemViewModel.Name));
 
     private void OnItemSelectionChanged(object? sender, EventArgs e)
     {

@@ -105,11 +105,11 @@ public sealed partial class ScanViewModel : PageViewModelBase
         }
     }
 
-    partial void OnSearchTextChanged(string value) => ItemsView.Refresh();
+    partial void OnSearchTextChanged(string value) => RefreshView();
 
-    partial void OnSelectedCategoryChanged(string value) => ItemsView.Refresh();
+    partial void OnSelectedCategoryChanged(string value) => RefreshView();
 
-    partial void OnSelectedMatchFilterChanged(string value) => ItemsView.Refresh();
+    partial void OnSelectedMatchFilterChanged(string value) => RefreshView();
 
     partial void OnWarningTextChanged(string? value) => OnPropertyChanged(nameof(HasWarning));
 
@@ -206,7 +206,7 @@ public sealed partial class ScanViewModel : PageViewModelBase
                          (suggested > 0 ? " · " + Loc.Format("Scan_SharedSuggestionsFound", suggested) : string.Empty);
             WarningText = result.Warnings.Count > 0 ? string.Join(" ", result.Warnings) : null;
             _services.Log.Write(LogLevel.Info, $"Scan page loaded {result.Apps.Count} apps.");
-            ItemsView.Refresh();
+            RefreshView();
         }
         catch (OperationCanceledException)
         {
@@ -310,7 +310,7 @@ public sealed partial class ScanViewModel : PageViewModelBase
 
         ApplyGrouping();
         UpdateCounts();
-        ItemsView.Refresh();
+        RefreshView();
         OfferToShare(item.App, suggestion);
     }
 
@@ -492,17 +492,10 @@ public sealed partial class ScanViewModel : PageViewModelBase
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(SearchText))
-        {
-            return true;
-        }
-
-        var query = SearchText.Trim();
-        return app.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-               (app.Publisher?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false) ||
-               (app.App.MatchedWingetId?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
-               app.App.Category.Display().Contains(query, StringComparison.CurrentCultureIgnoreCase);
+        return SearchList.Shows(app, SearchText);
     }
+
+    private void RefreshView() => SearchList.Refresh(ItemsView, Items, SearchText);
 
     /// <summary>Shown above the list while some apps have no install source.</summary>
     public string NoSourceHint => Loc.Format("Scan_NoSourceHint", UnmatchedCount);
@@ -526,7 +519,7 @@ public sealed partial class ScanViewModel : PageViewModelBase
             item.SortGroup = (item.HasSource ? "1" : "0") + group;
         }
 
-        ItemsView.Refresh();
+        RefreshView();
     }
 
     private void UpdateCounts()

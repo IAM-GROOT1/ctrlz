@@ -132,7 +132,7 @@ the fresh install) and opens the right page. Open it again with **Settings → W
 - Match installed names to winget package ids with a conservative, tested matcher.
   Apps without a match are grouped, and **Find source** on their row searches winget and GitHub,
   opens the app's website, or lets you add the app by hand.
-- Searchable, filterable lists; filter by **All apps / Has a source / No source**, filter by category,
+- Searchable, filterable lists: any word order, small typos forgiven, best match first; filter by **All apps / Has a source / No source**, filter by category,
   group by category or source, and multi-select. **Select all** selects every app visible under the
   active filter; **Select with a source** skips the apps that cannot be installed again.
 - **Save all as a profile** keeps everything the scan found that has an install source, in one click.

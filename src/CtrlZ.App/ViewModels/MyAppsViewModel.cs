@@ -102,12 +102,12 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
         OnPropertyChanged(nameof(SelectionText));
     }
 
-    partial void OnSearchTextChanged(string value) => AppsView.Refresh();
+    partial void OnSearchTextChanged(string value) => RefreshView();
 
     partial void OnGroupBySourceChanged(bool value)
     {
         ApplyGrouping();
-        AppsView.Refresh();
+        RefreshView();
     }
 
     partial void OnSelectedProfileChanged(ProfileSummary? value)
@@ -473,7 +473,7 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
     {
         GroupBySource = string.Equals(mode, "source", StringComparison.OrdinalIgnoreCase);
         ApplyGrouping();
-        AppsView.Refresh();
+        RefreshView();
     }
 
     private void RefreshProfileList()
@@ -515,7 +515,7 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
 
             ApplyGrouping();
             UpdateCounts();
-            AppsView.Refresh();
+            RefreshView();
             OnPropertyChanged(nameof(HasApps));
             OnPropertyChanged(nameof(IsEmpty));
             OnPropertyChanged(nameof(ProfileTitle));
@@ -562,19 +562,9 @@ public sealed partial class MyAppsViewModel : PageViewModelBase
         StatusMessage = row.IsIncluded ? Loc.Format("MyApps_SavedEnabled", row.Name) : Loc.Format("MyApps_SavedDisabled", row.Name);
     }
 
-    private bool FilterApp(object item)
-    {
-        if (item is not ProfileAppRow row || string.IsNullOrWhiteSpace(SearchText))
-        {
-            return true;
-        }
+    private bool FilterApp(object item) => item is not ProfileAppRow row || SearchList.Shows(row, SearchText);
 
-        var query = SearchText.Trim();
-        return row.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-               (row.Publisher?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false) ||
-               row.SourceLabel.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-               (row.App.PackageId?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false);
-    }
+    private void RefreshView() => SearchList.Refresh(AppsView, Apps, SearchText, nameof(ProfileAppRow.Order));
 
     internal static string SafeName(string name) =>
         string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c));

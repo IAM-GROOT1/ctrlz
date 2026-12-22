@@ -8,7 +8,7 @@ using CtrlZ.Core.Uninstall;
 
 namespace CtrlZ.App.ViewModels;
 
-public sealed partial class ScanItemViewModel : ObservableObject
+public sealed partial class ScanItemViewModel : ObservableObject, ISearchRow
 {
     private bool _isSelected;
 
@@ -23,6 +23,10 @@ public sealed partial class ScanItemViewModel : ObservableObject
 
     public ScannedApp App { get; }
     public string Name => App.Name;
+    public int SearchRank { get; set; }
+
+    public int ScoreFor(CtrlZ.Core.Services.TextSearch search, bool allowTypos) =>
+        search.Score(Name, [Publisher, App.MatchedWingetId, App.ManagerId, App.GitHubRepo, App.Category.Display()], allowTypos: allowTypos);
 
     /// <summary>What screen readers announce for this row.</summary>
     public override string ToString() => Name;
