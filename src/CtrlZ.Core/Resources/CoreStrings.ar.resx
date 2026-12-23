@@ -124,7 +124,7 @@
     <value>[{0}] مثبّت بالفعل؛ يُعاد تشغيل أمر ما بعد التثبيت فقط.</value>
   </data>
   <data name="InstallEngine_CommandStoppedByPause" xml:space="preserve">
-    <value>مثبّت؛ توقّف الأمر الخاص به عندما أوقفت التثبيت مؤقتًا.</value>
+    <value>مثبّت؛ لم يكتمل الأمر الخاص به لأنك أوقفت التثبيت مؤقتًا.</value>
   </data>
   <data name="InstallEngine_RemovedFromTheProfile" xml:space="preserve">
     <value>أُزيل من ملف التعريف.</value>

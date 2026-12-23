@@ -154,9 +154,10 @@ public sealed partial class InstallViewModel : PageViewModelBase
             await ActivateAsync();
         }
 
-        if (_state is { HasUnfinishedWork: true })
+        // Goes on with what the copy that was not elevated was about to do, a retry included.
+        if (_state is { } state && (state.HasUnfinishedWork || state.AttentionCount > 0))
         {
-            await RunStateAsync(_state, retryFailed: false, isAutoStart: true);
+            await RunStateAsync(state, retryFailed: state.AttentionCount > 0, isAutoStart: true);
         }
     }
 

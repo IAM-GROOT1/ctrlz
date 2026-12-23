@@ -61,6 +61,10 @@ public sealed class PostInstallStep
         new PostInstallApprovalStore(Path.Combine(paths.State, ApprovalsFileName)),
         new PostInstallRunner(log));
 
+    /// <summary>Whether the app has a command that the gate would let run right now. Runs nothing.</summary>
+    public bool MayRun(AppProfile profile, AppEntry app) =>
+        app.PostInstall is { } command && new PostInstallCommandGate(_origins, _approvals).EvaluateCommand(profile, app, command).MayRun;
+
     public async Task<PostInstallOutcome> RunAfterInstallAsync(
         AppProfile profile,
         AppEntry app,

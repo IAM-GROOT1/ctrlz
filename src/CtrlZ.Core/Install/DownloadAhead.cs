@@ -67,6 +67,15 @@ public sealed class DownloadAhead
 
     private readonly ConcurrentDictionary<string, (GitHubRelease Release, long At)> _releases = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>For an app that is tried again: its project may have published something else since.</summary>
+    public void ForgetRelease(AppEntry app)
+    {
+        if (app.GitHubRepo is { } repository)
+        {
+            _releases.TryRemove(repository, out _);
+        }
+    }
+
     private GitHubRelease? KnownRelease(string repository) =>
         _releases.TryGetValue(repository, out var known) && Environment.TickCount64 - known.At < KeepReleases.TotalMilliseconds
             ? known.Release

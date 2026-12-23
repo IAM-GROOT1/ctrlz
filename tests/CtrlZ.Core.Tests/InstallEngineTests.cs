@@ -188,7 +188,7 @@ public class InstallEngineTests
 
         Assert.False(Directory.Exists(started));
         Assert.All(store.Load()!.Items, item => Assert.Equal(InstallStatus.PostInstallFailed, item.Status));
-        Assert.Contains("paused", store.Load()!.Items[0].Error);
+        Assert.Contains("you paused", store.Load()!.Items[0].Error);
         Assert.Empty(installer.Installed);
 
         state.Items.RemoveAt(0);
@@ -224,6 +224,27 @@ public class InstallEngineTests
         Assert.True(Directory.Exists(ran));
         Assert.Equal(InstallStatus.Success, store.Load()!.Items[0].Status);
         Assert.Equal(["Tool"], installer.Installed);
+    }
+
+    [Fact]
+    public async Task Pausing_does_not_flag_a_command_that_was_not_allowed_anyway()
+    {
+        using var temp = new TestDirectory();
+        using var pause = new CancellationTokenSource();
+        var installer = new FakeInstaller(AppSource.LocalFile, _ =>
+        {
+            pause.Cancel();
+            return 0;
+        });
+        var (engine, _, _) = CreateEngine(temp, installer);
+        var ran = temp.PathOf("ran.txt");
+        // No origin is recorded, so the gate refuses the command.
+        var state = engine.CreateState(new AppProfile { Name = "Pause", Apps = [WithCommand("Tool", "mkdir", ran)] }, null);
+
+        await engine.RunAsync(state, new FakeInstallLogSink(), cancellationToken: pause.Token);
+
+        Assert.Equal(InstallStatus.Success, state.Items[0].Status);
+        Assert.False(Directory.Exists(ran));
     }
 
     private sealed class RebootInstaller : ISourceInstaller

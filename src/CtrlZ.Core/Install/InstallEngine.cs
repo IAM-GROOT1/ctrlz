@@ -171,6 +171,10 @@ public sealed partial class InstallEngine
                 item.Error = null;
                 item.Detail = null;
                 item.NotAttempted = false;
+                if (profile.Apps.FirstOrDefault(app => app.Id == item.AppId) is { } again)
+                {
+                    _ahead?.ForgetRelease(again);
+                }
             }
         }
 
@@ -418,7 +422,7 @@ public sealed partial class InstallEngine
     private async Task RunCommandAsync(
         InstallState state, InstallItemState item, AppProfile profile, AppEntry app, SessionLog sessionLog, CancellationToken cancellationToken)
     {
-        if (cancellationToken.IsCancellationRequested && app.PostInstall is { Enabled: true })
+        if (cancellationToken.IsCancellationRequested && PostInstallStep.ForState(_paths, _log).MayRun(profile, app))
         {
             StopForPause();
         }

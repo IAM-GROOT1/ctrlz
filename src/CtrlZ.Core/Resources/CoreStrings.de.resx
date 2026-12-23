@@ -124,7 +124,7 @@
     <value>[{0}] ist bereits installiert; nur der Befehl nach der Installation wird erneut ausgeführt.</value>
   </data>
   <data name="InstallEngine_CommandStoppedByPause" xml:space="preserve">
-    <value>Installiert; der Befehl danach wurde durch die Pause gestoppt.</value>
+    <value>Installiert; der Befehl danach wurde wegen der Pause nicht abgeschlossen.</value>
   </data>
   <data name="InstallEngine_RemovedFromTheProfile" xml:space="preserve">
     <value>Aus dem Profil entfernt.</value>

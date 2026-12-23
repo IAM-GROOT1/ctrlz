@@ -255,6 +255,25 @@ public class LinkAndGitHubInstallTests
     }
 
     [Fact]
+    public async Task Retry_asks_GitHub_again_and_finds_a_file_that_was_added_later()
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-linux.tar.gz", null));
+        var winget = new WingetCli(new ProcessRunner(), TestFactory.Log);
+        var engine = new InstallEngine(setup.Paths, [setup.GitHub], new InstallStateStore(setup.Paths.InstallStateFile, TestFactory.Log),
+            new ProfileStore(setup.Paths, TestFactory.Log),
+            new WingetBootstrapService(winget, setup.Downloads, new ProcessRunner(), setup.Paths, TestFactory.Log), TestFactory.Log, null, Ahead(setup));
+
+        var state = await engine.RunAsync(engine.CreateState(new AppProfile { Apps = [GitHubApp()] }, null), setup.Sink);
+        Assert.Equal(InstallStatus.NeedsManualAction, state.Items[0].Status);
+        setup.Release("v2.0", ("tool-2.0-linux.tar.gz", null), ("tool-2.0-win-x64.zip", ZipSha));
+        await engine.RunAsync(state, setup.Sink, retryFailed: true);
+
+        Assert.Equal(InstallStatus.Success, state.Items[0].Status);
+        Assert.True(setup.IsInstalled);
+    }
+
+    [Fact]
     public async Task An_app_whose_turn_comes_during_its_lookup_waits_for_it()
     {
         using var setup = new Setup();

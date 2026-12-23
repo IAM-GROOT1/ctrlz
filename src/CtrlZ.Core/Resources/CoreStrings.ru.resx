@@ -124,7 +124,7 @@
     <value>[{0}] уже установлено; повторно выполняется только команда после установки.</value>
   </data>
   <data name="InstallEngine_CommandStoppedByPause" xml:space="preserve">
-    <value>Установлено; команда остановлена, так как вы приостановили установку.</value>
+    <value>Установлено; команда не завершена, так как вы приостановили установку.</value>
   </data>
   <data name="InstallEngine_RemovedFromTheProfile" xml:space="preserve">
     <value>Убрано из профиля.</value>
