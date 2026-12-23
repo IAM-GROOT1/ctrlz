@@ -117,6 +117,15 @@
   <data name="InstallEngine_SkippingFailedAppUseRetry" xml:space="preserve">
     <value>Пропуск приложения с ошибкой '{0}' (для повтора нажмите «Повторить неудачные»).</value>
   </data>
+  <data name="InstallEngine_SkippingFailedCommand" xml:space="preserve">
+    <value>Команда приложения '{0}' завершилась с ошибкой и пропускается (для повтора нажмите «Повторить неудачные»).</value>
+  </data>
+  <data name="InstallEngine_RetryingCommand" xml:space="preserve">
+    <value>[{0}] уже установлено; повторно выполняется только команда после установки.</value>
+  </data>
+  <data name="InstallEngine_CommandStoppedByPause" xml:space="preserve">
+    <value>Установлено; команда остановлена, так как вы приостановили установку.</value>
+  </data>
   <data name="InstallEngine_RemovedFromTheProfile" xml:space="preserve">
     <value>Убрано из профиля.</value>
   </data>

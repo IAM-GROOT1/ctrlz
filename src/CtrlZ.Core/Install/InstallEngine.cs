@@ -260,6 +260,22 @@ public sealed partial class InstallEngine
                 continue;
             }
 
+            if (item.Status is InstallStatus.PostInstallFailed)
+            {
+                // The app itself is installed: only its command is tried again, and only when asked to.
+                if (!retryFailed)
+                {
+                    sessionLog.Line(CoreText.Format("InstallEngine_SkippingFailedCommand", item.Name));
+                    continue;
+                }
+
+                sessionLog.Line(CoreText.Format("InstallEngine_RetryingCommand", item.Name));
+                sessionLog.Report(item, InstallStatus.Installing, CoreText.Format("InstallEngine_Starting", index, total), null);
+                await RunCommandAsync(state, item, profile, app, sessionLog, cancellationToken).ConfigureAwait(false);
+                sessionLog.Report(item, item.Status, item.Detail, item.Status == InstallStatus.Success ? 1 : null);
+                continue;
+            }
+
             // A dependency that did not install stops the apps that need it (transitively, because
             // a stopped app is itself marked failed before its dependents are reached).
             var blocker = BlockingDependency(state, plan, item.AppId);
@@ -360,38 +376,12 @@ public sealed partial class InstallEngine
             }
 
             _stateStore.Save(state);
-// Post-install commands: one code path, decided and run by PostInstallStep at this moment.
             if (item.Status is InstallStatus.Success or InstallStatus.RebootRequired)
             {
-                var outcome = await RunPostInstallAsync(profile, app, cancellationToken).ConfigureAwait(false);
-
-                switch (outcome.Kind)
-                {
-                    case PostInstallOutcomeKind.Blocked:
-                        item.Detail = CoreText.Format("InstallEngine_InstalledCommandNotRun", outcome.Reason);
-                        sessionLog.Line(CoreText.Format("InstallEngine_PostInstallCommandNotRun", item.Name, outcome.Reason));
-                        break;
-
-                    case PostInstallOutcomeKind.Ran:
-                        item.Detail = CoreText.Get("InstallEngine_InstalledPostInstallCommandOk");
-                        sessionLog.Line(CoreText.Format("InstallEngine_PostInstallCommandOk", item.Name));
-                        break;
-
-                    case PostInstallOutcomeKind.Failed:
-                    case PostInstallOutcomeKind.TimedOut:
-                        item.Status = InstallStatus.PostInstallFailed;
-                        item.Error = outcome.Kind == PostInstallOutcomeKind.TimedOut
-                            ? CoreText.Get("InstallEngine_PostInstallCommandTimedOut")
-                            : CoreText.Format("InstallEngine_PostInstallCommandFailed", outcome.ExitCode);
-                        item.Detail = CoreText.Get("InstallEngine_InstalledPostInstallFailed");
-                        sessionLog.Line(CoreText.Format("InstallEngine_InstalledPostInstallFailed2", item.Name, outcome.Kind));
-                        break;
-                }
+                await RunCommandAsync(state, item, profile, app, sessionLog, cancellationToken).ConfigureAwait(false);
             }
 
-            
-
-                        sessionLog.Report(item, item.Status, item.Detail, item.Status == InstallStatus.Success ? 1 : null);
+            sessionLog.Report(item, item.Status, item.Detail, item.Status == InstallStatus.Success ? 1 : null);
         }
 
         state.IsFinished = true;
@@ -418,6 +408,78 @@ public sealed partial class InstallEngine
         }
 
         return state;
+    }
+
+    /// <summary>
+    /// The app's post-install command: one code path, decided and run by <see cref="PostInstallStep"/> at this
+    /// moment. A pause stops the command, or keeps it from starting; it then counts as failed, so that Resume
+    /// and Retry run it, and the run ends here.
+    /// </summary>
+    private async Task RunCommandAsync(
+        InstallState state, InstallItemState item, AppProfile profile, AppEntry app, SessionLog sessionLog, CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested && app.PostInstall is { Enabled: true })
+        {
+            StopForPause();
+        }
+
+        var outcome = await RunPostInstallAsync(profile, app, cancellationToken).ConfigureAwait(false);
+        if (outcome.IsFailure && cancellationToken.IsCancellationRequested)
+        {
+            StopForPause();
+        }
+
+        item.UpdatedUtc = DateTimeOffset.UtcNow;
+        if (item.Status is InstallStatus.PostInstallFailed)
+        {
+            if (outcome.Kind == PostInstallOutcomeKind.Blocked)
+            {
+                // It failed before and may not run now: it still did not do its work.
+                item.Error = CoreText.Format("InstallEngine_InstalledCommandNotRun", outcome.Reason);
+            }
+            else if (!outcome.IsFailure)
+            {
+                item.Status = InstallStatus.Success;
+                item.Error = null;
+                item.Detail = null;
+            }
+        }
+
+        switch (outcome.Kind)
+        {
+            case PostInstallOutcomeKind.Blocked:
+                item.Detail = CoreText.Format("InstallEngine_InstalledCommandNotRun", outcome.Reason);
+                sessionLog.Line(CoreText.Format("InstallEngine_PostInstallCommandNotRun", item.Name, outcome.Reason));
+                break;
+
+            case PostInstallOutcomeKind.Ran:
+                item.Detail = CoreText.Get("InstallEngine_InstalledPostInstallCommandOk");
+                sessionLog.Line(CoreText.Format("InstallEngine_PostInstallCommandOk", item.Name));
+                break;
+
+            case PostInstallOutcomeKind.Failed:
+            case PostInstallOutcomeKind.TimedOut:
+                item.Status = InstallStatus.PostInstallFailed;
+                item.Error = outcome.Kind == PostInstallOutcomeKind.TimedOut
+                    ? CoreText.Get("InstallEngine_PostInstallCommandTimedOut")
+                    : CoreText.Format("InstallEngine_PostInstallCommandFailed", outcome.ExitCode);
+                item.Detail = CoreText.Get("InstallEngine_InstalledPostInstallFailed");
+                sessionLog.Line(CoreText.Format("InstallEngine_InstalledPostInstallFailed2", item.Name, outcome.Kind));
+                break;
+        }
+
+        _stateStore.Save(state);
+
+        void StopForPause()
+        {
+            item.Status = InstallStatus.PostInstallFailed;
+            item.Error = CoreText.Get("InstallEngine_CommandStoppedByPause");
+            item.Detail = item.Error;
+            item.UpdatedUtc = DateTimeOffset.UtcNow;
+            _stateStore.Save(state);
+            sessionLog.Line($"[{item.Name}] {item.Error}");
+            throw new OperationCanceledException(cancellationToken);
+        }
     }
 
     /// <summary>The first dependency of <paramref name="appId"/> that ended without installing, if any.</summary>

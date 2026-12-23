@@ -42,11 +42,20 @@ public sealed class GitHubSourceInstaller : ISourceInstaller
             return InstallResult.NeedsAction(CoreText.Get("GitHubSourceInstaller_ThisAppHasNoGitHub"));
         }
 
+        // A release looked up earlier in this run. Used once: see NewerReleaseAsync.
+        var known = sameAs is null && app.Source == AppSource.GitHub ? context.Release : null;
+        context.Release = null;
+        return await InstallAsync(app, context, requireHash, sameAs, known, mayLookAgain: known is not null, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<InstallResult> InstallAsync(
+        AppEntry app, InstallContext context, bool requireHash, string? sameAs, GitHubRelease? known, bool mayLookAgain, CancellationToken cancellationToken)
+    {
         try
         {
             context.Report(app, InstallStatus.Preparing, CoreText.Get("GitHubSourceInstaller_CheckingTheLatestGitHubRelease"));
             context.Line(CoreText.Format("GitHubSourceInstaller_ResolvingLatestReleaseFor", app.GitHubRepo));
-            var release = await _github.GetLatestAsync(app.GitHubRepo, cancellationToken).ConfigureAwait(false);
+            var release = known ?? await _github.GetLatestAsync(app.GitHubRepo!, cancellationToken).ConfigureAwait(false);
             var asset = sameAs is null ? _github.ChooseInstallAsset(release, app) : GitHubReleaseService.SameDownload(release, sameAs);
             if (asset is null)
             {
@@ -96,7 +105,10 @@ public sealed class GitHubSourceInstaller : ISourceInstaller
                 context.Line(CoreText.Get("GitHubSourceInstaller_ThisReleasePublishesNoSHA"));
             }
 
-            var download = await _downloads.DownloadAsync(
+            var ready = sameAs is null && context.Prepared is { } prepared
+                ? await prepared.TakeAsync(expectedHash, context.Paths.Downloads, asset.Name, cancellationToken).ConfigureAwait(false)
+                : null;
+            var download = ready ?? await _downloads.DownloadAsync(
                 asset.DownloadUrl,
                 asset.Name,
                 expectedHash,
@@ -123,15 +135,44 @@ public sealed class GitHubSourceInstaller : ISourceInstaller
             // Only the user's own pause stops the queue; a connection that timed out fails this app.
             throw;
         }
-        catch (DownloadHashMismatchException ex)
+        catch (Exception ex) when (ex is DownloadException or DownloadHashMismatchException)
         {
-            context.Report(app, InstallStatus.Failed, CoreText.Get("GitHubSourceInstaller_SHA256VerificationFailed"));
-            return InstallResult.Fail(ex.Message);
+            if (mayLookAgain && await NewerReleaseAsync(app, known!, cancellationToken).ConfigureAwait(false) is { } newer)
+            {
+                context.Log.Write(Logging.LogLevel.Warning, $"{app.Name}: the release changed since it was looked up ({ex.Message}); using the new one.");
+                return await InstallAsync(app, context, requireHash, sameAs, newer, mayLookAgain: false, cancellationToken).ConfigureAwait(false);
+            }
+
+            if (ex is DownloadHashMismatchException)
+            {
+                context.Report(app, InstallStatus.Failed, CoreText.Get("GitHubSourceInstaller_SHA256VerificationFailed"));
+                return InstallResult.Fail(ex.Message);
+            }
+
+            context.Report(app, InstallStatus.Failed, ex.Message);
+            return InstallResult.Fail(CoreText.Format("GitHubSourceInstaller_GitHubInstallFailed", ex.Message));
         }
         catch (Exception ex)
         {
             context.Report(app, InstallStatus.Failed, ex.Message);
             return InstallResult.Fail(CoreText.Format("GitHubSourceInstaller_GitHubInstallFailed", ex.Message));
+        }
+    }
+
+    /// <summary>
+    /// The release as it is now, when it offers this app another file than <paramref name="known"/> did: a new
+    /// version came out, or the file was replaced. Null when nothing changed; the first problem is then the real one.
+    /// </summary>
+    private async Task<GitHubRelease?> NewerReleaseAsync(AppEntry app, GitHubRelease known, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var now = await _github.GetLatestAsync(app.GitHubRepo!, cancellationToken).ConfigureAwait(false);
+            return _github.ChooseInstallAsset(now, app) == _github.ChooseInstallAsset(known, app) ? null : now;
+        }
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            return null;
         }
     }
 }

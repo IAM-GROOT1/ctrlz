@@ -73,7 +73,7 @@
  },
  "blurautoclicker": {
   "name": "BlurAutoClicker",
-  "source": null
+  "source": "https://raw.githubusercontent.com/Blur009/Blur-AutoClicker/HEAD/public/favicon.ico"
  },
  "calibre": {
   "name": "Calibre",
@@ -369,7 +369,7 @@
  },
  "klite": {
   "name": "K-Lite Codec Standard",
-  "source": null
+  "source": "https://community.chocolatey.org/content/packageimages/k-litecodecpackfull.20.2.0.png"
  },
  "kodi": {
   "name": "Kodi Media Center",
@@ -425,7 +425,7 @@
  },
  "msiafterburner": {
   "name": "MSI Afterburner",
-  "source": null
+  "source": "https://community.chocolatey.org/content/packageimages/msiafterburner.4.6.5.230429.png"
  },
  "mullvadvpn": {
   "name": "Mullvad VPN",
@@ -513,7 +513,7 @@
  },
  "OPAutoClicker": {
   "name": "OPAutoClicker",
-  "source": null
+  "source": "https://i.postimg.cc/1XDdYBp5/image.png"
  },
  "opencode": {
   "name": "OpenCode",
@@ -525,7 +525,7 @@
  },
  "OpenVPN": {
   "name": "OpenVPN Connect",
-  "source": null
+  "source": "https://community.chocolatey.org/content/packageimages/openvpn-connect.3.9.1.png"
  },
  "OVirtualBox": {
   "name": "Oracle VirtualBox",

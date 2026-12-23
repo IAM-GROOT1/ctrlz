@@ -117,6 +117,15 @@
   <data name="InstallEngine_SkippingFailedAppUseRetry" xml:space="preserve">
     <value>Skipping failed app '{0}' (use Retry failed to try again).</value>
   </data>
+  <data name="InstallEngine_SkippingFailedCommand" xml:space="preserve">
+    <value>Skipping the command of '{0}', which failed (use Retry failed to run it again).</value>
+  </data>
+  <data name="InstallEngine_RetryingCommand" xml:space="preserve">
+    <value>[{0}] is already installed; only its post-install command runs again.</value>
+  </data>
+  <data name="InstallEngine_CommandStoppedByPause" xml:space="preserve">
+    <value>Installed; its command was stopped when you paused.</value>
+  </data>
   <data name="InstallEngine_RemovedFromTheProfile" xml:space="preserve">
     <value>Removed from the profile.</value>
   </data>

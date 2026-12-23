@@ -2044,6 +2044,9 @@ Apruébelo solo si entiende exactamente lo que hace. </value>
   <data name="Install_RetryingFailedApps" xml:space="preserve">
     <value>Reintentando las aplicaciones con error…</value>
   </data>
+  <data name="Install_RetryingFailedCommands" xml:space="preserve">
+    <value>Ejecutando de nuevo los comandos que fallaron…</value>
+  </data>
   <data name="Install_Installing" xml:space="preserve">
     <value>Instalando…</value>
   </data>
@@ -2055,6 +2058,9 @@ Apruébelo solo si entiende exactamente lo que hace. </value>
   </data>
   <data name="Install_InstalledButACommandFailed" xml:space="preserve">
     <value>Todas las aplicaciones están instaladas, pero falló un comando que se ejecuta después de una instalación. La lista muestra cuál.</value>
+  </data>
+  <data name="Install_CommandFailedAndRestart" xml:space="preserve">
+    <value>Todas las aplicaciones están instaladas, pero falló un comando que se ejecuta después de una instalación. La lista muestra cuál. Reinicie Windows para terminar los últimos instaladores.</value>
   </data>
   <data name="Install_InstallPausedResumeWheneverYou" xml:space="preserve">
     <value>Instalación en pausa. Reanúdela cuando esté listo.</value>

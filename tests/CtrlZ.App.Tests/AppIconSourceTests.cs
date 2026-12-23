@@ -83,8 +83,8 @@ public class AppIconSourceTests
             CatalogIcons.Find(app.TryGetProperty("winget", out var id) ? id.GetString() : null,
                 app.TryGetProperty("content", out var name) ? name.GetString() : null) is not null);
 
-        Assert.True(CatalogIcons.Count > 220, $"only {CatalogIcons.Count} icons");
-        Assert.True(withIcon >= apps.Count - 10, $"{withIcon} of {apps.Count} catalog apps have an icon");
+        Assert.True(CatalogIcons.Count >= 237, $"only {CatalogIcons.Count} icons");
+        Assert.True(withIcon >= apps.Count - 2, $"{withIcon} of {apps.Count} catalog apps have an icon");
     }
 
     [Fact]

@@ -2044,6 +2044,9 @@
   <data name="Install_RetryingFailedApps" xml:space="preserve">
     <value>جارٍ إعادة محاولة التطبيقات الفاشلة…</value>
   </data>
+  <data name="Install_RetryingFailedCommands" xml:space="preserve">
+    <value>جارٍ إعادة تشغيل الأوامر الفاشلة…</value>
+  </data>
   <data name="Install_Installing" xml:space="preserve">
     <value>جارٍ التثبيت…</value>
   </data>
@@ -2055,6 +2058,9 @@
   </data>
   <data name="Install_InstalledButACommandFailed" xml:space="preserve">
     <value>تم تثبيت كل التطبيقات، لكن فشل أمر يعمل بعد التثبيت. تُظهر القائمة أي أمر هو.</value>
+  </data>
+  <data name="Install_CommandFailedAndRestart" xml:space="preserve">
+    <value>تم تثبيت كل التطبيقات، لكن فشل أمر يعمل بعد التثبيت. تُظهر القائمة أي أمر هو. أعد تشغيل Windows لإنهاء آخر المثبّتات.</value>
   </data>
   <data name="Install_InstallPausedResumeWheneverYou" xml:space="preserve">
     <value>التثبيت متوقف مؤقتًا. استأنفه متى كنت مستعدًا.</value>

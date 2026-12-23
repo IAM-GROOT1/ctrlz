@@ -117,6 +117,15 @@
   <data name="InstallEngine_SkippingFailedAppUseRetry" xml:space="preserve">
     <value>Fehlgeschlagene App „{0}“ wird übersprungen (mit „Fehlgeschlagene wiederholen“ erneut versuchen).</value>
   </data>
+  <data name="InstallEngine_SkippingFailedCommand" xml:space="preserve">
+    <value>Der fehlgeschlagene Befehl von „{0}“ wird übersprungen (mit „Fehlgeschlagene wiederholen“ erneut ausführen).</value>
+  </data>
+  <data name="InstallEngine_RetryingCommand" xml:space="preserve">
+    <value>[{0}] ist bereits installiert; nur der Befehl nach der Installation wird erneut ausgeführt.</value>
+  </data>
+  <data name="InstallEngine_CommandStoppedByPause" xml:space="preserve">
+    <value>Installiert; der Befehl danach wurde durch die Pause gestoppt.</value>
+  </data>
   <data name="InstallEngine_RemovedFromTheProfile" xml:space="preserve">
     <value>Aus dem Profil entfernt.</value>
   </data>

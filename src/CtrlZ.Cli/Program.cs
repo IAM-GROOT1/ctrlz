@@ -54,6 +54,7 @@ var engine = new InstallEngine(
     DependencyCatalog.LoadEmbedded(),
     new DownloadAhead(paths, downloads, wingetCatalog.FindAsync, log, () => settings.ParallelDownloads)
     {
+        GitHub = github,
         Language = () => settings.InstallLanguage,
         IsCatalogBlocked = () => winget.IsCatalogBlockedByPolicy,
         UsesPublicCatalog = async token => !await winget.IsAvailableAsync(token).ConfigureAwait(false) || await winget.HasOnlyBuiltInSourcesAsync(token).ConfigureAwait(false),

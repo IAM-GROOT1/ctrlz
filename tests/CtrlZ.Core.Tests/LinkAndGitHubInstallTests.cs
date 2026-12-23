@@ -38,8 +38,9 @@ public class LinkAndGitHubInstallTests
         public Dictionary<string, byte[]> Files { get; } = new();
         public ConcurrentQueue<string> Asked { get; } = new();
         public bool Offline { get; set; }
+        public TimeSpan Delay { get; set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var url = request.RequestUri!.AbsoluteUri;
@@ -49,9 +50,10 @@ public class LinkAndGitHubInstallTests
                 throw new HttpRequestException("no internet");
             }
 
-            return Task.FromResult(Files.TryGetValue(url, out var body)
+            await Task.Delay(Delay, cancellationToken);
+            return Files.TryGetValue(url, out var body)
                 ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) }
-                : new HttpResponseMessage(HttpStatusCode.NotFound));
+                : new HttpResponseMessage(HttpStatusCode.NotFound);
         }
     }
 
@@ -119,6 +121,205 @@ public class LinkAndGitHubInstallTests
         FileName = "tool.zip",
         ExpectedSha256 = sha
     };
+
+    private static DownloadAhead Ahead(Setup setup) => new(
+        setup.Paths, setup.Downloads, (_, _) => Task.FromResult<WingetData.WingetManifest?>(null), TestFactory.Log)
+    {
+        GitHub = new GitHubReleaseService(setup.Downloads, TestFactory.Log),
+        FreeSpace = _ => long.MaxValue / 2,
+        RoomCheck = TimeSpan.FromMilliseconds(10)
+    };
+
+    private static async Task Until(Func<bool> condition)
+    {
+        for (var i = 0; i < 500 && !condition(); i++)
+        {
+            await Task.Delay(10);
+        }
+
+        Assert.True(condition());
+    }
+
+    private static string[] Waiting(Setup setup) => Directory.GetFiles(setup.Paths.Downloads, "*.ahead");
+    private static int Lookups(Setup setup) => setup.Web.Asked.Count(url => url == Api);
+    private static int FileDownloads(Setup setup) => setup.Web.Asked.Count(url => url.EndsWith(".zip", StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_GitHub_app_downloaded_ahead_installs_without_asking_or_downloading_again(bool hashFromGitHub)
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-win-x64.zip", hashFromGitHub ? ZipSha : null), ("SHA256SUMS", null));
+        setup.Web.Files[Setup.Url("v2.0", "SHA256SUMS")] = Encoding.UTF8.GetBytes($"{ZipSha}  tool-2.0-win-x64.zip\n");
+        await using var run = Ahead(setup).Start([GitHubApp()], false, default)!;
+        await Until(() => Waiting(setup).Length == 1);
+
+        setup.Context.Prepared = await run.TakeAsync(GitHubApp(), setup.Context, default);
+        var result = await setup.GitHub.InstallAsync(GitHubApp(), setup.Context, default);
+
+        Assert.True(result.Success, result.Error);
+        Assert.True(setup.IsInstalled);
+        Assert.Equal(1, Lookups(setup));
+        Assert.Equal(1, FileDownloads(setup));
+        Assert.Equal("v2.0", setup.Tracker.Get("tool")!.Tag);
+    }
+
+    [Fact]
+    public async Task A_GitHub_app_without_a_hash_is_left_to_its_installer_which_reuses_the_lookup()
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-win-x64.zip", null));
+        await using var run = Ahead(setup).Start([GitHubApp()], false, default)!;
+        await Until(() => Lookups(setup) == 1);
+        await Task.Delay(100);
+        Assert.Empty(Waiting(setup));
+        Assert.False(setup.AskedForTheFile);
+
+        setup.Context.Prepared = await run.TakeAsync(GitHubApp(), setup.Context, default);
+        Assert.Null(setup.Context.Prepared);
+        var result = await setup.GitHub.InstallAsync(GitHubApp(), setup.Context, default);
+
+        Assert.True(result.Success, result.Error);
+        Assert.Equal(1, Lookups(setup));
+    }
+
+    [Fact]
+    public async Task A_saved_hash_that_differs_from_the_release_is_not_downloaded_ahead_and_still_fails()
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-win-x64.zip", ZipSha));
+        var app = GitHubApp(new string('0', 64));
+        await using var run = Ahead(setup).Start([app], false, default)!;
+        await Until(() => Lookups(setup) == 1);
+        await Task.Delay(100);
+
+        setup.Context.Prepared = await run.TakeAsync(app, setup.Context, default);
+        var result = await setup.GitHub.InstallAsync(app, setup.Context, default);
+
+        Assert.False(result.Success);
+        Assert.False(setup.AskedForTheFile);
+    }
+
+    [Fact]
+    public async Task A_release_replaced_since_the_lookup_is_looked_up_once_more()
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-win-x64.zip", null));
+        await using var run = Ahead(setup).Start([GitHubApp()], false, default)!;
+        await Until(() => Lookups(setup) == 1);
+        await Task.Delay(100);
+        setup.Web.Files.Clear();
+        setup.Release("v2.1", ("tool-2.1-win-x64.zip", ZipSha));
+
+        setup.Context.Prepared = await run.TakeAsync(GitHubApp(), setup.Context, default);
+        var result = await setup.GitHub.InstallAsync(GitHubApp(), setup.Context, default);
+
+        Assert.True(result.Success, result.Error);
+        Assert.Equal(2, Lookups(setup));
+        Assert.Equal("v2.1", setup.Tracker.Get("tool")!.Tag);
+    }
+
+    [Fact]
+    public async Task A_file_that_does_not_match_the_newest_release_is_never_installed()
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-win-x64.zip", new string('0', 64)));
+        await using var run = Ahead(setup).Start([GitHubApp()], false, default)!;
+        await Until(() => setup.AskedForTheFile);
+
+        setup.Context.Prepared = await run.TakeAsync(GitHubApp(), setup.Context, default);
+        var result = await setup.GitHub.InstallAsync(GitHubApp(), setup.Context, default);
+
+        Assert.False(result.Success);
+        Assert.False(setup.IsInstalled);
+        Assert.Equal(2, Lookups(setup));
+    }
+
+    [Fact]
+    public async Task Pausing_and_resuming_does_not_ask_GitHub_about_the_same_apps_again()
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-win-x64.zip", null));
+        var ahead = Ahead(setup);
+        for (var i = 0; i < 3; i++)
+        {
+            await using var run = ahead.Start([GitHubApp()], false, default)!;
+            await Until(() => Lookups(setup) == 1);
+            await Task.Delay(50);
+            await run.TakeAsync(GitHubApp(), setup.Context, default);
+            Assert.Equal("v2.0", setup.Context.Release?.TagName);
+        }
+
+        Assert.Equal(1, Lookups(setup));
+    }
+
+    [Fact]
+    public async Task An_app_whose_turn_comes_during_its_lookup_waits_for_it()
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-win-x64.zip", ZipSha));
+        setup.Web.Delay = TimeSpan.FromMilliseconds(400);
+        await using var run = Ahead(setup).Start([GitHubApp()], false, default)!;
+        await Until(() => Lookups(setup) == 1);
+
+        setup.Context.Prepared = await run.TakeAsync(GitHubApp(), setup.Context, default);
+        var result = await setup.GitHub.InstallAsync(GitHubApp(), setup.Context, default);
+
+        Assert.True(result.Success, result.Error);
+        Assert.Equal(1, Lookups(setup));
+    }
+
+    [Fact]
+    public async Task Projects_without_a_release_do_not_stop_the_others()
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-win-x64.zip", ZipSha));
+        var apps = Enumerable.Range(0, 4).Select(i =>
+        {
+            var app = GitHubApp();
+            app.Id = "gone" + i;
+            app.GitHubRepo = "acme/gone" + i;
+            return app;
+        }).Append(GitHubApp()).ToList();
+        await using var run = Ahead(setup).Start(apps, false, default)!;
+
+        await Until(() => Waiting(setup).Length == 1);
+    }
+
+    [Fact]
+    public async Task A_known_release_is_not_used_when_one_exact_download_is_asked_for()
+    {
+        using var setup = new Setup();
+        setup.Release("v2.0", ("tool-2.0-win-x64.zip", ZipSha));
+        setup.Context.Release = new GitHubRelease("acme/tool", "v9", "v9", "", null, []);
+
+        var result = await setup.GitHub.InstallAsync(
+            GitHubApp(), setup.Context, default, requireHash: true, sameAs: Setup.Url("v1.0", "tool-1.0-win-x64.zip"));
+
+        Assert.True(result.Success, result.Error);
+        Assert.Equal("v2.0", setup.Tracker.Get("tool")!.Tag);
+    }
+
+    [Fact]
+    public async Task GitHub_out_of_reach_is_not_asked_for_every_app()
+    {
+        using var setup = new Setup();
+        setup.Web.Offline = true;
+        var apps = Enumerable.Range(0, 30).Select(i =>
+        {
+            var app = GitHubApp();
+            app.Id = "tool" + i;
+            return app;
+        }).ToList();
+        await using (Ahead(setup).Start(apps, false, default))
+        {
+            await Task.Delay(300);
+        }
+
+        Assert.InRange(Lookups(setup), 1, 30);
+        Assert.True(Lookups(setup) < 30, $"{Lookups(setup)} lookups");
+    }
 
     [Fact]
     public async Task A_GitHub_app_is_installed_from_the_newest_release_even_when_the_file_was_renamed()

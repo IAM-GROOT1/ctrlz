@@ -117,6 +117,15 @@
   <data name="InstallEngine_SkippingFailedAppUseRetry" xml:space="preserve">
     <value>تخطي التطبيق الفاشل '{0}' (استخدم «إعادة محاولة الفاشلة» للمحاولة مرة أخرى).</value>
   </data>
+  <data name="InstallEngine_SkippingFailedCommand" xml:space="preserve">
+    <value>تخطي أمر '{0}' الذي فشل (استخدم «إعادة محاولة الفاشلة» لتشغيله مرة أخرى).</value>
+  </data>
+  <data name="InstallEngine_RetryingCommand" xml:space="preserve">
+    <value>[{0}] مثبّت بالفعل؛ يُعاد تشغيل أمر ما بعد التثبيت فقط.</value>
+  </data>
+  <data name="InstallEngine_CommandStoppedByPause" xml:space="preserve">
+    <value>مثبّت؛ توقّف الأمر الخاص به عندما أوقفت التثبيت مؤقتًا.</value>
+  </data>
   <data name="InstallEngine_RemovedFromTheProfile" xml:space="preserve">
     <value>أُزيل من ملف التعريف.</value>
   </data>

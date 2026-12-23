@@ -4,6 +4,7 @@
 using CtrlZ.Core.Infrastructure;
 using CtrlZ.Core.Logging;
 using CtrlZ.Core.Models;
+using CtrlZ.Core.Services;
 
 namespace CtrlZ.Core.Install;
 
@@ -31,6 +32,9 @@ public sealed class InstallContext
 
     /// <summary>This app's installer when it was downloaded before its turn; used only if it is the file needed.</summary>
     public PreparedDownload? Prepared { get; set; }
+
+    /// <summary>This GitHub app's newest release when it was looked up earlier in this run, so it is not asked for twice.</summary>
+    public GitHubRelease? Release { get; set; }
 
     public void Line(string message)
     {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 iam-groot1
 
+using System.Collections.Concurrent;
 using CtrlZ.Core.Infrastructure;
 using CtrlZ.Core.Localization;
 using CtrlZ.Core.Logging;
@@ -12,8 +13,9 @@ namespace CtrlZ.Core.Install;
 
 /// <summary>
 /// Downloads the installers of the next apps while one app installs. Installing itself stays one app at a
-/// time. Only files with a known SHA-256 are downloaded ahead (apps from winget's catalog, and links saved
-/// with one); every other app, and any download that fails here, is simply downloaded when its turn comes.
+/// time. Only files with a known SHA-256 are downloaded ahead (apps from winget's catalog, GitHub releases that
+/// publish one, and links saved with one); every other app, and any download that fails here, is simply
+/// downloaded when its turn comes.
 /// </summary>
 public sealed class DownloadAhead
 {
@@ -53,6 +55,22 @@ public sealed class DownloadAhead
 
     /// <summary>False when this PC has app sources of its own: winget may then choose another file than the public list names.</summary>
     public Func<CancellationToken, Task<bool>> UsesPublicCatalog { get; init; } = _ => Task.FromResult(true);
+
+    /// <summary>Finds GitHub releases. Null leaves GitHub apps to their installer.</summary>
+    public GitHubReleaseService? GitHub { get; init; }
+
+    /// <summary>
+    /// How long a release that was looked up is used again, so that pausing and resuming does not ask GitHub
+    /// about every app once more. The installer looks again by itself when the release's file is gone.
+    /// </summary>
+    internal TimeSpan KeepReleases { get; init; } = TimeSpan.FromHours(1);
+
+    private readonly ConcurrentDictionary<string, (GitHubRelease Release, long At)> _releases = new(StringComparer.OrdinalIgnoreCase);
+
+    private GitHubRelease? KnownRelease(string repository) =>
+        _releases.TryGetValue(repository, out var known) && Environment.TickCount64 - known.At < KeepReleases.TotalMilliseconds
+            ? known.Release
+            : null;
 
     /// <summary>An app whose turn came stops waiting for a download that received nothing for this long.</summary>
     public TimeSpan GiveUpAfter { get; init; } = TimeSpan.FromSeconds(25);
@@ -95,7 +113,7 @@ public sealed class DownloadAhead
         return jobs.Count == 0 ? null : new Run(this, jobs, parallel, asAdministrator, cancellationToken);
     }
 
-    private static bool CanPrepare(AppEntry app, bool catalogBlocked) => app.Source switch
+    private bool CanPrepare(AppEntry app, bool catalogBlocked) => app.Source switch
     {
         AppSource.Winget or AppSource.MicrosoftStore =>
             !catalogBlocked && !string.IsNullOrWhiteSpace(app.PackageId) && !WingetSourceInstaller.IsStoreProduct(app),
@@ -103,8 +121,11 @@ public sealed class DownloadAhead
         // a file name the real one is only known from the server's answer.
         AppSource.DirectUrl => !string.IsNullOrWhiteSpace(app.DownloadUrl) && !string.IsNullOrWhiteSpace(app.ExpectedSha256) &&
                                Path.HasExtension(app.FileName),
+        AppSource.GitHub => GitHub is not null && !string.IsNullOrWhiteSpace(app.GitHubRepo),
         _ => false
     };
+
+    private static bool IsFromWinget(Job job) => job.App.Source is AppSource.Winget or AppSource.MicrosoftStore;
 
     /// <summary>
     /// Removes files downloaded ahead that nobody used, also those of a run that was cut off by a crash.
@@ -163,6 +184,12 @@ public sealed class DownloadAhead
         public AppEntry App { get; } = app;
         public bool Started { get; set; }
 
+        /// <summary>
+        /// The GitHub release that was looked up, whether its file could be downloaded or not. The installer
+        /// uses it instead of asking again: without a token GitHub answers only 60 such questions an hour.
+        /// </summary>
+        public GitHubRelease? Release { get; set; }
+
         /// <summary>Its turn came, or it is not needed: never start it.</summary>
         public bool Claimed { get; set; }
 
@@ -196,6 +223,7 @@ public sealed class DownloadAhead
         private volatile bool _useless;
         private int _ignored;
         private int _failedLookups;
+        private int _failedReleaseLookups;
 
         internal Run(DownloadAhead owner, List<Job> jobs, int parallel, bool asAdministrator, CancellationToken cancellationToken)
         {
@@ -214,7 +242,8 @@ public sealed class DownloadAhead
 
         /// <summary>
         /// The app's file if it was downloaded ahead. A download already under way is waited for, with its
-        /// progress reported, unless it stalls; one that has not started is left to the installer.
+        /// progress reported, unless it stalls; one that has not started is left to the installer. A GitHub
+        /// release that was looked up is put into <paramref name="context"/> either way.
         /// </summary>
         public async Task<PreparedDownload?> TakeAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken)
         {
@@ -222,11 +251,38 @@ public sealed class DownloadAhead
             lock (_gate)
             {
                 job = _jobs.FirstOrDefault(candidate => candidate.App.Id == app.Id);
-                if (job is null)
-                {
-                    return null;
-                }
+            }
 
+            if (job is null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return await TakeAsync(job, context, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                lock (_gate)
+                {
+                    context.Release = job.App.Source == AppSource.GitHub ? job.Release ?? _owner.KnownRelease(job.App.GitHubRepo!) : null;
+                }
+            }
+        }
+
+        private async Task<PreparedDownload?> TakeAsync(Job job, InstallContext context, CancellationToken cancellationToken)
+        {
+            var app = job.App;
+            var since = Environment.TickCount64;
+            while (IsLookingUpRelease(job) && Environment.TickCount64 - since < _owner.GiveUpAfter.TotalMilliseconds)
+            {
+                // Asking a second time would use up GitHub's hourly limit.
+                await Task.Delay(50, cancellationToken).ConfigureAwait(false);
+            }
+
+            lock (_gate)
+            {
                 job.Claimed = true;
                 if (!job.Started)
                 {
@@ -271,6 +327,15 @@ public sealed class DownloadAhead
             }
 
             return prepared;
+        }
+
+        private bool IsLookingUpRelease(Job job)
+        {
+            lock (_gate)
+            {
+                job.Claimed = true;
+                return job.App.Source == AppSource.GitHub && job.Started && job.Release is null && !job.Result.Task.IsCompleted;
+            }
         }
 
         /// <summary>The app will not be installed in this run: its file no longer counts as waiting.</summary>
@@ -334,7 +399,7 @@ public sealed class DownloadAhead
 
         private async Task SkipInstalledAsync(CancellationToken cancellationToken)
         {
-            if (_jobs.All(job => job.App.Source == AppSource.DirectUrl))
+            if (!_jobs.Any(IsFromWinget))
             {
                 return;
             }
@@ -346,7 +411,7 @@ public sealed class DownloadAhead
                 {
                     lock (_gate)
                     {
-                        foreach (var job in _jobs.Where(job => job.App.Source != AppSource.DirectUrl))
+                        foreach (var job in _jobs.Where(IsFromWinget))
                         {
                             job.Claimed = true;
                         }
@@ -366,7 +431,7 @@ public sealed class DownloadAhead
             var ids = installed.ToHashSet(StringComparer.OrdinalIgnoreCase);
             lock (_gate)
             {
-                foreach (var job in _jobs.Where(job => job.App.Source != AppSource.DirectUrl && ids.Contains(job.App.PackageId!)))
+                foreach (var job in _jobs.Where(job => IsFromWinget(job) && ids.Contains(job.App.PackageId!)))
                 {
                     job.Claimed = true;
                 }
@@ -440,6 +505,17 @@ public sealed class DownloadAhead
                 {
                     // The installer tries again itself, and reports a real problem on the app's own row.
                     _owner._log.Write(LogLevel.Warning, $"{job.App.Name} could not be downloaded ahead: {ex.Message}");
+                    lock (_gate)
+                    {
+                        if (job.App.Source == AppSource.GitHub && job.Release is null && !IsAboutThisRepository(ex) && ++_failedReleaseLookups >= 2)
+                        {
+                            // Out of reach or over its hourly limit: keep what is left of it for the installers.
+                            foreach (var other in _jobs.Where(other => other.App.Source == AppSource.GitHub && !other.Started))
+                            {
+                                other.Claimed = true;
+                            }
+                        }
+                    }
                 }
                 finally
                 {
@@ -460,6 +536,10 @@ public sealed class DownloadAhead
                 }
             }
         }
+
+        /// <summary>No such project, no release in it, or a name that is not one: says nothing about the other apps.</summary>
+        private static bool IsAboutThisRepository(Exception ex) =>
+            ex is ArgumentException || ex.InnerException is DownloadException { StatusCode: 404 };
 
         private bool HasRoom()
         {
@@ -482,6 +562,15 @@ public sealed class DownloadAhead
             if (app.Source == AppSource.DirectUrl)
             {
                 (url, sha256) = (app.DownloadUrl!, app.ExpectedSha256!);
+            }
+            else if (app.Source == AppSource.GitHub)
+            {
+                if (await FindAssetAsync(job, cancellationToken).ConfigureAwait(false) is not { } found)
+                {
+                    return null;
+                }
+
+                (url, sha256) = found;
             }
             else
             {
@@ -579,6 +668,41 @@ public sealed class DownloadAhead
                     _owner._log.Write(LogLevel.Warning, "winget did not use files that were downloaded ahead; no more are downloaded ahead in this run.");
                 }
             });
+        }
+
+        /// <summary>The same choices GitHubSourceInstaller makes; null when it would have nothing to check the file against, or refuse it.</summary>
+        private async Task<(string Url, string Sha256)?> FindAssetAsync(Job job, CancellationToken cancellationToken)
+        {
+            var github = _owner.GitHub!;
+            var repository = job.App.GitHubRepo!;
+            var release = _owner.KnownRelease(repository);
+            if (release is null)
+            {
+                release = await github.GetLatestAsync(repository, cancellationToken).ConfigureAwait(false);
+                _owner._releases[repository] = (release, Environment.TickCount64);
+            }
+
+            lock (_gate)
+            {
+                job.Release = release;
+                _failedReleaseLookups = 0;
+            }
+
+            if (github.ChooseInstallAsset(release, job.App) is not { } asset)
+            {
+                return null;
+            }
+
+            var published = !string.IsNullOrWhiteSpace(asset.Sha256)
+                ? asset.Sha256
+                : (await github.GetPublishedChecksumAsync(release, asset, cancellationToken).ConfigureAwait(false))?.Sha256;
+            var saved = string.IsNullOrWhiteSpace(job.App.ExpectedSha256) ? null : DownloadService.NormalizeHash(job.App.ExpectedSha256);
+            if (published is not null && saved is not null && !saved.Equals(published, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            return (published ?? saved) is { } sha256 ? (asset.DownloadUrl, sha256) : null;
         }
 
         private static async Task<bool> IsCompleteAsync(string file, string sha256, CancellationToken cancellationToken)

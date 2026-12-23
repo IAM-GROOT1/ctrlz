@@ -79,6 +79,183 @@ public class InstallEngineTests
         Assert.Equal(2, installer.Installed.Count);
     }
 
+    /// <summary>One app whose command fails until <c>ready.txt</c> exists, and one app that fails to install once.</summary>
+    private static async Task<(InstallEngine Engine, InstallState State, FakeInstaller Installer, string Ready)> RunWithFailedCommand(TestDirectory temp)
+    {
+        var ready = temp.PathOf("ready.txt");
+        var installer = new FakeInstaller(AppSource.LocalFile, app => app.Name == "Flaky" ? 1 : 0);
+        var (engine, _, paths) = CreateEngine(temp, installer);
+        var profile = new AppProfile { Name = "Commands" };
+        profile.Apps.Add(new AppEntry
+        {
+            Name = "Tool",
+            Source = AppSource.LocalFile,
+            LocalPath = "missing.exe",
+            PostInstall = new PostInstallCommand { Id = "c1", Executable = "cmd.exe", Arguments = ["/c", "type", ready], Enabled = true, TimeoutSeconds = 30 }
+        });
+        profile.Apps.Add(new AppEntry { Name = "Flaky", Source = AppSource.LocalFile, LocalPath = "missing.exe" });
+        ProfileOriginRecorder.RecordCreated(new ProfileOriginStore(Path.Combine(paths.State, "profile-origins.json"), TestFactory.Log), profile);
+
+        var state = await engine.RunAsync(engine.CreateState(profile, null), new FakeInstallLogSink());
+        Assert.Equal(InstallStatus.PostInstallFailed, state.Items[0].Status);
+        Assert.Equal(["Tool"], installer.Installed);
+        return (engine, state, installer, ready);
+    }
+
+    [Fact]
+    public async Task Retry_runs_only_the_failed_command_and_does_not_install_the_app_again()
+    {
+        using var temp = new TestDirectory();
+        var (engine, state, installer, ready) = await RunWithFailedCommand(temp);
+
+        await engine.RunAsync(state, new FakeInstallLogSink(), retryFailed: true);
+        Assert.Equal(InstallStatus.PostInstallFailed, state.Items[0].Status);
+        Assert.NotNull(state.Items[0].Error);
+        Assert.Equal(1, state.AttentionCount);
+
+        File.WriteAllText(ready, "now it works");
+        await engine.RunAsync(state, new FakeInstallLogSink(), retryFailed: true);
+        Assert.Equal(InstallStatus.Success, state.Items[0].Status);
+        Assert.Null(state.Items[0].Error);
+        Assert.Equal(0, state.AttentionCount);
+        Assert.Null(state.LastError);
+        Assert.Equal(["Tool", "Flaky"], installer.Installed);
+    }
+
+    [Fact]
+    public async Task Resuming_leaves_a_failed_command_alone()
+    {
+        using var temp = new TestDirectory();
+        var (engine, state, installer, ready) = await RunWithFailedCommand(temp);
+        File.WriteAllText(ready, "now it works");
+
+        await engine.RunAsync(state, new FakeInstallLogSink());
+
+        Assert.Equal(InstallStatus.PostInstallFailed, state.Items[0].Status);
+        Assert.Equal(["Tool"], installer.Installed);
+    }
+
+    [Fact]
+    public async Task Retry_still_asks_whether_the_command_may_run()
+    {
+        using var temp = new TestDirectory();
+        var (engine, state, installer, ready) = await RunWithFailedCommand(temp);
+        File.WriteAllText(ready, "now it works");
+        // Without a known origin the gate refuses every command.
+        foreach (var file in Directory.GetFiles(temp.PathOf("data"), "profile-origins.json", SearchOption.AllDirectories))
+        {
+            File.Delete(file);
+        }
+
+        var sink = new FakeInstallLogSink();
+        await engine.RunAsync(state, sink, retryFailed: true);
+
+        Assert.DoesNotContain(sink.Lines, line => line.Contains("post-install command ok", StringComparison.Ordinal));
+        Assert.Equal(InstallStatus.PostInstallFailed, state.Items[0].Status);
+        Assert.Contains("not run", state.Items[0].Error);
+        Assert.Equal(["Tool", "Flaky"], installer.Installed);
+    }
+
+    private static AppEntry WithCommand(string name, params string[] arguments) => new()
+    {
+        Name = name,
+        Source = AppSource.LocalFile,
+        LocalPath = "missing.exe",
+        PostInstall = new PostInstallCommand { Id = "c-" + name, Executable = "cmd.exe", Arguments = ["/c", .. arguments], Enabled = true, TimeoutSeconds = 60 }
+    };
+
+    private static void MakeLocal(AppPaths paths, AppProfile profile) =>
+        ProfileOriginRecorder.RecordCreated(new ProfileOriginStore(Path.Combine(paths.State, "profile-origins.json"), TestFactory.Log), profile);
+
+    [Fact]
+    public async Task Pausing_a_retry_stops_its_command_and_does_not_start_the_others()
+    {
+        using var temp = new TestDirectory();
+        var installer = new FakeInstaller(AppSource.LocalFile);
+        var (engine, store, paths) = CreateEngine(temp, installer);
+        var started = temp.PathOf("second-ran.txt");
+        // The first waits about 30 seconds unless it is stopped; the second leaves a file behind.
+        var profile = new AppProfile { Name = "Pause", Apps = [WithCommand("First", "ping", "-n", "30", "127.0.0.1"), WithCommand("Second", "mkdir", started)] };
+        MakeLocal(paths, profile);
+        var state = engine.CreateState(profile, null);
+        foreach (var item in state.Items)
+        {
+            item.Status = InstallStatus.PostInstallFailed;
+        }
+
+        using var pause = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => engine.RunAsync(state, new FakeInstallLogSink(), retryFailed: true, pause.Token));
+
+        Assert.False(Directory.Exists(started));
+        Assert.All(store.Load()!.Items, item => Assert.Equal(InstallStatus.PostInstallFailed, item.Status));
+        Assert.Contains("paused", store.Load()!.Items[0].Error);
+        Assert.Empty(installer.Installed);
+
+        state.Items.RemoveAt(0);
+        profile.Apps.RemoveAt(0);
+        state.ProfileSnapshot!.Apps.RemoveAt(0);
+        MakeLocal(paths, state.ProfileSnapshot);
+        await engine.RunAsync(state, new FakeInstallLogSink(), retryFailed: true);
+        Assert.True(Directory.Exists(started));
+    }
+
+    [Fact]
+    public async Task Pausing_while_an_app_installs_keeps_its_command_for_later()
+    {
+        using var temp = new TestDirectory();
+        using var pause = new CancellationTokenSource();
+        // An installer that is already running finishes; the pause takes effect after it.
+        var installer = new FakeInstaller(AppSource.LocalFile, _ =>
+        {
+            pause.Cancel();
+            return 0;
+        });
+        var (engine, store, paths) = CreateEngine(temp, installer);
+        var ran = temp.PathOf("ran.txt");
+        var profile = new AppProfile { Name = "Pause", Apps = [WithCommand("Tool", "mkdir", ran)] };
+        MakeLocal(paths, profile);
+
+        var state = engine.CreateState(profile, null);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => engine.RunAsync(state, new FakeInstallLogSink(), cancellationToken: pause.Token));
+        Assert.False(Directory.Exists(ran));
+        Assert.Equal(InstallStatus.PostInstallFailed, store.Load()!.Items[0].Status);
+
+        await engine.RunAsync(store.Load()!, new FakeInstallLogSink(), retryFailed: true);
+        Assert.True(Directory.Exists(ran));
+        Assert.Equal(InstallStatus.Success, store.Load()!.Items[0].Status);
+        Assert.Equal(["Tool"], installer.Installed);
+    }
+
+    private sealed class RebootInstaller : ISourceInstaller
+    {
+        public int Installs { get; private set; }
+        public bool CanHandle(AppSource source) => true;
+
+        public Task<InstallResult> InstallAsync(AppEntry app, InstallContext context, CancellationToken cancellationToken)
+        {
+            Installs++;
+            return Task.FromResult(InstallResult.Reboot("restart"));
+        }
+    }
+
+    [Fact]
+    public async Task A_failed_command_does_not_hide_that_a_restart_is_needed()
+    {
+        using var temp = new TestDirectory();
+        var installer = new RebootInstaller();
+        var (engine, _, paths) = CreateEngine(temp, installer);
+        var profile = new AppProfile { Name = "Restart", Apps = [WithCommand("Tool", "exit", "3")] };
+        MakeLocal(paths, profile);
+
+        var state = await engine.RunAsync(engine.CreateState(profile, null), new FakeInstallLogSink());
+        await engine.RunAsync(state, new FakeInstallLogSink(), retryFailed: true);
+
+        Assert.True(state.RebootRequested);
+        Assert.Equal(1, state.AttentionCount);
+        Assert.False(state.HasUnfinishedWork);
+        Assert.Equal(1, installer.Installs);
+    }
+
     [Fact]
     public void State_roundtrips_profile_snapshot()
     {

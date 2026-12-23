@@ -89,7 +89,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
     public bool HasItems => Items.Count > 0;
     public bool IsElevated => ElevationService.IsElevated;
     public bool CanStart => !IsInstalling && Items.Count > 0;
-    public bool CanRetry => !IsInstalling && _state is { FailedCount: > 0 };
+    public bool CanRetry => !IsInstalling && _state is { AttentionCount: > 0 };
     public bool CanCancel => IsInstalling;
     public bool IsEmpty => Items.Count == 0;
     public string StartLabel => _state?.HasUnfinishedWork == true ? Loc.Get("Install_ResumeInstall") : Loc.Get("Install_InstallEverything");
@@ -127,7 +127,9 @@ public sealed partial class InstallViewModel : PageViewModelBase
                 : saved.RebootRequested
                     ? Loc.Get("Install_EveryAppIsInstalledRestart")
                     : Loc.Get("Install_TheLastInstallSessionIs");
-            StatusMessage = saved.HasUnfinishedWork ? Loc.Get("Install_APreviousInstallCanBe") : Loc.Get("Install_LastSessionComplete");
+            StatusMessage = saved.HasUnfinishedWork ? Loc.Get("Install_APreviousInstallCanBe")
+                : saved.AttentionCount > 0 ? CommandFailedText(saved)
+                : Loc.Get("Install_LastSessionComplete");
             Summary = saved.LastError;
         }
         else
@@ -231,7 +233,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
             return;
         }
 
-        await RunStateAsync(state, retryFailed: state.FailedCount > 0);
+        await RunStateAsync(state, retryFailed: state.AttentionCount > 0);
     }
 
     /// <summary>
@@ -307,7 +309,7 @@ public sealed partial class InstallViewModel : PageViewModelBase
     [RelayCommand]
     private async Task RetryFailedAsync()
     {
-        if (_state is null || _state.FailedCount == 0 || IsInstalling)
+        if (_state is null || _state.AttentionCount == 0 || IsInstalling)
         {
             return;
         }
@@ -471,6 +473,10 @@ public sealed partial class InstallViewModel : PageViewModelBase
         return Task.FromResult(result.Outcome == DialogOutcome.Secondary);
     }
 
+    /// <summary>Every app is installed, but a command after an install did not succeed.</summary>
+    private static string CommandFailedText(InstallState state) =>
+        state.RebootRequested ? Loc.Get("Install_CommandFailedAndRestart") : Loc.Get("Install_InstalledButACommandFailed");
+
     /// <summary>Set once an elevated copy of CTRL+Z has taken over and this one is closing.</summary>
     private bool _relaunching;
 
@@ -512,7 +518,9 @@ public sealed partial class InstallViewModel : PageViewModelBase
             HasResume = false;
             HasReboot = false;
             Summary = null;
-            StatusMessage = retryFailed ? Loc.Get("Install_RetryingFailedApps") : Loc.Get("Install_Installing");
+            StatusMessage = !retryFailed ? Loc.Get("Install_Installing")
+                : state.HasUnfinishedWork ? Loc.Get("Install_RetryingFailedApps")
+                : Loc.Get("Install_RetryingFailedCommands");
             Logs.Clear();
             OnPropertyChanged(nameof(HasLogs));
             BuildRowsFromState(state);
@@ -529,10 +537,10 @@ public sealed partial class InstallViewModel : PageViewModelBase
             Summary = finished.LastError;
             StatusMessage = finished.HasUnfinishedWork
                 ? Loc.Plural("Install_AppsNeedAttention", finished.AttentionCount)
-                : finished.RebootRequested
-                    ? Loc.Get("Install_AllInstallsFinishedRestartWindows")
-                    : finished.AttentionCount > 0
-                        ? Loc.Get("Install_InstalledButACommandFailed")
+                : finished.AttentionCount > 0
+                    ? CommandFailedText(finished)
+                    : finished.RebootRequested
+                        ? Loc.Get("Install_AllInstallsFinishedRestartWindows")
                         : Loc.Get("Install_AllInstallsFinishedSuccessfully");
             OnPropertyChanged(nameof(StartLabel));
             OnPropertyChanged(nameof(CanRetry));
@@ -541,8 +549,11 @@ public sealed partial class InstallViewModel : PageViewModelBase
         catch (OperationCanceledException)
         {
             _state = state;
-            StatusMessage = Loc.Get("Install_InstallPausedResumeWheneverYou");
-            HasResume = true;
+            BuildRowsFromState(state);
+            // Only stopped commands left: nothing to resume, but Retry runs them.
+            HasResume = state.HasUnfinishedWork;
+            HasReboot = state.RebootRequested && !state.HasUnfinishedWork;
+            StatusMessage = state.HasUnfinishedWork ? Loc.Get("Install_InstallPausedResumeWheneverYou") : CommandFailedText(state);
             ResumeMessage = Loc.Get("Install_TheQueueIsSavedResume");
         }
         catch (Exception ex)
